@@ -1,0 +1,78 @@
+<p align="center"><img src="brand/nyx-monogram.svg" width="88" alt="Nyx"></p>
+
+<h1 align="center">Nyx</h1>
+
+<p align="center">Friendly JavaScript for everyone. The jQuery idea, rebuilt for people learning to code.</p>
+
+Nyx keeps jQuery's short, readable style, explains your mistakes in plain English, and adds tools real apps need: data that remembers, form rules, typo-proof search, money and date formatting, and fetch-based AJAX. It works on any page and on WordPress, next to jQuery.
+
+```html
+<script src="nyx.js"></script>
+<script>
+  nyx(() => {
+    nyx("#save").on("click", async (event, button) => {
+      await button.busy(nyx.post("/api/save", { name: "Asha" }));
+      nyx.toast("Saved", "success");
+    });
+  });
+</script>
+```
+
+## Nyx explains mistakes
+
+```js
+nyx("#sumbit-btn")      // Nothing matches "#sumbit-btn". Did you mean "#submit-btn"?
+nyx("#card")            // No element has the id "card", but some have the class. Use ".card".
+.on("clik", fn)         // "clik" is not an event I know. Did you mean "click"?
+nyx.get("/api/postz")   // Nothing found at /api/postz (404). Check the spelling of the URL.
+```
+
+## What's inside
+
+| Area | Examples |
+|---|---|
+| Elements | `text` `html` `value` `attr` `data` `css` `addClass` `show` `hide` |
+| Moving around | `parent` `closest` `children` `siblings` `next` `prev` `find` `filter` |
+| Events | `on` `once` `off` `trigger` `key("Enter")` `hover` |
+| Animation | `fadeIn` `slideUp` `animate` `move` `shake` `pulse` `bounce` `wait` `done` |
+| Servers | `nyx.get` `nyx.post` `put` `patch` `delete` `.load()` `.send()` `.busy()` |
+| WordPress | `nyx.wp.ajax` `nyx.wp.get` `nyx.wp.posts` |
+| Time | `nyx.after("2 seconds")` `every` `wait` `countdown` `debounce` `throttle` |
+| Formatting | `nyx.money(149999, "INR")` `nyx.number` `nyx.ago` `nyx.date` |
+| State | `nyx.state()` with watch, undo, redo and saving · `nyx.remember()` |
+| Forms | `nyx.check("#form", { email: "required, email" })` |
+| Search | `nyx.search(list, "rahul kumr")` · `nyx.closest()` |
+| Helpers | `toast` `copy` `say` `shortcut` `online` `chart` `appear` |
+
+Full guide with live examples: open [`docs.html`](docs.html) through a local server (for example `npx serve`).
+
+## WordPress
+
+1. Copy `wordpress/nyx` into `wp-content/plugins/` and activate **Nyx**.
+2. Call your PHP handlers with `nyx.wp.ajax("my_action", data)`. The nonce is added for you.
+
+See [`wordpress/examples`](wordpress/examples) for a complete like button.
+
+## Project layout
+
+```
+nyx.js               the library (one file, no dependencies)
+docs.html            documentation with editable examples
+demo.html            feature demo
+wordpress/nyx/       WordPress plugin (contains a copy of nyx.js)
+wordpress/examples/  PHP + JS example
+tests/               jsdom tests
+brand/               logo files
+```
+
+## Development
+
+```bash
+npm install
+npm test            # library tests
+npm run build:wp    # copy nyx.js into the WordPress plugin
+```
+
+## License
+
+MIT &copy; 2026 Developed by [Chiranjit Karmakar](https://chiranjitkarmakar.com)

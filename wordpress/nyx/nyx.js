@@ -1,0 +1,1501 @@
+/*!
+ * Nyx v0.2.0
+ * Friendly JavaScript for everyone. Inspired by jQuery.
+ * (c) 2026 Developed by Chiranjit Karmakar (https://chiranjitkarmakar.com)
+ * MIT License
+ *
+ * Big idea: every function reads like plain English, and when you make a
+ * mistake, Nyx explains what went wrong and how to fix it.
+ *
+ * Contents
+ *    1. Friendly messages (Nyx talks to you)
+ *    2. Finding elements:            nyx("#id")
+ *    3. Working with elements:       .text() .css() .on() .find() ...
+ *    4. Animation:                   .fadeIn() .slideUp() .animate() .wait()
+ *    5. Talking to servers (AJAX):   nyx.get() nyx.post() .load()
+ *    6. WordPress:                   nyx.wp.ajax() nyx.wp.get()
+ *    7. Time in plain English:       nyx.after("2 seconds", ...)
+ *    8. Formatting:                  nyx.money() nyx.ago() nyx.number()
+ *    9. Memory and smart state:      nyx.remember() nyx.state()
+ *   10. Form checking:               nyx.check()
+ *   11. Typo-proof search:           nyx.search()
+ *   12. Everyday helpers:            toast, copy, say, shortcut, online, chart
+ */
+(function (global) {
+  "use strict";
+
+  const previousNyx = global.nyx;
+  const previousNyxCap = global.Nyx;
+
+  /* ================================================================== *
+   * 1. Friendly messages
+   * ================================================================== */
+
+  const messageListeners = [];
+
+  // level: "tip" | "warn" | "error"
+  function tell(level, message, hint) {
+    const entry = { level, message, hint: hint || "", time: new Date() };
+    if (!nyx.quietMode) {
+      const text = "Nyx: " + message + (hint ? "\n  -> " + hint : "");
+      if (level === "error") console.error(text);
+      else if (level === "warn") console.warn(text);
+      else console.info(text);
+    }
+    messageListeners.forEach((fn) => { try { fn(entry); } catch (e) { /* a listener broke; ignore */ } });
+    return entry;
+  }
+
+  // How many single-letter edits turn word a into word b? (Levenshtein distance)
+  function distance(a, b) {
+    a = String(a).toLowerCase();
+    b = String(b).toLowerCase();
+    const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = row[0];
+      row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const keep = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = keep;
+      }
+    }
+    return row[b.length];
+  }
+
+  // Pick the word from `choices` closest to `word`, if it is close enough.
+  function closest(word, choices) {
+    let best = null;
+    let bestScore = Infinity;
+    choices.forEach((choice) => {
+      const d = distance(word, choice);
+      if (d < bestScore) { bestScore = d; best = choice; }
+    });
+    const allowed = Math.max(2, Math.floor(String(word).length / 3));
+    return bestScore <= allowed ? best : null;
+  }
+
+  const unique = (list) => [...new Set(list)];
+  const isElement = (x) => x && x.nodeType === 1;
+
+  /* ================================================================== *
+   * 2. Finding elements
+   * ================================================================== */
+
+  function nyx(what, inside) {
+    // nyx(function) runs code when the page is ready
+    if (typeof what === "function") return nyx.ready(what);
+    if (what instanceof NyxList) return what;
+    if (what == null) return new NyxList([], "");
+    if (isElement(what) || what === document || what === window) return new NyxList([what], "");
+    if (what instanceof NodeList || what instanceof HTMLCollection || Array.isArray(what)) {
+      return new NyxList(unique(Array.from(what)).filter(Boolean), "");
+    }
+    if (typeof what === "string") {
+      const text = what.trim();
+      if (text.startsWith("<")) return new NyxList(fromHTML(text), "");
+      const root = inside ? nyx(inside).get() : document;
+      let found;
+      try {
+        found = root ? Array.from(root.querySelectorAll(text)) : [];
+      } catch (e) {
+        tell("error", `"${text}" is not a valid selector.`,
+          "Use #name for an id, .name for a class, or a tag like button.");
+        return new NyxList([], text);
+      }
+      if (found.length === 0 && nyx.explainMissing) explainMissing(text);
+      return new NyxList(found, text);
+    }
+    tell("error", `I don't know how to find "${what}".`, 'Pass a selector string like "#menu" or ".card".');
+    return new NyxList([], "");
+  }
+
+  function fromHTML(html) {
+    const t = document.createElement("template");
+    t.innerHTML = html;
+    return Array.from(t.content.children);
+  }
+
+  // When nothing matches, figure out the most likely mistake.
+  function explainMissing(selector) {
+    if (document.readyState === "loading") {
+      return tell("warn", `Nothing matches "${selector}" yet, because the page is still loading.`,
+        "Wrap your code in nyx(() => { ... }) so it runs when the page is ready.");
+    }
+    const m = selector.match(/^([#.]?)([\w-]+)$/);
+    if (!m) {
+      return tell("warn", `Nothing on the page matches "${selector}".`,
+        "Check the spelling, or check that the element exists yet.");
+    }
+    const [, prefix, name] = m;
+    const ids = new Set();
+    const classes = new Set();
+    const tags = new Set();
+    document.querySelectorAll("*").forEach((el) => {
+      if (el.id) ids.add(el.id);
+      el.classList.forEach((c) => classes.add(c));
+      tags.add(el.tagName.toLowerCase());
+    });
+
+    // Right name, wrong symbol: "#card" when it's really ".card"
+    if (prefix === "#" && classes.has(name)) {
+      return tell("warn", `No element has the id "${name}", but some have the class "${name}".`, `Use ".${name}" instead of "#${name}".`);
+    }
+    if (prefix === "." && ids.has(name)) {
+      return tell("warn", `No element has the class "${name}", but one has the id "${name}".`, `Use "#${name}" instead of ".${name}".`);
+    }
+    if (prefix === "" && (ids.has(name) || classes.has(name))) {
+      const fix = ids.has(name) ? "#" + name : "." + name;
+      return tell("warn", `"${name}" has no # or . in front, so I looked for a <${name}> tag.`, `Did you mean "${fix}"?`);
+    }
+
+    // Probably a typo
+    const pool = prefix === "#" ? ids : prefix === "." ? classes : tags;
+    const guess = closest(name, Array.from(pool));
+    if (guess) return tell("warn", `Nothing matches "${selector}".`, `Did you mean "${prefix}${guess}"?`);
+    tell("warn", `Nothing matches "${selector}".`,
+      "Check the spelling. If the element is added later, run this code after it exists.");
+  }
+
+  /* ================================================================== *
+   * 3. Working with elements
+   * ================================================================== */
+
+  const KNOWN_EVENTS = ["click", "dblclick", "input", "change", "submit", "reset", "keydown", "keyup",
+    "mouseenter", "mouseleave", "mouseover", "mouseout", "mousemove", "mousedown", "mouseup",
+    "focus", "blur", "focusin", "focusout", "scroll", "resize", "load", "error", "contextmenu",
+    "touchstart", "touchend", "touchmove", "pointerdown", "pointerup", "pointermove", "wheel",
+    "dragstart", "dragover", "drop", "copy", "paste", "animationend", "transitionend", "visibilitychange"];
+
+  const handlers = new WeakMap();      // element -> [{ event, fn, real, capture }]
+  const savedDisplay = new WeakMap();  // element -> display value before hide()
+  const queues = new WeakMap();        // element -> animation queue (a Promise)
+
+  const toKebab = (prop) => prop.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+
+  function isVisible(el) {
+    return !el.hidden && getComputedStyle(el).display !== "none";
+  }
+  function showEl(el) {
+    el.hidden = false;
+    const before = savedDisplay.get(el);
+    if (before && before !== "none") el.style.display = before;
+    else el.style.removeProperty("display");
+    if (getComputedStyle(el).display === "none") el.style.display = "block";
+  }
+  function hideEl(el) {
+    if (isVisible(el)) savedDisplay.set(el, el.style.display);
+    el.style.display = "none";
+  }
+
+  // Read data-* values as numbers, true/false or objects when they look like one
+  function readData(raw) {
+    if (raw == null) return undefined;
+    if (raw === "true") return true;
+    if (raw === "false") return false;
+    if (raw === "null") return null;
+    if (raw !== "" && !isNaN(Number(raw))) return Number(raw);
+    if (/^[[{]/.test(raw)) { try { return JSON.parse(raw); } catch (e) { /* keep text */ } }
+    return raw;
+  }
+
+  class NyxList {
+    constructor(elements, selector) {
+      this.elements = elements;
+      this.selector = selector;
+      this.length = elements.length;
+      elements.forEach((el, i) => { this[i] = el; });
+    }
+
+    /* ---------- looping and picking ---------- */
+
+    each(fn) { this.elements.forEach((el, i) => fn.call(el, nyx(el), i)); return this; }
+    map(fn) { return this.elements.map((el, i) => fn.call(el, nyx(el), i)); }
+    count() { return this.length; }
+    exists() { return this.length > 0; }
+    get(i = 0) { return this.elements[i < 0 ? this.length + i : i]; }
+    all() { return this.elements.slice(); }
+    eq(i) { const el = this.get(i); return nyx(el ? [el] : []); }
+    first() { return this.eq(0); }
+    last() { return this.eq(-1); }
+    index() {
+      const el = this.elements[0];
+      return el && el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : -1;
+    }
+
+    /* ---------- moving around the page (traversal) ---------- */
+
+    find(selector) {
+      const out = [];
+      this.elements.forEach((el) => el.querySelectorAll && out.push(...el.querySelectorAll(selector)));
+      return new NyxList(unique(out), selector);
+    }
+    parent(selector) {
+      return this._pick((el) => el.parentElement, selector);
+    }
+    parents(selector) {
+      const out = [];
+      this.elements.forEach((el) => {
+        let p = el.parentElement;
+        while (p) { if (!selector || p.matches(selector)) out.push(p); p = p.parentElement; }
+      });
+      return nyx(unique(out));
+    }
+    closest(selector) { return this._pick((el) => el.closest && el.closest(selector)); }
+    children(selector) {
+      const out = [];
+      this.elements.forEach((el) => out.push(...Array.from(el.children || []).filter((c) => !selector || c.matches(selector))));
+      return nyx(unique(out));
+    }
+    siblings(selector) {
+      const out = [];
+      this.elements.forEach((el) => {
+        if (!el.parentElement) return;
+        out.push(...Array.from(el.parentElement.children).filter((c) => c !== el && (!selector || c.matches(selector))));
+      });
+      return nyx(unique(out));
+    }
+    next(selector) { return this._pick((el) => el.nextElementSibling, selector); }
+    prev(selector) { return this._pick((el) => el.previousElementSibling, selector); }
+    filter(test) {
+      const fn = typeof test === "function" ? (el, i) => test.call(el, nyx(el), i) : (el) => el.matches(test);
+      return nyx(this.elements.filter(fn));
+    }
+    not(test) {
+      const keep = new Set(this.filter(test).elements);
+      return nyx(this.elements.filter((el) => !keep.has(el)));
+    }
+    is(selector) { return this.elements.some((el) => el.matches && el.matches(selector)); }
+    has(selector) { return nyx(this.elements.filter((el) => el.querySelector(selector))); }
+    _pick(step, selector) {
+      const out = this.elements.map(step).filter((el) => el && (!selector || el.matches(selector)));
+      return nyx(unique(out));
+    }
+
+    /* ---------- reading and writing content ---------- */
+
+    text(value) {
+      if (value === undefined) return this.elements.map((el) => el.textContent).join("");
+      return this.each(function (item, i) { this.textContent = typeof value === "function" ? value.call(this, this.textContent, i) : value; });
+    }
+    html(value) {
+      if (value === undefined) return this.length ? this.elements[0].innerHTML : "";
+      return this.each(function () { this.innerHTML = value; });
+    }
+    value(v) {
+      if (v === undefined) {
+        const el = this.elements[0];
+        if (!el) return "";
+        if (el.type === "checkbox") return el.checked;
+        if (el.multiple) return Array.from(el.selectedOptions).map((o) => o.value);
+        return el.value;
+      }
+      return this.each(function () {
+        if (this.type === "checkbox") this.checked = !!v;
+        else this.value = v;
+      });
+    }
+    val(v) { return this.value(v); } // same as .value(), for people coming from jQuery
+    attr(name, value) {
+      if (typeof name === "object") { Object.entries(name).forEach(([k, v]) => this.attr(k, v)); return this; }
+      if (value === undefined) return this.length ? this.elements[0].getAttribute(name) : null;
+      return this.each(function () {
+        if (value === null || value === false) this.removeAttribute(name);
+        else this.setAttribute(name, value === true ? "" : value);
+      });
+    }
+    removeAttr(name) { return this.each(function () { this.removeAttribute(name); }); }
+    prop(name, value) {
+      if (value === undefined) return this.length ? this.elements[0][name] : undefined;
+      return this.each(function () { this[name] = value; });
+    }
+    data(key, value) {
+      const el = this.elements[0];
+      if (key === undefined) {
+        if (!el) return {};
+        const out = {};
+        Object.keys(el.dataset).forEach((k) => { out[k] = readData(el.dataset[k]); });
+        return out;
+      }
+      const name = key.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      if (value === undefined) return el ? readData(el.dataset[name]) : undefined;
+      return this.each(function () {
+        this.dataset[name] = typeof value === "object" ? JSON.stringify(value) : value;
+      });
+    }
+
+    /* ---------- style ---------- */
+
+    css(prop, value) {
+      if (typeof prop === "object") { Object.entries(prop).forEach(([k, v]) => this.css(k, v)); return this; }
+      if (value === undefined) return this.length ? getComputedStyle(this.elements[0]).getPropertyValue(toKebab(prop)) : "";
+      if (typeof value === "number" && !/opacity|z-?index|flex|order|weight|line-?height|scale/i.test(prop)) value += "px";
+      return this.each(function () { this.style.setProperty(toKebab(prop), value); });
+    }
+    addClass(name) { return this.each(function () { this.classList.add(...name.split(/\s+/).filter(Boolean)); }); }
+    removeClass(name) { return this.each(function () { this.classList.remove(...name.split(/\s+/).filter(Boolean)); }); }
+    toggleClass(name, force) { return this.each(function () { this.classList.toggle(name, force); }); }
+    hasClass(name) { return this.elements.some((el) => el.classList.contains(name)); }
+
+    /* ---------- size and position ---------- */
+
+    width(v) {
+      if (v === undefined) return this.length ? this.elements[0].getBoundingClientRect().width : 0;
+      return this.css("width", v);
+    }
+    height(v) {
+      if (v === undefined) return this.length ? this.elements[0].getBoundingClientRect().height : 0;
+      return this.css("height", v);
+    }
+    // Where is it on the page? { top, left } in pixels from the top-left of the document
+    offset() {
+      const el = this.elements[0];
+      if (!el) return { top: 0, left: 0 };
+      const r = el.getBoundingClientRect();
+      return { top: r.top + window.scrollY, left: r.left + window.scrollX };
+    }
+    scrollTo() {
+      const el = this.elements[0];
+      if (el) el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+      return this;
+    }
+
+    /* ---------- showing and hiding ---------- */
+
+    show() { return this.each(function () { showEl(this); }); }
+    hide() { return this.each(function () { hideEl(this); }); }
+    toggle(force) {
+      return this.each(function () {
+        const makeVisible = force === undefined ? !isVisible(this) : force;
+        makeVisible ? showEl(this) : hideEl(this);
+      });
+    }
+    visible() { return this.elements.some(isVisible); }
+
+    /* ---------- adding and removing ---------- */
+
+    append(content) { return this._insert(content, "beforeend"); }
+    prepend(content) { return this._insert(content, "afterbegin"); }
+    before(content) { return this._insert(content, "beforebegin"); }
+    after(content) { return this._insert(content, "afterend"); }
+    appendTo(target) { const t = nyx(target).get(); if (t) this.elements.forEach((el) => t.appendChild(el)); return this; }
+    replaceWith(content) {
+      this._insert(content, "beforebegin");
+      return this.remove();
+    }
+    clone() { return nyx(this.elements.map((el) => el.cloneNode(true))); }
+    empty() { return this.each(function () { this.replaceChildren(); }); }
+    remove() { this.elements.forEach((el) => el.remove()); return this; }
+    _insert(content, where) {
+      this.elements.forEach((el, i) => {
+        if (typeof content === "string" || typeof content === "number") { el.insertAdjacentHTML(where, String(content)); return; }
+        const nodes = nyx(content).elements;
+        // the same element can only be in one place: clone it for every target after the first
+        const list = where === "afterbegin" || where === "afterend" ? nodes.slice().reverse() : nodes;
+        list.forEach((child) => el.insertAdjacentElement(where, i === 0 ? child : child.cloneNode(true)));
+      });
+      return this;
+    }
+
+    /* ---------- events ---------- */
+
+    // .on("click", fn)   or   .on("click", ".child", fn) for items that are added later
+    // Your function gets (event, item) where item is the clicked element, ready to use.
+    on(event, childSelector, fn, _once) {
+      if (typeof childSelector === "function") { fn = childSelector; childSelector = null; }
+      if (typeof fn !== "function") {
+        tell("error", `.on("${event}") needs a function to run.`, `Example: .on("${event}", () => { ... })`);
+        return this;
+      }
+      event.split(/\s+/).filter(Boolean).forEach((name) => {
+        if (!KNOWN_EVENTS.includes(name) && !name.includes("-") && !name.includes(":")) {
+          const guess = closest(name, KNOWN_EVENTS);
+          if (guess) tell("warn", `"${name}" is not an event I know.`, `Did you mean "${guess}"?`);
+        }
+        if (this.length === 0) {
+          tell("tip", `You added a "${name}" listener, but "${this.selector}" matched nothing, so it will never run.`);
+        }
+        this.elements.forEach((el) => {
+          const real = function (e) {
+            let target = el;
+            if (childSelector) {
+              target = e.target.closest ? e.target.closest(childSelector) : null;
+              if (!target || !el.contains(target)) return;
+            }
+            if (_once) off(el, name, fn);
+            const result = fn.call(target, e, nyx(target));
+            if (result === false) { e.preventDefault(); e.stopPropagation(); }
+          };
+          // focus/blur don't bubble, so listen in the capture phase for child selectors
+          const capture = !!childSelector && (name === "focus" || name === "blur");
+          el.addEventListener(name, real, capture);
+          if (!handlers.has(el)) handlers.set(el, []);
+          handlers.get(el).push({ event: name, fn, real, capture });
+        });
+      });
+      return this;
+    }
+    once(event, childSelector, fn) {
+      if (typeof childSelector === "function") return this.on(event, null, childSelector, true);
+      return this.on(event, childSelector, fn, true);
+    }
+    // .off("click") removes all click listeners added by Nyx; .off("click", fn) removes one
+    off(event, fn) {
+      this.elements.forEach((el) => (event ? event.split(/\s+/) : [null]).forEach((name) => off(el, name, fn)));
+      return this;
+    }
+    // Pretend an event happened: .trigger("click") or .trigger("cart:updated", { count: 3 })
+    trigger(event, detail) {
+      return this.each(function () {
+        if (detail === undefined && typeof this[event] === "function" && ["click", "focus", "blur", "submit", "reset"].includes(event)) {
+          event === "submit" && this.requestSubmit ? this.requestSubmit() : this[event]();
+        } else {
+          this.dispatchEvent(new CustomEvent(event, { bubbles: true, cancelable: true, detail }));
+        }
+      });
+    }
+    click(fn) { return fn ? this.on("click", fn) : this.trigger("click"); }
+    hover(enter, leave) {
+      this.on("mouseenter", enter);
+      return leave ? this.on("mouseleave", leave) : this;
+    }
+    // .key("Enter", fn) runs fn when that key is pressed inside the element
+    key(name, fn) {
+      const want = name.toLowerCase() === "space" ? " " : name.toLowerCase();
+      return this.on("keydown", function (e, item) {
+        if (e.key.toLowerCase() === want) return fn.call(this, e, item);
+      });
+    }
+    focus() { const el = this.elements[0]; if (el) el.focus(); return this; }
+
+    // Run fn once each element scrolls into view
+    appear(fn) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) { io.unobserve(en.target); fn.call(en.target, nyx(en.target)); }
+        });
+      });
+      this.elements.forEach((el) => io.observe(el));
+      return this;
+    }
+
+    /* ---------- forms ---------- */
+
+    // All the form's fields as one object: { name: "Asha", email: "..." }
+    formData() {
+      const form = this.elements[0];
+      if (!form || form.tagName !== "FORM") {
+        tell("error", ".formData() works on a <form> element.", 'Example: nyx("#signup").formData()');
+        return {};
+      }
+      const out = {};
+      new FormData(form).forEach((v, k) => {
+        if (k in out) out[k] = [].concat(out[k], v);
+        else out[k] = v;
+      });
+      return out;
+    }
+    // Send a form to its action URL without reloading the page
+    send(options = {}) {
+      const form = this.elements[0];
+      if (!form || form.tagName !== "FORM") {
+        tell("error", ".send() works on a <form> element.");
+        return Promise.reject(new Error("Not a form"));
+      }
+      const method = (form.getAttribute("method") || "GET").toUpperCase();
+      const url = form.getAttribute("action") || location.href;
+      const data = method === "GET" ? this.formData() : new FormData(form);
+      return request(method, url, data, options);
+    }
+    reset() { return this.each(function () { if (this.reset) this.reset(); }); }
+
+    /* ---------- busy state ---------- */
+
+    // await nyx("#save").busy(nyx.post(...))
+    // Disables the element and shows "Loading…" until the work is finished.
+    busy(work, label = "Loading…") {
+      const saved = this.elements.map((el) => ({ el, html: el.innerHTML, disabled: el.disabled }));
+      saved.forEach(({ el }) => {
+        el.disabled = true;
+        el.setAttribute("aria-busy", "true");
+        if (label && el.children.length === 0) el.textContent = label;
+      });
+      const done = () => saved.forEach(({ el, html, disabled }) => {
+        el.disabled = disabled;
+        el.removeAttribute("aria-busy");
+        if (label && el.children.length === 0) el.innerHTML = html;
+      });
+      return Promise.resolve(typeof work === "function" ? work() : work)
+        .then((v) => { done(); return v; }, (e) => { done(); throw e; });
+    }
+  }
+
+  function off(el, name, fn) {
+    const list = handlers.get(el);
+    if (!list) return;
+    handlers.set(el, list.filter((h) => {
+      const match = (!name || h.event === name) && (!fn || h.fn === fn);
+      if (match) el.removeEventListener(h.event, h.real, h.capture);
+      return !match;
+    }));
+  }
+
+  // nyx.create("button", { text: "Save", class: "primary", onclick: fn })
+  nyx.create = function (tag, props = {}) {
+    const el = document.createElement(tag);
+    Object.entries(props).forEach(([k, v]) => {
+      if (k === "text") el.textContent = v;
+      else if (k === "html") el.innerHTML = v;
+      else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    });
+    return nyx(el);
+  };
+
+  nyx.ready = function (fn) {
+    if (document.readyState !== "loading") fn(nyx);
+    else document.addEventListener("DOMContentLoaded", () => fn(nyx));
+  };
+
+  /* ================================================================== *
+   * 4. Animation
+   *    Animations on the same element wait for each other, like a queue:
+   *    nyx("#box").fadeOut().wait("1 second").fadeIn()
+   * ================================================================== */
+
+  function reduceMotion() {
+    return !!(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  // People who ask their computer for less motion get near-instant animations
+  const animTime = (time) => (reduceMotion() ? 1 : toMs(time));
+
+  function queue(list, task) {
+    list.elements.forEach((el) => {
+      const before = queues.get(el) || Promise.resolve();
+      const next = before.then(() => task(el)).catch((e) => {
+        tell("error", "An animation stopped early: " + e.message);
+      });
+      queues.set(el, next);
+    });
+    return list;
+  }
+
+  function play(el, frames, time, easing = "ease") {
+    if (!el.animate) return Promise.resolve();
+    return el.animate(frames, { duration: animTime(time), easing }).finished.catch(() => {});
+  }
+
+  function slide(el, open, time) {
+    if (open) { if (isVisible(el)) return Promise.resolve(); showEl(el); }
+    else if (!isVisible(el)) return Promise.resolve();
+    const cs = getComputedStyle(el);
+    const full = {
+      height: el.getBoundingClientRect().height + "px",
+      paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom,
+      marginTop: cs.marginTop, marginBottom: cs.marginBottom,
+    };
+    const flat = { height: "0px", paddingTop: "0px", paddingBottom: "0px", marginTop: "0px", marginBottom: "0px" };
+    const oldOverflow = el.style.overflow;
+    const oldBox = el.style.boxSizing;
+    el.style.overflow = "hidden";
+    el.style.boxSizing = "border-box";
+    return play(el, open ? [flat, full] : [full, flat], time, "ease-in-out").then(() => {
+      el.style.overflow = oldOverflow;
+      el.style.boxSizing = oldBox;
+      if (!open) hideEl(el);
+    });
+  }
+
+  const UNITLESS = /opacity|z-?index|scale|flex|order|weight|line-?height/i;
+
+  Object.assign(NyxList.prototype, {
+    fadeIn(time = "300ms") {
+      return queue(this, (el) => {
+        if (isVisible(el) && getComputedStyle(el).opacity !== "0") return;
+        showEl(el);
+        return play(el, [{ opacity: 0 }, { opacity: 1 }], time, "ease-out");
+      });
+    },
+    fadeOut(time = "300ms") {
+      return queue(this, (el) => {
+        if (!isVisible(el)) return;
+        return play(el, [{ opacity: 1 }, { opacity: 0 }], time, "ease-in").then(() => hideEl(el));
+      });
+    },
+    fadeToggle(time = "300ms") {
+      return queue(this, (el) => (isVisible(el)
+        ? play(el, [{ opacity: 1 }, { opacity: 0 }], time).then(() => hideEl(el))
+        : (showEl(el), play(el, [{ opacity: 0 }, { opacity: 1 }], time))));
+    },
+    slideDown(time = "300ms") { return queue(this, (el) => slide(el, true, time)); },
+    slideUp(time = "300ms") { return queue(this, (el) => slide(el, false, time)); },
+    slideToggle(time = "300ms") { return queue(this, (el) => slide(el, !isVisible(el), time)); },
+
+    // .animate({ width: 300, opacity: 0.5 }, "1 second")
+    animate(props, time = "400ms", easing = "ease") {
+      return queue(this, (el) => {
+        const cs = getComputedStyle(el);
+        const from = {};
+        const to = {};
+        Object.entries(props).forEach(([k, v]) => {
+          const key = k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+          from[key] = cs[key];
+          to[key] = typeof v === "number" && !UNITLESS.test(key) ? v + "px" : String(v);
+        });
+        return play(el, [from, to], time, easing).then(() => Object.assign(el.style, to));
+      });
+    },
+    // .move(100, 0) slides the element 100px right (relative to where it started)
+    move(x = 0, y = 0, time = "400ms") {
+      return queue(this, (el) => {
+        const to = `translate(${x}px, ${y}px)`;
+        return play(el, [{ transform: el.style.transform || "translate(0, 0)" }, { transform: to }], time, "ease-in-out")
+          .then(() => { el.style.transform = to; });
+      });
+    },
+    // Attention-getters: great for wrong answers, new messages, success states
+    shake(time = "400ms") {
+      return queue(this, (el) => play(el, [0, -8, 8, -6, 6, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), time));
+    },
+    pulse(time = "400ms") {
+      return queue(this, (el) => play(el, [{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }], time));
+    },
+    bounce(time = "600ms") {
+      return queue(this, (el) => play(el, [0, -14, 0, -6, 0].map((y) => ({ transform: `translateY(${y}px)` })), time, "ease-out"));
+    },
+    // Pause the queue: .fadeOut().wait("1 second").fadeIn()
+    wait(time) { return queue(this, () => new Promise((r) => setTimeout(r, toMs(time)))); },
+    // .done(fn) or  await nyx("#box").fadeOut().done()
+    done(fn) {
+      const all = Promise.all(this.elements.map((el) => queues.get(el) || Promise.resolve()));
+      return all.then(() => (fn ? fn.call(this, this) : this)).then(() => undefined);
+    },
+    // Jump every running animation to its end
+    stop() {
+      return this.each(function () { (this.getAnimations ? this.getAnimations() : []).forEach((a) => a.finish()); });
+    },
+  });
+
+  /* ================================================================== *
+   * 5. Talking to servers (AJAX, built on fetch)
+   * ================================================================== */
+
+  class NyxRequestError extends Error {
+    constructor(message, hint, status, data, url) {
+      super(message);
+      this.name = "NyxRequestError";
+      this.hint = hint;
+      this.status = status;
+      this.data = data;
+      this.url = url;
+    }
+  }
+  nyx.RequestError = NyxRequestError;
+
+  // Settings used by every request. Change them once: nyx.defaults.headers["X-Token"] = "..."
+  nyx.defaults = { timeout: "30 seconds", headers: {}, retry: 0, credentials: "same-origin" };
+
+  const responseCache = new Map();  // url -> { time, data }
+  const latestRequests = new Map(); // name -> AbortController
+
+  // Turn { a: 1, tags: ["x", "y"], user: { name: "A" } } into a=1&tags[]=x&tags[]=y&user[name]=A
+  // (the style PHP and WordPress understand)
+  function addParams(params, value, prefix) {
+    if (value == null) return params;
+    if (Array.isArray(value)) value.forEach((v) => addParams(params, v, prefix + "[]"));
+    else if (typeof value === "object" && !(value instanceof Blob)) {
+      Object.entries(value).forEach(([k, v]) => addParams(params, v, prefix ? `${prefix}[${k}]` : k));
+    } else if (typeof value === "boolean") params.append(prefix, value ? "1" : "0");
+    else params.append(prefix, value);
+    return params;
+  }
+  function withQuery(url, data) {
+    if (!data || (typeof data === "object" && !Object.keys(data).length)) return url;
+    const qs = (data instanceof URLSearchParams ? data : addParams(new URLSearchParams(), data, "")).toString();
+    return qs ? url + (url.includes("?") ? "&" : "?") + qs : url;
+  }
+
+  function explainStatus(status, url, data) {
+    const server = data && typeof data === "object" && (data.message || (data.data && data.data.message));
+    const said = server ? ` The server said: "${server}"` : "";
+    const table = {
+      400: ["The server didn't accept the request (400)." + said, "Check the data you sent: names, types and required fields."],
+      401: ["You need to be logged in to do this (401)." + said, "Log in first. In WordPress, send the REST nonce (nyx.wp does this for you)."],
+      403: ["The server refused the request (403)." + said, "You may not have permission, or your security nonce expired. Reload the page and try again."],
+      404: [`Nothing found at ${url} (404).`, "Check the spelling of the URL and that the file or route exists."],
+      405: [`${url} doesn't accept this kind of request (405).`, "Try nyx.get instead of nyx.post, or the other way round."],
+      408: ["The server gave up waiting (408).", "Try again in a moment."],
+      413: ["What you sent is too big (413).", "Send a smaller file or less data."],
+      422: ["The server couldn't use the data you sent (422)." + said, "Check required fields and their format."],
+      429: ["Too many requests, too fast (429).", "Wait a little, or use nyx.debounce so you send fewer requests."],
+    };
+    if (table[status]) return table[status];
+    if (status >= 500) {
+      return [`The server had a problem (${status}).` + said,
+        "This is a bug on the server, not in your JavaScript. In WordPress, turn on WP_DEBUG to see the PHP error."];
+    }
+    return [`The request to ${url} failed (${status}).` + said, ""];
+  }
+
+  function parseBody(text, type, as) {
+    if (as === "text") return text;
+    const trimmed = text.trim();
+    const looksJson = /json/i.test(type) || /^[[{]/.test(trimmed) || /^(true|false|null|-?\d+(\.\d+)?)$/.test(trimmed);
+    if (looksJson && trimmed) {
+      try { return JSON.parse(trimmed); } catch (e) {
+        if (/json/i.test(type) || as === "json") throw new Error("bad-json");
+      }
+    }
+    if (as === "json") throw new Error(trimmed.startsWith("<") ? "html" : "bad-json");
+    return text;
+  }
+
+  async function request(method, url, data, options = {}) {
+    const opts = Object.assign({}, nyx.defaults, options);
+    opts.headers = Object.assign({}, nyx.defaults.headers, options.headers);
+    method = method.toUpperCase();
+    url = String(url);
+
+    if (!url || url === "undefined") {
+      const err = new NyxRequestError("No URL was given.", 'Example: nyx.get("/api/posts")', 0, null, url);
+      tell("error", err.message, err.hint);
+      throw err;
+    }
+
+    const init = { method, headers: opts.headers, credentials: opts.credentials };
+    if (method === "GET" || method === "HEAD") {
+      url = withQuery(url, data);
+    } else if (data != null) {
+      if (isElement(data) && data.tagName === "FORM") init.body = new FormData(data);
+      else if (data instanceof FormData || data instanceof URLSearchParams || data instanceof Blob || typeof data === "string") init.body = data;
+      else if (opts.as === "form" || /admin-ajax\.php/.test(url)) init.body = addParams(new URLSearchParams(), data, "");
+      else {
+        init.body = JSON.stringify(data);
+        if (!Object.keys(init.headers).some((h) => h.toLowerCase() === "content-type")) init.headers["Content-Type"] = "application/json";
+      }
+    }
+
+    // Cached answer?
+    const cacheKey = method + " " + url;
+    if (opts.cache && method === "GET") {
+      const hit = responseCache.get(cacheKey);
+      if (hit && Date.now() - hit.time < toMs(opts.cache)) return clone(hit.data);
+    }
+
+    // { latest: "search" } cancels the previous request with the same name
+    const controller = new AbortController();
+    if (opts.latest) {
+      const prev = latestRequests.get(opts.latest);
+      if (prev) prev.abort("replaced");
+      latestRequests.set(opts.latest, controller);
+    }
+    init.signal = controller.signal;
+
+    const fail = (message, hint, status, body) => {
+      const err = new NyxRequestError(message, hint, status, body, url);
+      if (!opts.quiet) tell("error", message, hint);
+      throw err;
+    };
+
+    for (let attempt = 0; ; attempt++) {
+      let timedOut = false;
+      const timer = setTimeout(() => { timedOut = true; controller.abort("timeout"); }, toMs(opts.timeout));
+      let res;
+      try {
+        res = await fetch(url, init);
+      } catch (e) {
+        clearTimeout(timer);
+        if (controller.signal.aborted && !timedOut) return new Promise(() => {}); // replaced by a newer request: ignore
+        if (timedOut) fail(`${url} took longer than ${opts.timeout} to answer.`, `Try again, or allow more time: { timeout: "60 seconds" }.`, 0, null);
+        if (attempt < opts.retry) { await wait(500 * (attempt + 1)); continue; }
+        const crossSite = /^https?:/i.test(url) && !url.startsWith(location.origin);
+        fail(`I couldn't reach ${url}.`,
+          crossSite ? "Check your internet connection. If it's another website, it may not allow requests from your site (CORS)."
+            : "Check your internet connection and that the server is running.", 0, null);
+      }
+
+      let text;
+      try {
+        text = await res.text();
+      } catch (e) {
+        clearTimeout(timer);
+        if (controller.signal.aborted && !timedOut) return new Promise(() => {});
+        fail(`${url} stopped sending its answer halfway.`, "Try again.", res.status, null);
+      }
+      clearTimeout(timer);
+      if (opts.latest && latestRequests.get(opts.latest) === controller) latestRequests.delete(opts.latest);
+
+      let body;
+      try {
+        body = parseBody(text, res.headers.get("content-type") || "", opts.as);
+      } catch (e) {
+        if (e.message === "html") {
+          fail(`${url} sent back a web page instead of data.`,
+            "The URL may be wrong, or the server hit an error. In WordPress this often means a PHP error or notice.", res.status, text);
+        }
+        fail(`${url} sent data that isn't valid JSON.`, "The server code has a bug, or printed something extra before the data.", res.status, text);
+      }
+
+      if (!res.ok && !opts.anyStatus) {
+        if (res.status >= 500 && attempt < opts.retry) { await wait(500 * (attempt + 1)); continue; }
+        const [message, hint] = explainStatus(res.status, url, body);
+        fail(message, hint, res.status, body);
+      }
+
+      if (opts.cache && method === "GET") responseCache.set(cacheKey, { time: Date.now(), data: clone(body) });
+      return opts.full ? { data: body, status: res.status, headers: res.headers } : body;
+    }
+  }
+
+  // nyx.get("/api/posts")                        -> the data
+  // nyx.get("/api/posts", { page: 2 })           -> /api/posts?page=2
+  // nyx.get("/api/posts", null, { cache: "5 minutes" })
+  nyx.get = (url, params, options) => request("GET", url, params, options);
+  nyx.post = (url, data, options) => request("POST", url, data, options);
+  nyx.put = (url, data, options) => request("PUT", url, data, options);
+  nyx.patch = (url, data, options) => request("PATCH", url, data, options);
+  nyx.delete = (url, data, options) => request("DELETE", url, data, options);
+  // nyx.request({ method: "POST", url: "/api", data: {...}, timeout: "10 seconds" })
+  nyx.request = (o = {}) => request(o.method || "GET", o.url, o.data, o);
+  nyx.clearCache = () => responseCache.clear();
+
+  // nyx("#news").load("news.html")   or   .load("news.html #latest") for one part of the page
+  NyxList.prototype.load = function (url, options) {
+    const [address, part] = String(url).trim().split(/\s+(.+)/);
+    return request("GET", address, null, Object.assign({ as: "text" }, options)).then((html) => {
+      let out = html;
+      if (part) {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const pieces = doc.querySelectorAll(part);
+        if (!pieces.length) tell("warn", `${address} loaded, but nothing in it matches "${part}".`);
+        out = Array.from(pieces).map((n) => n.outerHTML).join("");
+      }
+      this.html(out);
+      return this;
+    });
+  };
+
+  /* ================================================================== *
+   * 6. WordPress
+   *    The Nyx plugin prints window.nyxWP = { ajaxUrl, restUrl, nonce, restNonce }.
+   *    Without the plugin, Nyx falls back to WordPress's usual addresses.
+   * ================================================================== */
+
+  function wpConfig() {
+    const c = global.nyxWP || {};
+    const root = (c.restUrl || (global.wpApiSettings && global.wpApiSettings.root) || "/wp-json/");
+    return {
+      ajaxUrl: c.ajaxUrl || global.ajaxurl || "/wp-admin/admin-ajax.php",
+      restUrl: root.endsWith("/") || root.includes("rest_route=") ? root : root + "/",
+      nonce: c.nonce || "",
+      restNonce: c.restNonce || (global.wpApiSettings && global.wpApiSettings.nonce) || "",
+    };
+  }
+
+  function restCall(method, path, data, options = {}) {
+    const c = wpConfig();
+    const clean = String(path).replace(/^\/+/, "");
+    const url = c.restUrl.includes("rest_route=") ? c.restUrl.replace(/\/?$/, "/") + clean : c.restUrl + clean;
+    const headers = Object.assign({}, options.headers);
+    if (c.restNonce) headers["X-WP-Nonce"] = c.restNonce;
+    return request(method, url, data, Object.assign({}, options, { headers }));
+  }
+
+  nyx.wp = {
+    config: wpConfig,
+
+    // nyx.wp.ajax("like_post", { post_id: 12 })
+    // PHP side: add_action("wp_ajax_like_post", ...) and wp_send_json_success($data)
+    ajax(action, data = {}, options = {}) {
+      if (!action || typeof action !== "string") {
+        tell("error", "nyx.wp.ajax needs an action name.", 'Example: nyx.wp.ajax("like_post", { post_id: 12 })');
+        return Promise.reject(new Error("Missing action"));
+      }
+      const c = wpConfig();
+      const payload = Object.assign({ action }, c.nonce ? { nonce: c.nonce } : {}, data);
+      const settings = Object.assign({}, options, { as: "form", full: true, anyStatus: true });
+      return request("POST", c.ajaxUrl, payload, settings).then(({ data: body, status }) => {
+        if (body === 0 || body === "0") {
+          const hint = `Add this in PHP: add_action("wp_ajax_${action}", "your_function"); and add_action("wp_ajax_nopriv_${action}", ...) for logged-out visitors.`;
+          if (!options.quiet) tell("error", `WordPress has no handler for the action "${action}" (it answered 0).`, hint);
+          throw new NyxRequestError(`WordPress has no handler for "${action}".`, hint, status, body, c.ajaxUrl);
+        }
+        if (body === -1 || body === "-1") {
+          const hint = "The page may be old (security nonces expire) or cached. Reload the page. In PHP, check the names match: check_ajax_referer(\"nyx\", \"nonce\").";
+          if (!options.quiet) tell("error", "WordPress rejected the security check (it answered -1).", hint);
+          throw new NyxRequestError("WordPress rejected the security check.", hint, status, body, c.ajaxUrl);
+        }
+        if (body && typeof body === "object" && "success" in body) {
+          if (body.success) return body.data;
+          const msg = (body.data && (body.data.message || (typeof body.data === "string" ? body.data : ""))) || "The action failed.";
+          const hint = `Your PHP called wp_send_json_error() for "${action}".`;
+          if (!options.quiet) tell("error", `WordPress said: ${msg}`, hint);
+          throw new NyxRequestError(msg, hint, status, body.data, c.ajaxUrl);
+        }
+        if (status >= 400) {
+          const [message, hint] = explainStatus(status, c.ajaxUrl, body);
+          if (!options.quiet) tell("error", message, hint);
+          throw new NyxRequestError(message, hint, status, body, c.ajaxUrl);
+        }
+        return body;
+      });
+    },
+
+    // REST API: nyx.wp.get("wp/v2/posts", { per_page: 5 })
+    get: (path, params, options) => restCall("GET", path, params, options),
+    post: (path, data, options) => restCall("POST", path, data, options),
+    put: (path, data, options) => restCall("PUT", path, data, options),
+    delete: (path, data, options) => restCall("DELETE", path, data, options),
+
+    // Shortcuts for the most common content
+    posts: (params, options) => restCall("GET", "wp/v2/posts", params, options),
+    pages: (params, options) => restCall("GET", "wp/v2/pages", params, options),
+    search: (text, params, options) => restCall("GET", "wp/v2/search", Object.assign({ search: text }, params), options),
+  };
+
+  /* ================================================================== *
+   * 7. Time in plain English
+   * ================================================================== */
+
+  // "2 seconds" -> 2000, "1.5 hours" -> 5400000, "a minute" -> 60000
+  function toMs(time) {
+    if (typeof time === "number") return time;
+    const m = String(time).trim().toLowerCase()
+      .match(/^(an?|\d*\.?\d+)\s*(ms|milliseconds?|s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?|d|days?)$/);
+    if (!m) {
+      tell("error", `I can't read the time "${time}".`, 'Try "500ms", "2 seconds", "5 minutes" or "1 hour".');
+      return 0;
+    }
+    const n = m[1].startsWith("a") ? 1 : parseFloat(m[1]);
+    const u = m[2];
+    const unit = u === "ms" || u.startsWith("milli") ? 1
+      : u[0] === "s" ? 1000
+        : u[0] === "m" ? 60000
+          : u[0] === "h" ? 3600000 : 86400000;
+    return n * unit;
+  }
+  nyx.time = toMs;
+
+  const wait = (time) => new Promise((resolve) => setTimeout(resolve, toMs(time)));
+  // await nyx.wait("2 seconds")
+  nyx.wait = wait;
+
+  nyx.after = function (time, fn) {
+    const id = setTimeout(fn, toMs(time));
+    return { cancel: () => clearTimeout(id) };
+  };
+
+  nyx.every = function (time, fn) {
+    const id = setInterval(fn, toMs(time));
+    return { stop: () => clearInterval(id) };
+  };
+
+  // Wait until typing stops: input.on("input", nyx.debounce("300ms", search))
+  nyx.debounce = function (time, fn) {
+    let id;
+    return function (...args) {
+      clearTimeout(id);
+      id = setTimeout(() => fn.apply(this, args), toMs(time));
+    };
+  };
+
+  // At most once per period: window.on("scroll", nyx.throttle("100ms", update))
+  nyx.throttle = function (time, fn) {
+    let last = 0;
+    let id;
+    return function (...args) {
+      const now = Date.now();
+      const gap = toMs(time);
+      clearTimeout(id);
+      if (now - last >= gap) { last = now; fn.apply(this, args); }
+      else id = setTimeout(() => { last = Date.now(); fn.apply(this, args); }, gap - (now - last));
+    };
+  };
+
+  // nyx.countdown(new Date("2027-01-01"), left => ..., () => ...)
+  nyx.countdown = function (until, onTick, onDone) {
+    const end = until instanceof Date ? until.getTime() : Date.now() + toMs(until);
+    let timer = null;
+    function tick() {
+      const ms = Math.max(0, end - Date.now());
+      const s = Math.floor(ms / 1000);
+      const left = {
+        days: Math.floor(s / 86400),
+        hours: Math.floor((s % 86400) / 3600),
+        minutes: Math.floor((s % 3600) / 60),
+        seconds: s % 60,
+        total: ms,
+      };
+      left.text = [
+        left.days && left.days + "d", (left.days || left.hours) && left.hours + "h",
+        left.minutes + "m", left.seconds + "s",
+      ].filter(Boolean).join(" ");
+      if (onTick) onTick(left);
+      if (ms === 0) { if (timer) timer.stop(); if (onDone) onDone(); return true; }
+      return false;
+    }
+    if (!tick()) timer = nyx.every("1 second", tick);
+    return { stop: () => timer && timer.stop() };
+  };
+
+  /* ================================================================== *
+   * 8. Formatting
+   * ================================================================== */
+
+  const CURRENCY_LOCALE = { INR: "en-IN", USD: "en-US", EUR: "de-DE", GBP: "en-GB", JPY: "ja-JP", AUD: "en-AU", CAD: "en-CA", BDT: "bn-BD" };
+
+  // nyx.money(149999, "INR") -> "₹1,49,999.00"
+  nyx.money = function (amount, currency = "USD", locale) {
+    currency = String(currency).toUpperCase();
+    try {
+      return new Intl.NumberFormat(locale || CURRENCY_LOCALE[currency] || undefined, { style: "currency", currency }).format(amount);
+    } catch (e) {
+      tell("error", `"${currency}" is not a currency code I know.`, 'Use a 3-letter code like "USD", "INR" or "EUR".');
+      return String(amount);
+    }
+  };
+
+  // nyx.number(1234567) -> "1,234,567";  "short" -> "1.2M";  "percent" (0.25) -> "25%"
+  nyx.number = function (n, style) {
+    const opts = style === "short" ? { notation: "compact", maximumFractionDigits: 1 }
+      : style === "percent" ? { style: "percent", maximumFractionDigits: 1 } : {};
+    return new Intl.NumberFormat(undefined, opts).format(n);
+  };
+
+  // nyx.ago(date) -> "5 minutes ago" / "in 2 days"
+  nyx.ago = function (date) {
+    const diff = (new Date(date).getTime() - Date.now()) / 1000;
+    const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+    const steps = [[60, "second"], [3600, "minute", 60], [86400, "hour", 3600], [604800, "day", 86400],
+      [2629800, "week", 604800], [31557600, "month", 2629800], [Infinity, "year", 31557600]];
+    const abs = Math.abs(diff);
+    if (abs < 10) return "just now";
+    for (const [limit, unit, size = 1] of steps) {
+      if (abs < limit) return rtf.format(Math.round(diff / size), unit);
+    }
+  };
+
+  // nyx.date(d) -> "29 Nov 2026";  "long" -> "Sunday, 29 November 2026";  "time" -> "3:45 PM"
+  nyx.date = function (date, style = "medium") {
+    const opts = style === "long" ? { dateStyle: "full" } : style === "time" ? { timeStyle: "short" } : { dateStyle: "medium" };
+    return new Intl.DateTimeFormat(undefined, opts).format(new Date(date));
+  };
+
+  // nyx.escape('<b>hi</b>') -> "&lt;b&gt;hi&lt;/b&gt;"  (safe to put into .html())
+  nyx.escape = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ================================================================== *
+   * 9. Memory and smart state
+   * ================================================================== */
+
+  // nyx.remember("name", "Asha") saves;  nyx.remember("name") reads it back
+  nyx.remember = function (key, value) {
+    try {
+      if (value === undefined) {
+        const raw = localStorage.getItem("nyx:" + key);
+        return raw == null ? undefined : JSON.parse(raw);
+      }
+      localStorage.setItem("nyx:" + key, JSON.stringify(value));
+    } catch (e) { /* storage blocked: carry on without it */ }
+    return value;
+  };
+  nyx.forget = function (key) {
+    try { localStorage.removeItem("nyx:" + key); } catch (e) { /* ignore */ }
+  };
+
+  const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
+
+  /*
+   * const cart = nyx.state({ items: [] }, { remember: "cart" })
+   * cart.items.push({ name: "Pen", price: 20 })            // change it like normal data
+   * cart.watch(s => nyx("#count").text(s.items.length))    // runs now and after every change
+   * cart.undo()  cart.redo()  cart.reset()
+   */
+  nyx.state = function (initial, options = {}) {
+    const start = clone(initial);
+    const data = clone(initial);
+    if (options.remember) {
+      const saved = nyx.remember(options.remember);
+      if (saved && typeof saved === "object") Object.assign(data, saved);
+    }
+    const watchers = [];
+    const past = [];
+    const future = [];
+    const proxies = new WeakMap();
+    let scheduled = false;
+    let timeTravel = false;
+
+    function flush() {
+      scheduled = false;
+      if (options.remember) nyx.remember(options.remember, data);
+      watchers.forEach((fn) => fn(root));
+    }
+    function beforeChange() {
+      if (!scheduled) {
+        scheduled = true;
+        if (!timeTravel) { past.push(clone(data)); future.length = 0; if (past.length > 100) past.shift(); }
+        queueMicrotask(flush);
+      }
+    }
+    function replaceWith(snapshot) {
+      Object.keys(data).forEach((k) => delete data[k]);
+      Object.assign(data, snapshot);
+    }
+
+    const api = {
+      watch(fn) { watchers.push(fn); fn(root); return root; },
+      undo() {
+        if (!past.length) return false;
+        future.push(clone(data));
+        replaceWith(past.pop());
+        timeTravel = true; beforeChange(); timeTravel = false;
+        return true;
+      },
+      redo() {
+        if (!future.length) return false;
+        past.push(clone(data));
+        replaceWith(future.pop());
+        timeTravel = true; beforeChange(); timeTravel = false;
+        return true;
+      },
+      canUndo() { return past.length > 0; },
+      canRedo() { return future.length > 0; },
+      reset() { beforeChange(); replaceWith(clone(start)); },
+      toJSON() { return clone(data); },
+    };
+
+    function wrap(obj, isRoot) {
+      if (proxies.has(obj)) return proxies.get(obj);
+      const p = new Proxy(obj, {
+        get(target, key) {
+          if (isRoot && key in api) return api[key];
+          const v = target[key];
+          return v && typeof v === "object" ? wrap(v, false) : v;
+        },
+        set(target, key, value) {
+          if (target[key] === value) return true;
+          beforeChange();
+          target[key] = value && typeof value === "object" ? clone(value) : value;
+          return true;
+        },
+        deleteProperty(target, key) {
+          beforeChange();
+          delete target[key];
+          return true;
+        },
+      });
+      proxies.set(obj, p);
+      return p;
+    }
+    const root = wrap(data, true);
+    return root;
+  };
+
+  /* ================================================================== *
+   * 10. Form checking in plain English
+   * ================================================================== */
+
+  const RULES = {
+    "required": (v) => String(v).trim() !== "" || "{field} is required.",
+    "email": (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || "{field} doesn't look like an email address.",
+    "number": (v) => !v || !isNaN(Number(v)) || "{field} must be a number.",
+    "phone": (v) => !v || /^\+?[\d\s()-]{7,16}$/.test(v) || "{field} doesn't look like a phone number.",
+    "url": (v) => !v || /^https?:\/\/\S+\.\S+/.test(v) || "{field} must start with http:// or https://.",
+    "min": (v, n) => !v || v.length >= +n || `{field} needs at least ${n} characters.`,
+    "max": (v, n) => !v || v.length <= +n || `{field} can have at most ${n} characters.`,
+    "at least": (v, n) => !v || Number(v) >= +n || `{field} must be ${n} or more.`,
+    "at most": (v, n) => !v || Number(v) <= +n || `{field} must be ${n} or less.`,
+    "has number": (v) => !v || /\d/.test(v) || "{field} needs at least one number.",
+    "has uppercase": (v) => !v || /[A-Z]/.test(v) || "{field} needs at least one capital letter.",
+    "has symbol": (v) => !v || /[^\w\s]/.test(v) || "{field} needs at least one symbol, like ! or @.",
+    "same as": (v, other, form) => {
+      const o = form.elements[other];
+      return !o || v === o.value || `{field} must match ${fieldName(o)}.`;
+    },
+  };
+  const RULE_NAMES = Object.keys(RULES).sort((a, b) => b.length - a.length);
+
+  function fieldName(input) {
+    const label = input.id && document.querySelector(`label[for="${input.id}"]`);
+    const text = (label && label.textContent) || input.getAttribute("aria-label") || input.placeholder || input.name;
+    return text.trim().replace(/\s*\*$/, "");
+  }
+
+  function parseRules(text, field) {
+    return text.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).map((token) => {
+      const name = RULE_NAMES.find((r) => token === r || token.startsWith(r + " "));
+      if (!name) {
+        const guess = closest(token.replace(/\s+\S*\d\S*$/, ""), RULE_NAMES);
+        tell("error", `"${token}" is not a rule I know (field "${field}").`,
+          guess ? `Did you mean "${guess}"?` : "Rules I know: " + Object.keys(RULES).join(", "));
+        return null;
+      }
+      return { name, arg: token.slice(name.length).trim() };
+    }).filter(Boolean);
+  }
+
+  /*
+   * nyx.check("#signup", {
+   *   email: "required, email",
+   *   password: "required, min 8, has number",
+   * }).submit(data => { ... })   // only runs when everything is valid
+   */
+  nyx.check = function (formSelector, rules) {
+    const form = nyx(formSelector).get();
+    if (!form) return { ok: () => false, submit() { return this; } };
+    const parsed = {};
+    Object.entries(rules).forEach(([name, text]) => {
+      if (!form.elements[name]) {
+        const names = Array.from(form.elements).map((el) => el.name).filter(Boolean);
+        const guess = closest(name, names);
+        tell("error", `The form has no field named "${name}".`,
+          guess ? `Did you mean "${guess}"?` : `Give the input a name, like <input name="${name}">.`);
+        return;
+      }
+      parsed[name] = parseRules(text, name);
+    });
+
+    function checkField(name) {
+      const input = form.elements[name];
+      let problem = null;
+      for (const rule of parsed[name]) {
+        const result = RULES[rule.name](input.value, rule.arg, form);
+        if (result !== true) { problem = result.replace("{field}", fieldName(input)); break; }
+      }
+      let note = input.parentElement.querySelector(".nyx-error");
+      if (!note) {
+        note = document.createElement("small");
+        note.className = "nyx-error";
+        note.id = (input.id || name) + "-nyx-error";
+        input.setAttribute("aria-describedby", note.id);
+        input.insertAdjacentElement("afterend", note);
+      }
+      note.textContent = problem || "";
+      note.hidden = !problem;
+      input.setAttribute("aria-invalid", problem ? "true" : "false");
+      return problem;
+    }
+
+    const touched = new Set();
+    Object.keys(parsed).forEach((name) => {
+      const input = form.elements[name];
+      input.addEventListener("blur", () => { touched.add(name); checkField(name); });
+      input.addEventListener("input", () => {
+        if (touched.has(name)) checkField(name);
+        Object.keys(parsed).forEach((other) => {
+          if (touched.has(other) && parsed[other].some((r) => r.name === "same as" && r.arg === name)) checkField(other);
+        });
+      });
+    });
+
+    const api = {
+      ok(focus = true) {
+        let first = null;
+        Object.keys(parsed).forEach((name) => {
+          touched.add(name);
+          if (checkField(name) && !first) first = form.elements[name];
+        });
+        if (first && focus) first.focus();
+        return !first;
+      },
+      submit(fn) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (api.ok()) fn(nyx(form).formData(), form);
+        });
+        return api;
+      },
+    };
+    return api;
+  };
+
+  /* ================================================================== *
+   * 11. Typo-proof search
+   * ================================================================== */
+
+  function wordScore(text, word) {
+    if (text.includes(word)) return text.indexOf(word) === 0 ? 0 : 1;
+    if (word.length < 3) return null;
+    let best = Infinity;
+    text.split(/[\s,.-]+/).forEach((w) => {
+      const d = Math.min(distance(w, word), distance(w.slice(0, word.length), word));
+      best = Math.min(best, d);
+    });
+    const allowed = Math.floor(word.length / 4) + 1;
+    return best <= allowed ? 2 + best : null;
+  }
+
+  // nyx.search(people, "rahul kumr", ["name", "city"]) -> matching people, best first
+  nyx.search = function (list, query, keys) {
+    const words = String(query).toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return list.slice();
+    const textOf = (item) => (keys ? keys.map((k) => item[k]).join(" ") : String(item)).toLowerCase();
+    const scored = list
+      .map((item) => {
+        const text = textOf(item);
+        let total = 0;
+        let exact = true;
+        for (const w of words) {
+          const s = wordScore(text, w);
+          if (s === null) return null;
+          if (s > 1) exact = false;
+          total += s;
+        }
+        return { item, total, exact };
+      })
+      .filter(Boolean);
+    // If some items contain every word exactly, typo-matches are just noise: drop them
+    const keep = scored.some((r) => r.exact) ? scored.filter((r) => r.exact) : scored;
+    return keep.sort((a, b) => a.total - b.total).map((r) => r.item);
+  };
+
+  nyx.closest = closest;
+
+  /* ================================================================== *
+   * 12. Everyday helpers
+   * ================================================================== */
+
+  // nyx.toast("Saved!", "success")   types: info, success, warn, error
+  let toastBox = null;
+  nyx.toast = function (message, type = "info", time = "3 seconds") {
+    if (!toastBox) {
+      const style = document.createElement("style");
+      style.textContent = `
+        .nyx-toasts{position:fixed;right:0;bottom:0;z-index:99999;display:flex;flex-direction:column;gap:8px;
+          padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) 16px;pointer-events:none}
+        .nyx-toast{pointer-events:auto;max-width:320px;padding:10px 14px;border-radius:10px;font:500 14px/1.4 -apple-system,system-ui,sans-serif;
+          color:#fff;background:#2c2c2e;box-shadow:0 8px 24px rgba(0,0,0,.25);border-left:4px solid #0a84ff}
+        .nyx-toast.success{border-left-color:#30d158}.nyx-toast.error{border-left-color:#ff453a}.nyx-toast.warn{border-left-color:#ff9f0a}`;
+      document.head.appendChild(style);
+      toastBox = document.createElement("div");
+      toastBox.className = "nyx-toasts";
+      toastBox.setAttribute("role", "status");
+      document.body.appendChild(toastBox);
+    }
+    const t = nyx.create("div", { class: "nyx-toast " + type, text: message });
+    toastBox.appendChild(t.get());
+    t.fadeIn("200ms").wait(time).fadeOut("300ms").done(() => t.remove());
+    return t;
+  };
+
+  // nyx.copy("text").then(ok => ...)
+  nyx.copy = async function (text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  };
+
+  // nyx.say("Hello class") reads text aloud
+  nyx.say = function (text, { rate = 1, pitch = 1, lang } = {}) {
+    if (!("speechSynthesis" in global)) {
+      tell("warn", "This browser can't read text aloud.");
+      return false;
+    }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = rate; u.pitch = pitch;
+    if (lang) u.lang = lang;
+    speechSynthesis.speak(u);
+    return true;
+  };
+  nyx.quiet = () => "speechSynthesis" in global && speechSynthesis.cancel();
+
+  // nyx.shortcut("mod+k", fn)   "mod" means Ctrl on Windows, Cmd on Mac
+  nyx.shortcut = function (combo, fn) {
+    const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    const parts = combo.toLowerCase().split("+").map((p) => p.trim());
+    const key = parts.pop();
+    const want = {
+      ctrl: parts.includes("ctrl") || (parts.includes("mod") && !isMac),
+      meta: parts.includes("cmd") || parts.includes("meta") || (parts.includes("mod") && isMac),
+      shift: parts.includes("shift"),
+      alt: parts.includes("alt") || parts.includes("option"),
+    };
+    const handler = (e) => {
+      if (e.key && e.key.toLowerCase() === key && e.ctrlKey === want.ctrl && e.metaKey === want.meta &&
+        e.shiftKey === want.shift && e.altKey === want.alt) {
+        e.preventDefault();
+        fn(e);
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return { stop: () => document.removeEventListener("keydown", handler) };
+  };
+
+  // nyx.online(isOnline => ...) runs now and whenever the connection changes
+  nyx.online = function (fn) {
+    fn(navigator.onLine);
+    global.addEventListener("online", () => fn(true));
+    global.addEventListener("offline", () => fn(false));
+  };
+
+  // nyx.chart("#box", { Food: 120, Travel: 60 }, { format: v => "$" + v })
+  nyx.chart = function (selector, data, { format = (v) => nyx.number(v), color = "currentColor" } = {}) {
+    const box = nyx(selector).get();
+    if (!box) return;
+    const rows = Array.isArray(data) ? data : Object.entries(data);
+    const max = Math.max(1, ...rows.map(([, v]) => v));
+    const rowH = 30;
+    const labelW = 96;
+    const width = 400;
+    const barMax = width - labelW - 90;
+    const esc = nyx.escape;
+    const bars = rows.map(([label, v], i) => {
+      const y = i * rowH;
+      const w = Math.max(2, (v / max) * barMax);
+      return `<text x="${labelW - 8}" y="${y + 19}" text-anchor="end" fill="currentColor" font-size="13">${esc(label)}</text>
+        <rect x="${labelW}" y="${y + 6}" width="${w.toFixed(1)}" height="18" rx="3" fill="${color}"/>
+        <text x="${labelW + w + 6}" y="${y + 19}" fill="currentColor" font-size="13" style="font-variant-numeric:tabular-nums">${esc(format(v))}</text>`;
+    }).join("");
+    box.innerHTML = `<svg viewBox="0 0 ${width} ${Math.max(rowH, rows.length * rowH)}" width="100%" role="img" aria-label="Bar chart">${bars}</svg>`;
+  };
+
+  // Listen to Nyx's own messages (great for showing them on the page)
+  nyx.listen = function (fn) { messageListeners.push(fn); };
+
+  // Settings
+  nyx.explainMissing = true; // set to false to stop "Nothing matches" messages
+  nyx.quietMode = false;     // set to true to stop Nyx writing to the console
+
+  nyx.help = function () {
+    console.info([
+      "Nyx cheat sheet",
+      '  nyx("#id").text("Hi")            change text',
+      '  nyx(".btn").on("click", fn)      react to clicks',
+      '  nyx("#box").fadeOut()            animate',
+      '  await nyx.get("/api/posts")      load data from a server',
+      '  await nyx.post("/api", data)     send data to a server',
+      '  nyx.wp.ajax("action", data)      WordPress admin-ajax',
+      '  nyx.after("2 seconds", fn)       wait, then run',
+      '  nyx.money(99, "INR")             format money',
+      "  nyx.state({...})                 data that remembers and can undo",
+      '  nyx.check("#form", rules)        check a form with plain-English rules',
+      "  nyx.search(list, text)           search that forgives typos",
+      '  nyx.toast("Saved")               small pop-up message',
+    ].join("\n"));
+  };
+
+  // If another script already uses the name "nyx", give it back: const N = nyx.noConflict();
+  nyx.noConflict = function () {
+    global.nyx = previousNyx;
+    global.Nyx = previousNyxCap;
+    return nyx;
+  };
+
+  nyx.version = "0.2.0";
+  nyx.List = NyxList;
+
+  if (typeof module === "object" && module && module.exports) module.exports = nyx;
+  global.nyx = nyx;
+  global.Nyx = nyx;
+})(typeof window !== "undefined" ? window : globalThis);

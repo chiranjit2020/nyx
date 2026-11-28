@@ -1,0 +1,17 @@
+{
+  "name": "nyx-js",
+  "version": "0.2.0",
+  "description": "Friendly JavaScript for everyone. Inspired by jQuery.",
+  "main": "nyx.js",
+  "license": "MIT",
+  "author": "Chiranjit Karmakar (https://chiranjitkarmakar.com)",
+  "homepage": "https://github.com/chiranjit2020/nyx",
+  "repository": { "type": "git", "url": "https://github.com/chiranjit2020/nyx.git" },
+  "scripts": {
+    "test": "node tests/nyx.test.js nyx.js",
+    "build:wp": "node -e \"require('fs').copyFileSync('nyx.js','wordpress/nyx/nyx.js')\""
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}

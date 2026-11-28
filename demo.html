@@ -1,0 +1,533 @@
+<title>Nyx Live Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23007aff%22/%3E%3Cg%20fill%3D%22%23ffffff%22%3E%3Cpath%20transform%3D%22translate%2824.14%2077.07%29%20scale%280.1301%20-0.1301%29%22%20d%3D%22M43%20373Q74%20385%2095%20373Q116%20361%20115%20321Q113%20313%20106%20289Q99%20265%2090%20235Q80%20208%2064%20168Q48%20128%2024%2086Q38%20108%2052%20135Q66%20162%2082%20191Q111%20243%20141.5%20296Q172%20349%20200%20382Q224%20410%20255%20410Q270%20410%20282%20400Q294%20390%20301.5%20374.5Q309%20359%20311%20340.5Q313%20322%20308%20304Q300%20278%20288.5%20251Q277%20224%20264%20195Q250%20166%20238%20136.5Q226%20107%20218%2075Q216%2066%20224%2071Q232%2076%20243%2086.5Q254%2097%20264%20107.5Q274%20118%20276%20120Q312%20160%20348%20209.5Q384%20259%20408%20299L410%20302Q414%20310%20425.5%20313Q437%20316%20449%20313Q457%20306%20459%20302Q461%20298%20459%20293Q448%20274%20432%20250Q416%20226%20397.5%20200.5Q379%20175%20358.5%20149.5Q338%20124%20318%20102Q308%2091%20293%2076Q278%2061%20259.5%2047Q241%2033%20219.5%2023Q198%2013%20176%2013Q148%2013%20133%2027H134Q123%2036%20120.5%2047.5Q118%2059%20120%2073Q123%2098%20136%20133.5Q149%20169%20166%20207Q177%20236%20188%20264Q199%20292%20206%20316Q188%20287%20165.5%20247Q143%20207%20122%20166Q105%20133%2088.5%20104Q72%2075%2059%2054Q44%2031%2023.5%2018.5Q3%206%20-17%206Q-36%206%20-45.5%2015Q-55%2024%20-59%2037Q-63%2050%20-62.5%2065.5Q-62%2081%20-60%2094Q-55%20126%20-45.5%20158Q-36%20190%20-25%20221Q-17%20245%20-9%20269.5Q-1%20294%203%20318Q6%20332%2012.5%20347.5Q19%20363%2043%20373Z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: narrow intro with a before/after strip, then a two-column wall of live demo cards (one column on phones). */
+:root {
+  color-scheme: light;
+  --bg: #f1f0f7;
+  --surface: #ffffff;
+  --ink: #1c1b2e;
+  --muted: #5c5a76;
+  --line: #dddbea;
+  --code-bg: #ebeaf4;
+  --accent: #9b4f00;
+  --accent-soft: #f6e6d2;
+  --good: #1d7a4c;
+  --bad: #b3261e;
+  --warn-bg: #fff4dc;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 48px 64px; display: grid; gap: 48px; }
+
+/* Intro */
+.intro { display: grid; gap: 16px; max-width: 760px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand svg { width: 44px; height: 44px; flex: none; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.brand b { font: 800 30px/1 var(--display); letter-spacing: -0.02em; }
+.brand span { font: 600 12px/1 var(--mono); color: var(--muted); border: 1px solid var(--line); padding: 4px 8px; border-radius: 99px; }
+h1 { font: 700 clamp(32px, 5vw, 52px)/1.05 var(--display); letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.lede { font-size: 18px; color: var(--muted); margin: 0; max-width: 62ch; }
+
+/* Before / after */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.compare > div { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+.compare h2 { font: 700 13px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
+.result { font: 14px/1.5 var(--mono); padding: 10px 12px; border-radius: 8px; }
+.result.silent { color: var(--muted); border: 1px dashed var(--line); }
+.result.helpful { background: var(--warn-bg); color: var(--ink); }
+.result.helpful strong { color: var(--accent); }
+
+/* Code */
+pre { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.6 var(--mono); color: var(--ink); }
+.c { color: var(--muted); }
+.s { color: var(--good); }
+.k { color: var(--accent); font-weight: 600; }
+
+/* Section heading */
+.section-head { display: grid; gap: 6px; }
+.section-head h2 { font: 700 28px/1.15 var(--display); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+.section-head p { margin: 0; color: var(--muted); max-width: 64ch; }
+
+/* Cards */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 14px; align-content: start; }
+.card.wide { grid-column: 1 / -1; }
+.card header { display: grid; gap: 4px; }
+.card h3 { font: 700 21px/1.2 var(--display); margin: 0; letter-spacing: -0.01em; }
+.usecase { margin: 0; color: var(--muted); font-size: 15px; }
+.usecase b { color: var(--ink); }
+.live { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px; }
+.live-label { font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+/* Controls */
+button, select, input, textarea { font: inherit; color: inherit; }
+button {
+  cursor: pointer; border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: 700;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, select, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 15px; width: 100%; min-width: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > input { flex: 1 1 160px; width: auto; }
+.chip { font: 12px/1 var(--mono); padding: 6px 9px; border-radius: 99px; font-weight: 400; }
+
+/* 1. Mistakes */
+.log { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.log li { font: 13px/1.5 var(--mono); padding: 9px 11px; border-radius: 8px; background: var(--warn-bg); }
+.log li.tip { background: var(--code-bg); }
+.log li.error { border-left: 3px solid var(--bad); }
+.log .hint { display: block; color: var(--accent); font-weight: 600; }
+.target-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--muted); }
+.flash { animation: flash 900ms ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 var(--accent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+
+/* 2. Cart */
+.cart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.products, .lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.products li, .lines li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.products li span:first-child, .lines li span:first-child { min-width: 0; }
+.qty { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.qty button { padding: 2px 8px; }
+.total { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; padding-top: 6px; }
+.total output { font: 700 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* 3. Form */
+.form { display: grid; gap: 10px; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: 14px; font-weight: 700; }
+.nyx-error { color: var(--bad); font-size: 13px; }
+input[aria-invalid="true"] { border-color: var(--bad); }
+input[aria-invalid="false"] { border-color: var(--good); }
+
+/* 4. Search */
+.people { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow-y: auto; }
+.people li { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 8px; border-radius: 6px; background: var(--bg); }
+.people li span:last-child { color: var(--muted); text-align: right; }
+.count { font: 12px/1 var(--mono); color: var(--muted); }
+
+/* 5. Time */
+.time-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--bg); border-radius: 10px; padding: 12px; display: grid; gap: 4px; align-content: start; }
+.tile small { font-size: 12px; color: var(--muted); font-weight: 700; }
+.tile output { font: 700 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.feed li { display: flex; justify-content: space-between; gap: 8px; }
+.feed time { color: var(--muted); white-space: nowrap; }
+
+/* 6. Chart */
+.chart { color: var(--ink); }
+.chart rect { fill: var(--accent); }
+
+/* 7. Helpers */
+textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+kbd { font: 12px/1 var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; background: var(--bg); }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.status.off::before { background: var(--bad); }
+
+footer { color: var(--muted); font-size: 14px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 20px; }
+footer code { font-family: var(--mono); }
+
+@media (max-width: 760px) {
+  .compare, .grid, .cart { grid-template-columns: minmax(0, 1fr); }
+  .time-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+</style>
+
+<div class="wrap">
+
+  <section class="intro">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#007aff"/><g fill="#ffffff"><path transform="translate(24.14 77.07) scale(0.1301 -0.1301)" d="M43 373Q74 385 95 373Q116 361 115 321Q113 313 106 289Q99 265 90 235Q80 208 64 168Q48 128 24 86Q38 108 52 135Q66 162 82 191Q111 243 141.5 296Q172 349 200 382Q224 410 255 410Q270 410 282 400Q294 390 301.5 374.5Q309 359 311 340.5Q313 322 308 304Q300 278 288.5 251Q277 224 264 195Q250 166 238 136.5Q226 107 218 75Q216 66 224 71Q232 76 243 86.5Q254 97 264 107.5Q274 118 276 120Q312 160 348 209.5Q384 259 408 299L410 302Q414 310 425.5 313Q437 316 449 313Q457 306 459 302Q461 298 459 293Q448 274 432 250Q416 226 397.5 200.5Q379 175 358.5 149.5Q338 124 318 102Q308 91 293 76Q278 61 259.5 47Q241 33 219.5 23Q198 13 176 13Q148 13 133 27H134Q123 36 120.5 47.5Q118 59 120 73Q123 98 136 133.5Q149 169 166 207Q177 236 188 264Q199 292 206 316Q188 287 165.5 247Q143 207 122 166Q105 133 88.5 104Q72 75 59 54Q44 31 23.5 18.5Q3 6 -17 6Q-36 6 -45.5 15Q-55 24 -59 37Q-63 50 -62.5 65.5Q-62 81 -60 94Q-55 126 -45.5 158Q-36 190 -25 221Q-17 245 -9 269.5Q-1 294 3 318Q6 332 12.5 347.5Q19 363 43 373Z"/></g></svg>
+      <b>Nyx</b><span>v0.1 · one file · no setup</span>
+    </div>
+    <h1>The jQuery idea, rebuilt for people <em>learning to code</em>.</h1>
+    <p class="lede">Nyx keeps what made jQuery great: short, readable code for changing a page. Then it adds two things beginners need. It explains every mistake in plain English, and it ships ready-made tools for the things real apps do, like remembering data, checking forms and formatting money.</p>
+  </section>
+
+  <section class="compare" aria-label="jQuery compared with Nyx">
+    <div>
+      <h2>jQuery</h2>
+      <pre>$(<span class="s">"#sumbit-btn"</span>).hide();</pre>
+      <div class="result silent">Nothing happens. No error. The student has no idea why.</div>
+    </div>
+    <div>
+      <h2>Nyx</h2>
+      <pre>nyx(<span class="s">"#sumbit-btn"</span>).hide();</pre>
+      <div class="result helpful">Nothing matches "#sumbit-btn".<br><strong>→ Did you mean "#submit-btn"?</strong></div>
+    </div>
+  </section>
+
+  <section class="section-head">
+    <h2>Beyond DOM and AJAX: seven real-world tools</h2>
+    <p>Each card below runs on the real <code>nyx.js</code> file. The code shown is the code that runs. Try changing things.</p>
+  </section>
+
+  <div class="grid">
+
+    <!-- 1. Mistakes explained -->
+    <article class="card wide">
+      <header>
+        <h3>1 · Mistakes explained</h3>
+        <p class="usecase"><b>Use case:</b> a student's button doesn't work. Instead of silence, Nyx spots typos, a <code>#</code> that should be a <code>.</code>, and misspelled events.</p>
+      </header>
+      <pre>nyx(<span class="s">"#sumbit-btn"</span>)            <span class="c">// typo in the id</span>
+nyx(<span class="s">"#price-tag"</span>)             <span class="c">// it's a class, not an id</span>
+nyx(<span class="s">"#submit-btn"</span>).on(<span class="s">"clik"</span>, fn)  <span class="c">// misspelled event</span></pre>
+      <div class="live">
+        <span class="live-label">Try it · type any selector</span>
+        <div class="target-row">On this card: <button id="submit-btn" type="button">#submit-btn</button> <span class="price-tag">.price-tag ₹499</span> <span class="price-tag">.price-tag ₹899</span></div>
+        <div class="row">
+          <input id="sel-input" value="#sumbit-btn" aria-label="Selector to find">
+          <button class="primary" id="sel-go" type="button">Find it</button>
+        </div>
+        <div class="row" id="sel-chips">
+          <button class="chip" type="button" data-try="#sumbit-btn">#sumbit-btn</button>
+          <button class="chip" type="button" data-try="#price-tag">#price-tag</button>
+          <button class="chip" type="button" data-try="submit-btn">submit-btn</button>
+          <button class="chip" type="button" data-try="clik">.on("clik")</button>
+          <button class="chip" type="button" data-try=".price-tag">.price-tag</button>
+        </div>
+        <ul class="log" id="nyx-log" aria-live="polite"></ul>
+      </div>
+    </article>
+
+    <!-- 2. Cart -->
+    <article class="card wide">
+      <header>
+        <h3>2 · Data that remembers, with undo</h3>
+        <p class="usecase"><b>Use case:</b> a school-supplies shop cart. Change the data like a normal object; the page updates itself, survives a refresh, and can undo.</p>
+      </header>
+      <pre><span class="k">const</span> cart = nyx.state({ items: [] }, { remember: <span class="s">"cart"</span> });
+
+cart.items.push({ name: <span class="s">"Notebook"</span>, price: 120, qty: 1 });  <span class="c">// page updates by itself</span>
+cart.watch(c => nyx(<span class="s">"#total"</span>).text(nyx.money(sum(c), <span class="s">"INR"</span>)));
+cart.undo();  cart.redo();</pre>
+      <div class="live">
+        <span class="live-label">Try it · add items, then refresh the page</span>
+        <div class="cart">
+          <div>
+            <ul class="products" id="products"></ul>
+          </div>
+          <div class="field">
+            <ul class="lines" id="lines"></ul>
+            <div class="total"><span>Total</span><output id="total">₹0.00</output></div>
+            <div class="row">
+              <button type="button" id="undo">Undo</button>
+              <button type="button" id="redo">Redo</button>
+              <select id="currency" aria-label="Currency" style="width:auto">
+                <option value="INR">INR ₹</option><option value="USD">USD $</option><option value="EUR">EUR €</option>
+              </select>
+              <button type="button" id="clear-cart">Empty cart</button>
+            </div>
+            <p class="note">USD and EUR use fixed example rates, for display only.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. Form -->
+    <article class="card">
+      <header>
+        <h3>3 · Form rules in plain English</h3>
+        <p class="usecase"><b>Use case:</b> a sign-up form. Write rules the way you'd say them; Nyx writes the error messages.</p>
+      </header>
+      <pre>nyx.check(<span class="s">"#signup"</span>, {
+  name:     <span class="s">"required, min 2"</span>,
+  email:    <span class="s">"required, email"</span>,
+  password: <span class="s">"required, min 8, has number"</span>,
+  confirm:  <span class="s">"required, same as password"</span>,
+}).submit(data => nyx.toast(<span class="s">"Welcome, "</span> + data.name));</pre>
+      <form class="live form" id="signup" novalidate>
+        <span class="live-label">Try it · fix the errors</span>
+        <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" value="Asha"></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" value="asha@school"></div>
+        <div class="field"><label for="f-pass">Password</label><input id="f-pass" name="password" type="password" value="secret"></div>
+        <div class="field"><label for="f-confirm">Confirm password</label><input id="f-confirm" name="confirm" type="password" value="secrt"></div>
+        <div class="row"><button class="primary" type="submit">Create account</button></div>
+      </form>
+    </article>
+
+    <!-- 4. Search -->
+    <article class="card">
+      <header>
+        <h3>4 · Search that forgives typos</h3>
+        <p class="usecase"><b>Use case:</b> a class contact list. "rahul kumr" still finds Rahul Kumar. No server needed.</p>
+      </header>
+      <pre><span class="k">const</span> found = nyx.search(students, query, [<span class="s">"name"</span>, <span class="s">"city"</span>]);</pre>
+      <div class="live">
+        <span class="live-label">Try it · misspell on purpose</span>
+        <div class="row"><input id="q" value="rahul kumr" aria-label="Search students"><span class="count" id="q-count"></span></div>
+        <ul class="people" id="people"></ul>
+      </div>
+    </article>
+
+    <!-- 5. Time -->
+    <article class="card wide">
+      <header>
+        <h3>5 · Time in plain English</h3>
+        <p class="usecase"><b>Use case:</b> an exam countdown, a live clock, and "5 minutes ago" timestamps on a class chat. No milliseconds math.</p>
+      </header>
+      <pre>nyx.every(<span class="s">"1 second"</span>, showClock);
+nyx.countdown(<span class="k">new</span> Date(<span class="s">"2027-01-01"</span>), left => nyx(<span class="s">"#left"</span>).text(left.text));
+nyx.ago(message.sentAt);                          <span class="c">// "3 hours ago"</span>
+nyx.after(<span class="s">"5 seconds"</span>, () => nyx.toast(<span class="s">"Time to revise!"</span>));</pre>
+      <div class="live">
+        <span class="live-label">Live</span>
+        <div class="time-grid">
+          <div class="tile"><small>Clock · every 1 second</small><output id="clock">--</output></div>
+          <div class="tile"><small>Until 1 Jan 2027</small><output id="left">--</output></div>
+          <div class="tile"><small>Reminder</small><button type="button" id="remind">Remind me in 5 seconds</button></div>
+        </div>
+        <ul class="feed" id="feed"></ul>
+      </div>
+    </article>
+
+    <!-- 6. Chart -->
+    <article class="card">
+      <header>
+        <h3>6 · One-line charts</h3>
+        <p class="usecase"><b>Use case:</b> a monthly pocket-money tracker. Pass an object, get a chart.</p>
+      </header>
+      <pre>nyx.chart(<span class="s">"#spend"</span>, { Food: 2400, Travel: 900 },
+  { format: v => nyx.money(v, <span class="s">"INR"</span>) });</pre>
+      <div class="live">
+        <span class="live-label">Try it · add a spend</span>
+        <form class="row" id="spend-form">
+          <select id="spend-cat" aria-label="Category" style="width:auto">
+            <option>Food</option><option>Travel</option><option>Books</option><option>Phone</option><option>Fun</option>
+          </select>
+          <input id="spend-amt" type="number" min="1" value="150" aria-label="Amount in rupees" style="flex:1 1 90px;width:auto">
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <div class="chart" id="spend"></div>
+        <div class="total"><span>This month</span><output id="spend-total"></output></div>
+      </div>
+    </article>
+
+    <!-- 7. Helpers -->
+    <article class="card">
+      <header>
+        <h3>7 · Everyday helpers</h3>
+        <p class="usecase"><b>Use case:</b> a study-notes page that reads aloud for students who learn by listening, copies notes, and has keyboard shortcuts.</p>
+      </header>
+      <pre>nyx.say(notes);                     <span class="c">// read aloud</span>
+nyx.copy(notes);                    <span class="c">// copy to clipboard</span>
+nyx.shortcut(<span class="s">"mod+k"</span>, openSearch);    <span class="c">// Ctrl+K / ⌘K</span>
+nyx.online(ok => ...);              <span class="c">// internet on/off</span></pre>
+      <div class="live">
+        <span class="live-label">Try it</span>
+        <textarea id="notes" aria-label="Study notes">Photosynthesis is how plants make food. They take in sunlight, water and carbon dioxide, and they give out oxygen.</textarea>
+        <div class="row">
+          <button class="primary" type="button" id="say">Read aloud</button>
+          <button type="button" id="quiet">Stop</button>
+          <button type="button" id="copy">Copy notes</button>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <span>Press <kbd>Ctrl</kbd> + <kbd>K</kbd> (or <kbd>⌘</kbd> <kbd>K</kbd>)</span>
+          <span class="status" id="net">Online</span>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <footer>
+    <span><code>nyx.js</code> · one file, no dependencies, works in any modern browser</span>
+    <span>Type <code>nyx.help()</code> in the browser console for a cheat sheet</span>
+    <span>&copy; 2026 Developed by <a href="https://chiranjitkarmakar.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Chiranjit Karmakar</a></span>
+  </footer>
+</div>
+
+<script src="nyx.js"></script>
+<script>
+nyx(function () {
+
+  /* ---------- 1. Mistakes explained ---------- */
+  const log = nyx("#nyx-log");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  nyx.listen((m) => {
+    log.prepend(`<li class="${m.level}">${esc(m.message)}${m.hint ? `<span class="hint">→ ${esc(m.hint)}</span>` : ""}</li>`);
+    log.find("li").elements.slice(4).forEach((li) => li.remove());
+  });
+
+  function tryIt(sel) {
+    if (sel === "clik") {
+      nyx("#sel-input").value('nyx("#submit-btn").on("clik", fn)');
+      nyx("#submit-btn").on("clik", () => {});
+      return;
+    }
+    nyx("#sel-input").value(sel);
+    const found = nyx(sel);
+    if (found.exists()) {
+      found.removeClass("flash");
+      void found.get().offsetWidth;
+      found.addClass("flash");
+      log.prepend(`<li class="tip">Found ${found.count()} element${found.count() > 1 ? "s" : ""} for "${esc(sel)}". They just flashed.</li>`);
+    }
+  }
+  nyx("#sel-go").on("click", () => {
+    const v = nyx("#sel-input").value().trim();
+    const m = v.match(/^nyx\(["'](.+?)["']\)/);
+    tryIt(m ? m[1] : v);
+  });
+  nyx("#sel-input").on("keydown", (e) => { if (e.key === "Enter") nyx("#sel-go").get().click(); });
+  nyx("#sel-chips").on("click", "[data-try]", function () { tryIt(this.dataset.try); });
+  nyx("#submit-btn").on("click", () => nyx.toast("You found the real #submit-btn", "success"));
+  tryIt("#price-tag");
+  tryIt("#sumbit-btn");
+
+  /* ---------- 2. Cart ---------- */
+  const PRODUCTS = [
+    { name: "Notebook (200 pages)", price: 120 },
+    { name: "Geometry box", price: 250 },
+    { name: "Scientific calculator", price: 1150 },
+    { name: "School backpack", price: 1899 },
+  ];
+  const RATES = { INR: 1, USD: 0.012, EUR: 0.011 }; // example rates
+  const cart = nyx.state({
+    items: [{ name: "Notebook (200 pages)", price: 120, qty: 3 }, { name: "Geometry box", price: 250, qty: 1 }],
+    currency: "INR",
+  }, { remember: "demo-cart" });
+  const fmt = (inr) => nyx.money(inr * RATES[cart.currency], cart.currency);
+
+  cart.watch((c) => {
+    nyx("#products").html(PRODUCTS.map((p, i) =>
+      `<li><span>${p.name}<br><small class="note">${fmt(p.price)}</small></span><button type="button" data-add="${i}">Add</button></li>`).join(""));
+    nyx("#lines").html(c.items.length ? c.items.map((it, i) =>
+      `<li><span>${esc(it.name)}</span><span class="qty"><button type="button" data-dec="${i}" aria-label="One less">−</button>${it.qty}<button type="button" data-inc="${i}" aria-label="One more">+</button></span></li>`).join("")
+      : `<li class="empty">Your cart is empty.</li>`);
+    const sum = c.items.reduce((t, it) => t + it.price * it.qty, 0);
+    nyx("#total").text(fmt(sum));
+    nyx("#currency").value(c.currency);
+    nyx("#undo").get().disabled = !c.canUndo();
+    nyx("#redo").get().disabled = !c.canRedo();
+  });
+
+  nyx("#products").on("click", "[data-add]", function () {
+    const p = PRODUCTS[this.dataset.add];
+    const line = cart.items.find((it) => it.name === p.name);
+    if (line) line.qty++;
+    else cart.items.push({ name: p.name, price: p.price, qty: 1 });
+  });
+  nyx("#lines").on("click", "[data-inc]", function () { cart.items[this.dataset.inc].qty++; });
+  nyx("#lines").on("click", "[data-dec]", function () {
+    const i = +this.dataset.dec;
+    if (cart.items[i].qty > 1) cart.items[i].qty--;
+    else cart.items.splice(i, 1);
+  });
+  nyx("#undo").on("click", () => cart.undo());
+  nyx("#redo").on("click", () => cart.redo());
+  nyx("#clear-cart").on("click", () => { cart.items = []; nyx.toast("Cart emptied. Press Undo to bring it back.", "warn"); });
+  nyx("#currency").on("change", function () { cart.currency = this.value; });
+
+  /* ---------- 3. Form ---------- */
+  const signup = nyx.check("#signup", {
+    name: "required, min 2",
+    email: "required, email",
+    password: "required, min 8, has number",
+    confirm: "required, same as password",
+  }).submit((data) => nyx.toast("Welcome, " + data.name + "! Account created.", "success"));
+  signup.ok(false); // show the starting errors without jumping the page
+
+  /* ---------- 4. Search ---------- */
+  const students = [
+    { name: "Rahul Kumar", city: "Kolkata", cls: "Class 10 B" },
+    { name: "Priya Sharma", city: "Delhi", cls: "Class 9 A" },
+    { name: "Ananya Ghosh", city: "Howrah", cls: "Class 10 A" },
+    { name: "Mohammed Irfan", city: "Hyderabad", cls: "Class 11 C" },
+    { name: "Sneha Banerjee", city: "Kolkata", cls: "Class 12 A" },
+    { name: "Arjun Mehta", city: "Mumbai", cls: "Class 9 B" },
+    { name: "Rohit Kumar Das", city: "Siliguri", cls: "Class 11 A" },
+    { name: "Fatima Khan", city: "Lucknow", cls: "Class 10 C" },
+    { name: "Ishaan Roy", city: "Durgapur", cls: "Class 12 B" },
+    { name: "Meera Iyer", city: "Chennai", cls: "Class 9 C" },
+    { name: "Kabir Singh", city: "Amritsar", cls: "Class 11 B" },
+    { name: "Riya Chatterjee", city: "Asansol", cls: "Class 10 B" },
+  ];
+  function runSearch() {
+    const found = nyx.search(students, nyx("#q").value(), ["name", "city"]);
+    nyx("#q-count").text(`${found.length} of ${students.length}`);
+    nyx("#people").html(found.length
+      ? found.map((s) => `<li><span>${s.name}</span><span>${s.city} · ${s.cls}</span></li>`).join("")
+      : `<li><span>No one matches. Try fewer letters.</span></li>`);
+  }
+  nyx("#q").on("input", runSearch);
+  runSearch();
+
+  /* ---------- 5. Time ---------- */
+  const showClock = () => nyx("#clock").text(new Date().toLocaleTimeString());
+  showClock();
+  nyx.every("1 second", showClock);
+  nyx.countdown(new Date("2027-01-01T00:00:00"), (left) => nyx("#left").text(left.text), () => nyx("#left").text("Happy New Year!"));
+
+  const now = Date.now();
+  const chat = [
+    { who: "Ms. Sen", text: "Chapter 4 test moved to Friday.", at: now - nyx.time("2 minutes") },
+    { who: "Rahul", text: "Can someone share the lab notes?", at: now - nyx.time("3 hours") },
+    { who: "Priya", text: "Uploaded the maths worksheet.", at: now - nyx.time("1 day") },
+    { who: "Ms. Sen", text: "Welcome to the new term!", at: now - nyx.time("9 days") },
+  ];
+  const showFeed = () => nyx("#feed").html(chat.map((m) =>
+    `<li><span><b>${m.who}:</b> ${m.text}</span><time>${nyx.ago(m.at)}</time></li>`).join(""));
+  showFeed();
+  nyx.every("30 seconds", showFeed);
+  nyx("#remind").on("click", function () {
+    const btn = this;
+    btn.disabled = true;
+    btn.textContent = "Reminder set…";
+    nyx.after("5 seconds", () => {
+      nyx.toast("Time to revise chapter 4!", "info");
+      btn.disabled = false;
+      btn.textContent = "Remind me in 5 seconds";
+    });
+  });
+
+  /* ---------- 6. Chart ---------- */
+  const spend = nyx.state({ Food: 2400, Travel: 900, Books: 650, Phone: 399 });
+  spend.watch((s) => {
+    const data = s.toJSON();
+    nyx.chart("#spend", data, { format: (v) => nyx.money(v, "INR") });
+    nyx("#spend-total").text(nyx.money(Object.values(data).reduce((a, b) => a + b, 0), "INR"));
+  });
+  nyx("#spend-form").on("submit", (e) => {
+    e.preventDefault();
+    const cat = nyx("#spend-cat").value();
+    const amt = Number(nyx("#spend-amt").value());
+    if (!(amt > 0)) return nyx.toast("Enter an amount above zero.", "error");
+    spend[cat] = (spend[cat] || 0) + amt;
+    nyx.toast(`Added ${nyx.money(amt, "INR")} to ${cat}`, "success");
+  });
+
+  /* ---------- 7. Helpers ---------- */
+  nyx("#say").on("click", () => nyx.say(nyx("#notes").value()) && nyx.toast("Reading aloud…"));
+  nyx("#quiet").on("click", () => nyx.quiet());
+  nyx("#copy").on("click", async () => {
+    const ok = await nyx.copy(nyx("#notes").value());
+    if (ok) nyx.toast("Notes copied", "success");
+    else { nyx("#notes").get().select(); nyx.toast("Copy was blocked. The text is selected: press Ctrl+C.", "warn"); }
+  });
+  nyx.shortcut("mod+k", () => { nyx("#q").get().focus(); nyx.toast("Ctrl+K: jumped to the student search", "info"); });
+  nyx.online((ok) => nyx("#net").text(ok ? "Online" : "Offline").toggleClass("off", !ok));
+});
+</script>

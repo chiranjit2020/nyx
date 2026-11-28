@@ -1,0 +1,143 @@
+const { JSDOM } = require("jsdom");
+const http = require("http");
+const fs = require("fs");
+let pass = 0, failN = 0;
+const ok = (c, m) => { c ? pass++ : (failN++, console.log("FAIL:", m)); };
+
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, "http://x");
+  let body = ""; req.on("data", d => body += d); req.on("end", () => {
+    const send = (code, type, txt) => { res.writeHead(code, { "Content-Type": type }); res.end(txt); };
+    if (u.pathname === "/students.json") return send(200, "application/json", JSON.stringify([{ name: "Asha" }, { name: "Ravi" }]));
+    if (u.pathname === "/echo") return send(200, "application/json", JSON.stringify({ method: req.method, query: u.search, type: req.headers["content-type"] || "", body, nonce: req.headers["x-wp-nonce"] || "" }));
+    if (u.pathname === "/page.html") return send(200, "text/html", "<html><body><div id='latest'><p>News!</p></div><p>other</p></body></html>");
+    if (u.pathname === "/broken") return send(200, "application/json", "<br><b>Warning</b>: PHP notice {oops");
+    if (u.pathname === "/html-instead") return send(200, "text/html", "<!doctype html><p>login</p>");
+    if (u.pathname === "/boom") return send(500, "text/plain", "err");
+    if (u.pathname === "/slow") return setTimeout(() => send(200, "application/json", "{}"), 300);
+    if (u.pathname === "/wp-admin/admin-ajax.php") {
+      const p = new URLSearchParams(body);
+      if (p.get("action") === "like") return send(200, "application/json", JSON.stringify({ success: true, data: { likes: 5, got: p.get("post_id"), nonce: p.get("nonce"), tags: p.getAll("tags[]") } }));
+      if (p.get("action") === "bad") return send(200, "application/json", JSON.stringify({ success: false, data: { message: "Not allowed" } }));
+      if (p.get("action") === "expired") return send(403, "text/html", "-1");
+      return send(400, "text/html", "0");
+    }
+    if (u.pathname.startsWith("/wp-json/wp/v2/posts")) return send(200, "application/json", JSON.stringify({ path: u.pathname, q: u.search, nonce: req.headers["x-wp-nonce"] }));
+    send(404, "text/html", "not found");
+  });
+});
+
+server.listen(0, async () => {
+  const port = server.address().port;
+  const base = `http://localhost:${port}`;
+  const dom = new JSDOM(`<!doctype html><body>
+    <ul id="list"><li class="a">1</li><li class="b">2</li><li class="a">3</li></ul>
+    <div id="box" style="display:flex">box</div><div id="hid" hidden>hidden</div>
+    <form id="f" action="/echo" method="post"><input name="name" id="nm" value="Asha"><label for="nm">Name</label>
+      <input name="email" value="bad"><input type="checkbox" name="agree" checked></form>
+    <button id="btn" data-post="12" data-info='{"a":1}'>Like</button><div id="news"></div>
+  </body>`, { url: base + "/", runScripts: "outside-only", pretendToBeVisual: true });
+  const w = dom.window;
+  w.fetch = (u, i) => fetch(new URL(u, base).href, i);
+  w.AbortController = AbortController;
+  w.console = { info() {}, warn() {}, error() {}, log: console.log };
+  w.eval(fs.readFileSync(process.argv[2], "utf8"));
+  const nyx = w.nyx, msgs = [];
+  nyx.listen(m => msgs.push(m));
+  const last = () => msgs[msgs.length - 1] || {};
+
+  while (w.document.readyState === "loading") await new Promise(r => setTimeout(r, 10));
+  try {
+    ok(nyx("li").count() === 3, "count");
+    nyx("#lst"); ok(/#list/.test(last().hint), "typo hint " + last().hint);
+    nyx("#a"); ok(/\.a/.test(last().hint), "class hint");
+    nyx("#btn").on("clik", () => {}); ok(/click/.test(last().hint), "event hint");
+
+    ok(nyx(".b").next().text() === "3", "next");
+    ok(nyx(".b").prev().text() === "1", "prev");
+    ok(nyx(".b").siblings().count() === 2, "siblings");
+    ok(nyx(".b").parent().attr("id") === "list", "parent");
+    ok(nyx(".b").closest("ul").is("#list"), "closest");
+    ok(nyx("#list").children(".a").count() === 2, "children filter");
+    ok(nyx("li").filter(".a").count() === 2 && nyx("li").not(".a").count() === 1, "filter/not");
+    ok(nyx("li").eq(-1).text() === "3" && nyx(".b").index() === 1, "eq/index");
+    ok(nyx("li").parents("body").count() === 1, "parents");
+
+    nyx("#list").append("<li>4</li>").prepend("<li>0</li>");
+    ok(nyx("#list li").first().text() === "0" && nyx("#list li").last().text() === "4", "append/prepend");
+    nyx(".b").before("<li id='bb'>b-</li>").after("<li id='ba'>b+</li>");
+    ok(nyx(".b").prev().attr("id") === "bb" && nyx(".b").next().attr("id") === "ba", "before/after");
+    ok(nyx("#btn").data("post") === 12 && nyx("#btn").data("info").a === 1, "data parse");
+    ok(nyx("[name=agree]").value() === true, "checkbox value");
+
+    nyx("#box").hide(); ok(w.getComputedStyle(nyx("#box").get()).display === "none", "hide");
+    nyx("#box").show(); ok(nyx("#box").get().style.display === "flex", "show restores flex");
+    nyx("#hid").toggle(); ok(nyx("#hid").visible(), "toggle hidden attr");
+
+    let n = 0; const fn = () => n++;
+    nyx("#btn").on("click", fn).trigger("click"); nyx("#btn").off("click", fn).trigger("click");
+    ok(n === 1, "on/off " + n);
+    let o = 0; nyx("#btn").once("click", () => o++); nyx("#btn").click().click(); ok(o === 1, "once");
+    let d = ""; nyx("#list").on("click", "li", function (e, item) { d = item.text(); });
+    nyx("#list li").last().trigger("click"); ok(d === "4", "delegation");
+    let cd = null; nyx("#btn").on("cart:updated", e => cd = e.detail.count).trigger("cart:updated", { count: 3 }); ok(cd === 3, "custom event");
+
+    const fd = nyx("#f").formData(); ok(fd.name === "Asha" && fd.agree === "on", "formData");
+
+    const order = [];
+    await nyx("#box").fadeOut().done(() => order.push("faded"));
+    ok(!nyx("#box").visible() && order[0] === "faded", "fadeOut hides");
+    await nyx("#box").fadeIn().wait("50ms").animate({ width: 120, opacity: 0.5 }).done();
+    ok(nyx("#box").get().style.width === "120px" && nyx("#box").get().style.opacity === "0.5", "animate commits");
+    await nyx("#box").slideUp().done(); ok(!nyx("#box").visible(), "slideUp");
+    await nyx("#box").slideToggle().done(); ok(nyx("#box").visible(), "slideToggle");
+    // separate nyx() calls still queue on the same element
+    const seq = [];
+    nyx("#box").wait("40ms").done(() => seq.push(1));
+    await nyx("#box").fadeOut().done(() => seq.push(2));
+    ok(seq.join() === "1,2", "per-element queue " + seq);
+
+    const r = await nyx("#btn").busy(nyx.wait("20ms").then(() => "x"));
+    ok(r === "x" && !nyx("#btn").get().disabled && nyx("#btn").text() === "Like", "busy restores");
+
+    const s = await nyx.get("/students.json"); ok(s.length === 2, "get json");
+    const q = await nyx.get("/echo", { page: 2, tags: ["a", "b"] }); ok(q.query === "?page=2&tags%5B%5D=a&tags%5B%5D=b", "query " + q.query);
+    const p = await nyx.post("/echo", { name: "A" }); ok(p.type.includes("json") && JSON.parse(p.body).name === "A", "post json");
+    const sf = await nyx("#f").send(); ok(sf.method === "POST", "form send");
+    try { await nyx.get("/studnets.json"); ok(false, "404 should throw"); } catch (e) { ok(e.status === 404 && /Nothing found/.test(e.message), "404 msg"); }
+    try { await nyx.get("/broken"); ok(false, "broken"); } catch (e) { ok(/isn't valid JSON/.test(e.message), "bad json: " + e.message); }
+    try { await nyx.get("/html-instead", null, { as: "json" }); ok(false, "html"); } catch (e) { ok(/web page instead/.test(e.message), "html instead: " + e.message); }
+    try { await nyx.get("/boom", null, { retry: 1 }); ok(false, "500"); } catch (e) { ok(e.status === 500 && /WP_DEBUG/.test(e.hint), "500 hint"); }
+    try { await nyx.get("http://localhost:1/x", null, { quiet: true }); ok(false, "net"); } catch (e) { ok(/couldn't reach/.test(e.message), "network " + e.message); }
+    try { await nyx.get("/slow", null, { timeout: "50ms", quiet: true }); ok(false, "timeout"); } catch (e) { ok(/took longer/.test(e.message), "timeout " + e.message); }
+
+    let first = "pending"; nyx.get("/slow", null, { latest: "s" }).then(() => first = "resolved", () => first = "rejected");
+    const second = await nyx.get("/students.json", null, { latest: "s" }); await nyx.wait("400ms");
+    ok(second.length === 2 && first === "pending", "latest ignores older: " + first);
+
+    const c1 = await nyx.get("/echo", { c: 1 }, { cache: "1 minute" }); c1.method = "changed";
+    const c2 = await nyx.get("/echo", { c: 1 }, { cache: "1 minute" }); ok(c2.method === "GET", "cache returns copy");
+
+    await nyx("#news").load("/page.html #latest"); ok(nyx("#news p").text() === "News!", "load fragment");
+
+    w.nyxWP = { ajaxUrl: "/wp-admin/admin-ajax.php", restUrl: base + "/wp-json/", nonce: "N1", restNonce: "R1" };
+    const like = await nyx.wp.ajax("like", { post_id: 12, tags: ["x", "y"] });
+    ok(like.likes === 5 && like.got === "12" && like.nonce === "N1" && like.tags.join() === "x,y", "wp.ajax " + JSON.stringify(like));
+    try { await nyx.wp.ajax("missing"); ok(false, "missing"); } catch (e) { ok(/wp_ajax_missing/.test(e.hint || ""), "wp 0: " + e.message + " | " + e.hint); }
+    try { await nyx.wp.ajax("bad"); ok(false, "bad"); } catch (e) { ok(e.message === "Not allowed", "wp error " + e.message); }
+    try { await nyx.wp.ajax("expired"); ok(false, "expired"); } catch (e) { ok(e.status === 403, "wp -1 " + e.message); }
+    const posts = await nyx.wp.posts({ per_page: 3 }); ok(posts.path === "/wp-json/wp/v2/posts" && posts.q === "?per_page=3" && posts.nonce === "R1", "wp rest " + JSON.stringify(posts));
+    w.nyxWP.restUrl = base + "/index.php?rest_route=/";
+    try { await nyx.wp.posts({ per_page: 1 }, { quiet: true }); ok(false, "rest_route"); } catch (e) { ok(/rest_route=\/wp\/v2\/posts&per_page=1/.test(e.url), "rest_route url " + e.url); }
+
+    ok(nyx.time("2 seconds") === 2000, "time");
+    const chk = nyx.check("#f", { name: "required, min 2", email: "required, email", nmae: "required" });
+    ok(/Did you mean "name"/.test(last().hint), "check field typo " + last().hint);
+    ok(chk.ok(false) === false && /email address/.test(nyx("#f .nyx-error").text()), "check messages");
+    nyx.check("#f", { name: "requird" }); ok(/required/.test(last().hint), "rule typo " + last().hint);
+
+    const N = nyx.noConflict(); ok(w.nyx === undefined && N.version === "0.2.0", "noConflict");
+  } catch (e) { failN++; console.log("CRASH", e); }
+  console.log(`${pass} passed, ${failN} failed`);
+  server.close(); process.exit(failN ? 1 : 0);
+});

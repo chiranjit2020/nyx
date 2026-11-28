@@ -1,0 +1,7 @@
+[
+  { "name": "Ananya Ghosh", "class": "10 A", "city": "Howrah", "marks": 92 },
+  { "name": "Rahul Kumar", "class": "10 B", "city": "Kolkata", "marks": 81 },
+  { "name": "Priya Sharma", "class": "9 A", "city": "Delhi", "marks": 88 },
+  { "name": "Mohammed Irfan", "class": "11 C", "city": "Hyderabad", "marks": 76 },
+  { "name": "Meera Iyer", "class": "9 C", "city": "Chennai", "marks": 95 }
+]
