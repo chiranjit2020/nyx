@@ -1,0 +1,1588 @@
+<!doctype html>
+<!-- Generated from docs.html by scripts/build-pages.js. Edit docs.html, then run: npm run build:pages -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Nyx: friendly JavaScript for everyone. A beginner-friendly library inspired by jQuery, with plain-English error messages.">
+<style>
+  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; font: 14px/1.5 system-ui, sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+<title>Nyx Documentation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23007aff%22/%3E%3Cg%20fill%3D%22%23ffffff%22%3E%3Cpath%20transform%3D%22translate%2824.14%2077.07%29%20scale%280.1301%20-0.1301%29%22%20d%3D%22M43%20373Q74%20385%2095%20373Q116%20361%20115%20321Q113%20313%20106%20289Q99%20265%2090%20235Q80%20208%2064%20168Q48%20128%2024%2086Q38%20108%2052%20135Q66%20162%2082%20191Q111%20243%20141.5%20296Q172%20349%20200%20382Q224%20410%20255%20410Q270%20410%20282%20400Q294%20390%20301.5%20374.5Q309%20359%20311%20340.5Q313%20322%20308%20304Q300%20278%20288.5%20251Q277%20224%20264%20195Q250%20166%20238%20136.5Q226%20107%20218%2075Q216%2066%20224%2071Q232%2076%20243%2086.5Q254%2097%20264%20107.5Q274%20118%20276%20120Q312%20160%20348%20209.5Q384%20259%20408%20299L410%20302Q414%20310%20425.5%20313Q437%20316%20449%20313Q457%20306%20459%20302Q461%20298%20459%20293Q448%20274%20432%20250Q416%20226%20397.5%20200.5Q379%20175%20358.5%20149.5Q338%20124%20318%20102Q308%2091%20293%2076Q278%2061%20259.5%2047Q241%2033%20219.5%2023Q198%2013%20176%2013Q148%2013%20133%2027H134Q123%2036%20120.5%2047.5Q118%2059%20120%2073Q123%2098%20136%20133.5Q149%20169%20166%20207Q177%20236%20188%20264Q199%20292%20206%20316Q188%20287%20165.5%20247Q143%20207%20122%20166Q105%20133%2088.5%20104Q72%2075%2059%2054Q44%2031%2023.5%2018.5Q3%206%20-17%206Q-36%206%20-45.5%2015Q-55%2024%20-59%2037Q-63%2050%20-62.5%2065.5Q-62%2081%20-60%2094Q-55%20126%20-45.5%20158Q-36%20190%20-25%20221Q-17%20245%20-9%20269.5Q-1%20294%203%20318Q6%20332%2012.5%20347.5Q19%20363%2043%20373Z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a macOS-style two-pane window. Source-list sidebar on the left, scrolling document pane on the right with a slim toolbar. On phones the sidebar becomes a sheet. */
+:root {
+  color-scheme: light;
+  --window: #ffffff;
+  --sidebar: #f3f3f5;
+  --toolbar: rgba(255, 255, 255, 0.92);
+  --label: #1d1d1f;
+  --label-2: #6e6e73;
+  --label-3: #a1a1a6;
+  --separator: #e3e3e8;
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-2: rgba(120, 120, 128, 0.08);
+  --selection: rgba(0, 0, 0, 0.07);
+  --group: #f5f5f7;
+  --code: #f5f5f7;
+  --accent: #007aff;
+  --accent-tint: rgba(0, 122, 255, 0.1);
+  --green: #248a3d;
+  --green-tint: rgba(52, 199, 89, 0.12);
+  --orange: #c93400;
+  --orange-tint: rgba(255, 149, 0, 0.13);
+  --red: #d70015;
+  --purple: #8944ab;
+  --control: #ffffff;
+  --control-border: rgba(0, 0, 0, 0.14);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--window); color: var(--label);
+  font: 15px/1.6 var(--font); -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); padding: 1px 5px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--accent-tint); outline-offset: 1px; box-shadow: 0 0 0 1px var(--accent); }
+
+/* ---------- Window ---------- */
+.app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100%; }
+
+/* ---------- Sidebar (source list) ---------- */
+.sidebar {
+  background: var(--sidebar); border-right: 1px solid var(--separator);
+  display: flex; flex-direction: column; min-height: 0;
+  padding-left: max(0px, env(safe-area-inset-left, 0px));
+}
+.side-head { padding: 18px 16px 10px; display: grid; gap: 12px; }
+.app-id { display: flex; align-items: center; gap: 10px; }
+.app-icon { width: 34px; height: 34px; flex: none; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.app-icon svg { width: 100%; height: 100%; display: block; }
+.app-id b { font: 700 15px/1.1 var(--font-display); display: block; }
+.app-id > div { display: grid; gap: 1px; }
+.app-id small { display: block; font-size: 11px; line-height: 1.2; color: var(--label-2); }
+.search-field { position: relative; }
+.search-field svg { position: absolute; left: 8px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%); color: var(--label-2); pointer-events: none; }
+.search-field input {
+  width: 100%; height: 28px; border-radius: 7px; border: 0; background: var(--fill); color: var(--label);
+  padding: 0 44px 0 27px; font: 13px var(--font);
+}
+.search-field input::placeholder { color: var(--label-2); }
+.search-field kbd { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font: 11px var(--font); color: var(--label-3); }
+.nav { overflow-y: auto; padding: 4px 10px 24px; flex: 1; min-height: 0; }
+.nav h4 { font: 700 11px/1 var(--font); color: var(--label-3); margin: 16px 8px 6px; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.nav a {
+  display: flex; align-items: center; gap: 9px; height: 30px; padding: 0 8px; border-radius: 6px;
+  color: var(--label); font-size: 13px; text-decoration: none;
+}
+.nav a svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.nav a:hover { background: var(--fill-2); }
+.nav a[aria-current="page"] { background: var(--selection); font-weight: 600; }
+.nav .none { font-size: 13px; color: var(--label-2); padding: 8px; }
+
+/* ---------- Document pane ---------- */
+.pane { min-width: 0; overflow-y: auto; scroll-padding-top: 64px; position: relative; }
+.toolbar {
+  position: sticky; top: 0; z-index: 5; height: 52px; display: flex; align-items: center; gap: 10px;
+  background: var(--toolbar); backdrop-filter: saturate(1.6) blur(12px); -webkit-backdrop-filter: saturate(1.6) blur(12px);
+  border-bottom: 1px solid var(--separator);
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.toolbar .crumb { font: 600 13px var(--font); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toolbar .crumb span { color: var(--label-2); font-weight: 400; }
+.toolbar .spacer { flex: 1; }
+.menu-btn { display: none; }
+
+.doc {
+  max-width: 820px; margin: 0 auto;
+  padding-block: 36px 80px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.page { display: grid; gap: 18px; }
+.page > * { min-width: 0; }
+.eyebrow { font: 600 13px var(--font); color: var(--accent); margin: 0; }
+.page h1 { font: 700 34px/1.15 var(--font-display); letter-spacing: -0.02em; margin: -10px 0 0; text-wrap: balance; }
+.lede { font-size: 18px; line-height: 1.5; color: var(--label-2); margin: 0; max-width: 64ch; }
+.page h2 { font: 700 22px/1.25 var(--font-display); letter-spacing: -0.01em; margin: 26px 0 0; text-wrap: balance; }
+.page h3 { font: 600 17px/1.3 var(--font); margin: 10px 0 0; }
+.page p { margin: 0; max-width: 68ch; }
+.page ul.plain, .page ol.plain { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 68ch; }
+
+/* ---------- Push buttons and segmented control ---------- */
+.btn {
+  font: 500 13px/1 var(--font); color: var(--label); background: var(--control);
+  border: 0.5px solid var(--control-border); box-shadow: var(--shadow);
+  height: 26px; padding: 0 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:active { filter: brightness(0.94); }
+.btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+.btn.plain { background: transparent; border-color: transparent; box-shadow: none; color: var(--accent); }
+.btn.icon { width: 30px; padding: 0; justify-content: center; }
+.btn svg { width: 14px; height: 14px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ---------- Inset grouped lists (like System Settings) ---------- */
+.group { background: var(--group); border-radius: 10px; overflow: hidden; }
+.group .row {
+  display: grid; grid-template-columns: minmax(150px, 0.9fr) minmax(0, 1.6fr); gap: 16px; align-items: baseline;
+  padding: 10px 14px; position: relative;
+}
+.group .row + .row::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; height: 1px; background: var(--separator); }
+.group .row code { background: none; padding: 0; font-size: 13px; color: var(--label); overflow-wrap: anywhere; }
+.group .row span { color: var(--label-2); font-size: 14px; }
+.group .row.head { padding-block: 8px; }
+.group .row.head span, .group .row.head b { font: 600 12px var(--font); color: var(--label-2); }
+.group-label { font: 400 12px var(--font); color: var(--label-2); margin: 0 0 -10px 14px; text-transform: none; }
+
+/* ---------- Callouts ---------- */
+.callout { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--accent-tint); }
+.callout svg { width: 18px; height: 18px; color: var(--accent); margin-top: 2px; }
+.callout b { display: block; font-size: 13px; }
+.callout p { font-size: 14px; }
+.callout.warn { background: var(--orange-tint); }
+.callout.warn svg { color: var(--orange); }
+.callout.good { background: var(--green-tint); }
+.callout.good svg { color: var(--green); }
+
+/* ---------- Code blocks ---------- */
+.code { background: var(--code); border-radius: 10px; overflow: hidden; }
+.code-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 0 14px; }
+.code-bar small { font: 600 11px var(--font); color: var(--label-3); }
+.code-bar .btn { height: 22px; font-size: 12px; }
+.code pre { margin: 0; padding: 8px 14px 14px; overflow-x: auto; font: 13px/1.65 var(--mono); tab-size: 2; }
+.code pre code { background: none; padding: 0; font-size: inherit; }
+.t-c { color: var(--label-3); font-style: italic; }
+.t-s { color: var(--green); }
+.t-k { color: var(--purple); font-weight: 500; }
+.t-n { color: var(--orange); }
+.t-f { color: var(--accent); }
+.t-v { color: var(--orange); }
+.t-tag { color: var(--accent); }
+.t-attr { color: var(--purple); }
+
+/* ---------- Playground ---------- */
+.play { border: 1px solid var(--separator); border-radius: 12px; overflow: hidden; display: grid; }
+.play-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 14px; background: var(--group); border-bottom: 1px solid var(--separator); flex-wrap: wrap; }
+.play-head b { font-size: 13px; }
+.play-head .actions { display: flex; gap: 6px; }
+.play-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.play-code {
+  width: 100%; min-height: 200px; resize: vertical; border: 0; border-right: 1px solid var(--separator);
+  background: var(--window); color: var(--label); padding: 12px 14px; font: 13px/1.65 var(--mono); tab-size: 2; white-space: pre; overflow: auto;
+}
+.play-code:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.play-side { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.play-stage { padding: 14px; display: grid; gap: 10px; align-content: start; min-height: 110px; border-bottom: 1px solid var(--separator); }
+.play-stage > * { margin: 0; }
+.play-stage button { font: 500 13px var(--font); color: var(--label); background: var(--control); border: 0.5px solid var(--control-border); box-shadow: var(--shadow); border-radius: 6px; padding: 4px 12px; cursor: pointer; justify-self: start; }
+.play-stage input { font: 13px var(--font); color: var(--label); background: var(--window); border: 1px solid var(--separator); border-radius: 6px; padding: 5px 8px; width: 100%; }
+.play-stage ul { margin: 0; padding-left: 18px; }
+.play-stage li { padding: 2px 0; }
+.play-stage h3 { font: 600 20px var(--font-display); margin: 0; }
+.play-out { list-style: none; margin: 0; padding: 10px 14px; font: 12px/1.55 var(--mono); display: grid; gap: 6px; align-content: start; background: var(--group); min-height: 64px; overflow: auto; }
+.play-out li { overflow-wrap: anywhere; }
+.play-out .label { color: var(--label-3); font-family: var(--font); font-size: 11px; font-weight: 600; }
+.play-out .warn, .play-out .error { color: var(--orange); }
+.play-out .error { color: var(--red); }
+.play-out .hint { display: block; color: var(--label); }
+.play-out .hint::before { content: "→ "; color: var(--accent); }
+.play-stage .nyx-error { color: var(--red); font-size: 12px; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.demo-card { padding: 12px; border-radius: 8px; background: var(--fill-2); transition: background .2s, color .2s; }
+.demo-card.dark { background: #1c1c3a; color: #f5f5f7; }
+.ball { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); }
+.tree-figure { background: var(--group); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.tree-figure svg { display: block; width: 100%; min-width: 460px; height: auto; }
+
+/* ---------- Prev / next ---------- */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 36px; }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--group); text-decoration: none; color: var(--label); }
+.pager a small { font-size: 12px; color: var(--label-2); }
+.pager a b { font-weight: 600; color: var(--accent); }
+.pager a.next { text-align: right; grid-column: 2; }
+.site-foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--separator); font-size: 12px; color: var(--label-2); }
+
+/* ---------- Chapter pieces (beginner lessons) ---------- */
+.toc { background: var(--group); border-radius: 10px; padding: 12px 16px 14px; }
+.toc-title { font: 600 13px var(--font); color: var(--label-2); margin: 0 0 6px !important; }
+.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; font-size: 14px; }
+.toc li { padding: 2px 0; break-inside: avoid; }
+.toc button, button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-align: left; }
+.toc button:hover, button.link:hover { text-decoration: underline; }
+.compare-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.compare-2 > div { min-width: 0; display: grid; gap: 6px; align-content: start; }
+.mini-label { font: 600 12px var(--font); color: var(--label-2); }
+.mini-label.bad { color: var(--red); }
+.mini-label.good { color: var(--green); }
+.small-note, .hint-line { font-size: 14px; color: var(--label-2); }
+.syntax { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; background: var(--code); border-radius: 10px; padding: 18px 12px; }
+.syn-part { display: grid; justify-items: center; gap: 6px; }
+.syn-part code { font-size: 19px; background: var(--window); border: 1px solid var(--separator); padding: 6px 10px; border-radius: 6px; }
+.syn-part small { font-size: 12px; color: var(--label-2); }
+.explain { list-style: none; margin: 0; padding: 0; background: var(--group); border-radius: 10px; counter-reset: step; }
+.explain li { counter-increment: step; position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 10px 14px; }
+.explain li::before { content: counter(step); grid-row: span 2; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font: 600 11px/20px var(--font); text-align: center; margin-top: 1px; }
+.explain li + li::after { content: ""; position: absolute; top: 0; left: 46px; right: 0; height: 1px; background: var(--separator); }
+.explain code { background: none; padding: 0; font-size: 13px; overflow-wrap: anywhere; }
+.explain span { color: var(--label-2); font-size: 14px; }
+kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); border-bottom-width: 1.5px; border-radius: 4px; padding: 2px 6px; background: var(--control); box-shadow: var(--shadow); }
+.group.keypoints .row { grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; }
+.group.keypoints svg { width: 18px; height: 18px; color: var(--green); margin-top: 2px; }
+.group.keypoints .row + .row::before { left: 42px; }
+.group.keypoints span { color: var(--label); }
+.exercise { border: 1px solid var(--separator); border-radius: 12px; padding: 16px; display: grid; gap: 16px; }
+.ex-q { display: grid; gap: 6px; }
+.ex-code { margin: 0; background: var(--code); border-radius: 8px; padding: 10px 12px; font: 13px/2 var(--mono); overflow-x: auto; white-space: pre; }
+.ex-code input { font: inherit; line-height: 1; height: 24px; border: 1px solid var(--control-border); border-radius: 5px; background: var(--window); color: var(--label); padding: 0 5px; }
+.ex-code input.right { border-color: var(--green); background: var(--green-tint); }
+.ex-code input.wrong { border-color: var(--red); }
+.ex-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ex-result { font-size: 14px; color: var(--label-2); }
+
+/* ---------- Phone ---------- */
+.scrim { display: none; }
+@media (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 20; transform: translateX(-102%);
+    transition: transform .25s ease; box-shadow: 0 0 40px rgba(0,0,0,.25);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .sidebar.open { transform: none; }
+  .scrim.open { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 15; }
+  .menu-btn { display: inline-flex; }
+  .play-body { grid-template-columns: minmax(0, 1fr); }
+  .play-code { border-right: 0; border-bottom: 1px solid var(--separator); min-height: 170px; }
+  .group .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .group .row.head { display: none; }
+  .page h1 { font-size: 28px; }
+  .compare-2 { grid-template-columns: minmax(0, 1fr); }
+  .toc ol { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-start" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 5.2v5.6L11 8z" fill="currentColor"/></symbol>
+    <symbol id="i-select" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-change" viewBox="0 0 16 16"><path d="M10.8 2.2l3 3-8.3 8.3-3.6.6.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.3 3.7l3 3" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-style" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></symbol>
+    <symbol id="i-events" viewBox="0 0 16 16"><path d="M4 2l8.5 6.2-3.9.6 2.2 4.3-1.7.9-2.2-4.3L4 12.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-traverse" viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 4.6L4 11.3M9 4.6l3 6.7" stroke="currentColor" stroke-width="1.3"/></symbol>
+    <symbol id="i-animate" viewBox="0 0 16 16"><path d="M1.5 12.5C5 12.5 5 3.5 9 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1.5 2"/><circle cx="12" cy="3.5" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="i-ajax" viewBox="0 0 16 16"><path d="M5 13V3M2.5 5.5L5 3l2.5 2.5M11 3v10M8.5 10.5L11 13l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wp" viewBox="0 0 16 16"><path d="M5.5 1.5v3M10.5 1.5v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M3.5 4.5h9v2.5a4.5 4.5 0 0 1-9 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 11.5V15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-time" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5V8l2.5 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-format" viewBox="0 0 16 16"><path d="M6 2L4.5 14M11.5 2L10 14M2.5 5.5h11M2 10.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-state" viewBox="0 0 16 16"><rect x="1.8" y="2.5" width="12.4" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.8 6.5v6a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-6M6.3 9h3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="i-forms" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-helpers" viewBox="0 0 16 16"><path d="M9.2 1.5L3.5 9h4l-1 5.5L12.5 7h-4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mistakes" viewBox="0 0 16 16"><path d="M2 3.5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 14 3.5v6a1.5 1.5 0 0 1-1.5 1.5H7l-3 3v-3h-.5A1.5 1.5 0 0 1 2 9.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 4.5v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="9" r=".8" fill="currentColor"/></symbol>
+    <symbol id="i-jquery" viewBox="0 0 16 16"><path d="M2 5h11M10.5 2.5L13 5l-2.5 2.5M14 11H3M5.5 8.5L3 11l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor" opacity=".18"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="4.7" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor" opacity=".18"/><path d="M8 1.8l6.6 11.7H1.4z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor" opacity=".18"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-left" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 2.5v11" stroke="currentColor" stroke-width="1.3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Topics">
+    <div class="side-head">
+      <div class="app-id">
+        <div class="app-icon"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#007aff"/><g fill="#ffffff"><path transform="translate(24.14 77.07) scale(0.1301 -0.1301)" d="M43 373Q74 385 95 373Q116 361 115 321Q113 313 106 289Q99 265 90 235Q80 208 64 168Q48 128 24 86Q38 108 52 135Q66 162 82 191Q111 243 141.5 296Q172 349 200 382Q224 410 255 410Q270 410 282 400Q294 390 301.5 374.5Q309 359 311 340.5Q313 322 308 304Q300 278 288.5 251Q277 224 264 195Q250 166 238 136.5Q226 107 218 75Q216 66 224 71Q232 76 243 86.5Q254 97 264 107.5Q274 118 276 120Q312 160 348 209.5Q384 259 408 299L410 302Q414 310 425.5 313Q437 316 449 313Q457 306 459 302Q461 298 459 293Q448 274 432 250Q416 226 397.5 200.5Q379 175 358.5 149.5Q338 124 318 102Q308 91 293 76Q278 61 259.5 47Q241 33 219.5 23Q198 13 176 13Q148 13 133 27H134Q123 36 120.5 47.5Q118 59 120 73Q123 98 136 133.5Q149 169 166 207Q177 236 188 264Q199 292 206 316Q188 287 165.5 247Q143 207 122 166Q105 133 88.5 104Q72 75 59 54Q44 31 23.5 18.5Q3 6 -17 6Q-36 6 -45.5 15Q-55 24 -59 37Q-63 50 -62.5 65.5Q-62 81 -60 94Q-55 126 -45.5 158Q-36 190 -25 221Q-17 245 -9 269.5Q-1 294 3 318Q6 332 12.5 347.5Q19 363 43 373Z"/></g></svg></div>
+        <div><b>Nyx</b><small>Documentation · v0.2</small></div>
+      </div>
+      <label class="search-field">
+        <svg><use href="#i-search"/></svg>
+        <input id="nav-search" type="search" placeholder="Search" aria-label="Search topics" autocomplete="off">
+        <kbd id="search-kbd">Ctrl K</kbd>
+      </label>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="pane" id="pane">
+    <div class="toolbar">
+      <button class="btn icon menu-btn" id="menu-btn" type="button" aria-label="Show topics"><svg><use href="#i-menu"/></svg></button>
+      <div class="crumb" id="crumb">Nyx</div>
+      <div class="spacer"></div>
+      <button class="btn icon" id="prev-btn" type="button" aria-label="Previous topic"><svg><use href="#i-left"/></svg></button>
+      <button class="btn icon" id="next-btn" type="button" aria-label="Next topic"><svg><use href="#i-right"/></svg></button>
+    </div>
+
+    <div class="doc" id="doc">
+
+<!-- =============================== START =============================== -->
+<article class="page" data-page="start" data-title="Getting started" data-group="Basics" data-icon="start" data-keys="install setup script include first hello begin download syntax ready chaining console">
+  <p class="eyebrow">Chapter 1 · Basics</p>
+  <h1>Getting started</h1>
+  <p class="lede">In this chapter you'll learn what Nyx is, add it to a web page, and write your first lines of Nyx code. You don't need any experience with JavaScript.</p>
+
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="s-what">What is Nyx?</button></li>
+      <li><button type="button" data-goto="s-before">Before you start</button></li>
+      <li><button type="button" data-goto="s-first">Your first Nyx page</button></li>
+      <li><button type="button" data-goto="s-syntax">How Nyx code is written</button></li>
+      <li><button type="button" data-goto="s-click">Making things happen on a click</button></li>
+      <li><button type="button" data-goto="s-ready">Wait for the page to load</button></li>
+      <li><button type="button" data-goto="s-chain">Doing several things in a row</button></li>
+      <li><button type="button" data-goto="s-errors">When something goes wrong</button></li>
+      <li><button type="button" data-goto="s-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- What is Nyx ---------- -->
+  <h2 id="s-what">What is Nyx?</h2>
+  <p>A web page is built from three things:</p>
+  <div class="group">
+    <div class="row"><b>HTML</b><span>The content: headings, paragraphs, buttons, images.</span></div>
+    <div class="row"><b>CSS</b><span>The look: colours, sizes, spacing.</span></div>
+    <div class="row"><b>JavaScript</b><span>The behaviour: what happens when you click, type or scroll.</span></div>
+  </div>
+  <p><b>Nyx is a JavaScript library.</b> A library is a file of ready-made code that someone else wrote, so you don't have to. With Nyx, jobs that take many lines of plain JavaScript take one short line.</p>
+  <p>For example, to change the text of a heading:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">Plain JavaScript</p>
+      <div class="code"><pre><code>document.querySelector("#title").textContent = "Hello";</code></pre></div></div>
+    <div><p class="mini-label">With Nyx</p>
+      <div class="code"><pre><code>nyx("#title").text("Hello");</code></pre></div></div>
+  </div>
+  <p>Both lines do exactly the same thing. The Nyx version is shorter and reads almost like English: <i>find #title, set its text to Hello</i>.</p>
+  <p>Nyx also helps you when you make a mistake. Instead of silently doing nothing, it tells you what went wrong and how to fix it. You'll see this later in the chapter.</p>
+
+  <!-- ---------- Before you start ---------- -->
+  <h2 id="s-before">Before you start</h2>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>What you should know first</b><p>You should know a little HTML: what a tag is, and how to write a heading, a paragraph and a button. If you can read <code>&lt;button id="save"&gt;Save&lt;/button&gt;</code> and understand it, you're ready.</p></div></div>
+  <p>These words appear a lot in this guide. You don't need to memorise them; come back here whenever you need to.</p>
+  <div class="group">
+    <div class="row"><b>Element</b><span>One piece of a page, made by a tag. <code>&lt;h1&gt;Hi&lt;/h1&gt;</code> is a heading element.</span></div>
+    <div class="row"><b>id</b><span>A unique name you give one element: <code>&lt;h1 id="title"&gt;</code>. Only one element on a page should have each id.</span></div>
+    <div class="row"><b>class</b><span>A group name that many elements can share: <code>&lt;p class="tip"&gt;</code>.</span></div>
+    <div class="row"><b>Selector</b><span>A short code that tells Nyx which elements you mean: <code>#title</code> means "the element with id title".</span></div>
+    <div class="row"><b>Method</b><span>An action you ask Nyx to do, like <code>.text()</code> or <code>.hide()</code>. It always has round brackets.</span></div>
+    <div class="row"><b>String</b><span>Text inside quotes, like <code>"Hello"</code>. The quotes tell JavaScript it's text, not code.</span></div>
+    <div class="row"><b>Function</b><span>A block of code saved to run later. In Nyx you'll mostly write them as <code>() =&gt; { ... }</code>.</span></div>
+  </div>
+
+  <!-- ---------- First page ---------- -->
+  <h2 id="s-first">Your first Nyx page</h2>
+  <p>Let's build a real page on your computer. You need a text editor (like <b>VS Code</b> or <b>Notepad</b>) and a web browser (like <b>Chrome</b>).</p>
+
+  <h3>Step 1: Download Nyx</h3>
+  <ol class="plain">
+    <li>Open <a href="https://github.com/chiranjit2020/nyx" target="_blank" rel="noopener">github.com/chiranjit2020/nyx</a>.</li>
+    <li>Click the file <code>nyx.js</code>, then click the <b>Download raw file</b> button (the arrow pointing down).</li>
+    <li>Make a new folder on your computer called <code>my-first-nyx</code> and put <code>nyx.js</code> inside it.</li>
+  </ol>
+
+  <h3>Step 2: Create the page</h3>
+  <p>In the same folder, create a file called <code>index.html</code>. Your folder should now look like this:</p>
+  <div class="code" data-lang="text"><pre><code>my-first-nyx/
+├── index.html
+└── nyx.js</code></pre></div>
+  <p>Open <code>index.html</code> in your editor and type (or copy) this:</p>
+  <div class="code" data-lang="html"><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;My first Nyx page&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;h1 id="title"&gt;Hello&lt;/h1&gt;
+
+  &lt;script src="nyx.js"&gt;&lt;/script&gt;
+  &lt;script&gt;
+    nyx("#title").text("Hello, Nyx!");
+  &lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+
+  <h3>What each part does</h3>
+  <ol class="explain">
+    <li><code>&lt;h1 id="title"&gt;Hello&lt;/h1&gt;</code><span>A normal heading. We gave it the id <code>title</code> so Nyx can find it.</span></li>
+    <li><code>&lt;script src="nyx.js"&gt;&lt;/script&gt;</code><span>Loads the Nyx library from the file next to your page. This line must come <b>before</b> any Nyx code.</span></li>
+    <li><code>&lt;script&gt; ... &lt;/script&gt;</code><span>Your own JavaScript goes between these tags.</span></li>
+    <li><code>nyx("#title").text("Hello, Nyx!");</code><span>Finds the element with id <code>title</code> and changes its text.</span></li>
+  </ol>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Why are the scripts at the bottom?</b><p>The browser reads your page from top to bottom. Putting scripts just before <code>&lt;/body&gt;</code> means the heading already exists when your code runs. There's another way to handle this, explained in <button type="button" class="link" data-goto="s-ready">Wait for the page to load</button>.</p></div></div>
+
+  <h3>Step 3: Open it</h3>
+  <p>Double-click <code>index.html</code> to open it in your browser. You should see a big heading that says <b>Hello, Nyx!</b>. The page said "Hello", and Nyx changed it the moment the page opened.</p>
+  <p>You can try the same thing right here, without making any files:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><h3 id="title">Hello</h3></div>
+    <textarea>nyx("#title").text("Hello, Nyx!");</textarea>
+  </div>
+  <p class="hint-line">Change <code>"Hello, Nyx!"</code> to your own name and press <b>Run</b>.</p>
+
+  <!-- ---------- Syntax ---------- -->
+  <h2 id="s-syntax">How Nyx code is written</h2>
+  <p>Almost every line of Nyx follows the same pattern:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx</code><small>Use Nyx</small></span>
+    <span class="syn-part"><code>("#title")</code><small>Find this</small></span>
+    <span class="syn-part"><code>.text("Hi")</code><small>Do this</small></span>
+    <span class="syn-part"><code>;</code><small>End of the line</small></span>
+  </div>
+  <ol class="explain">
+    <li><code>nyx</code><span>Tells the browser you want to use Nyx.</span></li>
+    <li><code>("#title")</code><span>The <b>selector</b>: which element or elements you mean. It's a string, so it goes in quotes.</span></li>
+    <li><code>.text("Hi")</code><span>The <b>method</b>: what to do with them. The dot joins it to what you found.</span></li>
+    <li><code>;</code><span>The semicolon ends the instruction, like a full stop ends a sentence.</span></li>
+  </ol>
+
+  <h3>The three most common selectors</h3>
+  <div class="group">
+    <div class="row head"><b>Selector</b><span>Means</span></div>
+    <div class="row"><code>nyx("#title")</code><span>The element with <code>id="title"</code>. <b>#</b> means id.</span></div>
+    <div class="row"><code>nyx(".tip")</code><span>Every element with <code>class="tip"</code>. <b>.</b> means class.</span></div>
+    <div class="row"><code>nyx("p")</code><span>Every <code>&lt;p&gt;</code> paragraph. No symbol means a tag name.</span></div>
+  </div>
+  <p>The next chapter, <a href="#select">Finding elements</a>, covers selectors in detail.</p>
+
+  <h3>Example: hide every tip</h3>
+  <p>This page has two paragraphs with the class <code>tip</code>. One line hides both of them.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="intro">Study tips for exam week:</p><p class="tip">Tip 1: Sleep 8 hours.</p><p class="tip">Tip 2: Drink water.</p></div>
+    <textarea>nyx(".tip").hide();</textarea>
+  </div>
+  <p class="hint-line">Now try <code>nyx("#intro").hide();</code> or <code>nyx("p").hide();</code> and see what disappears.</p>
+
+  <!-- ---------- Click ---------- -->
+  <h2 id="s-click">Making things happen on a click</h2>
+  <p>So far our code runs as soon as the page opens. Most of the time you want code to run when the visitor <b>does something</b>, like clicking a button. That's what <code>.on()</code> is for.</p>
+  <div class="code"><pre><code>nyx("#change").on("click", () =&gt; {
+  nyx("#hello").text("You clicked!");
+});</code></pre></div>
+  <ol class="explain">
+    <li><code>nyx("#change")</code><span>Find the button with id <code>change</code>.</span></li>
+    <li><code>.on("click", ...)</code><span>When it's clicked, run the code that comes next.</span></li>
+    <li><code>() =&gt; { ... }</code><span>A <b>function</b>: the block of code to run. Everything between <code>{</code> and <code>}</code> waits until the click happens.</span></li>
+    <li><code>nyx("#hello").text("You clicked!");</code><span>The code that runs on each click.</span></li>
+    <li><code>});</code><span>Closes the function <code>}</code>, then closes <code>.on(</code> with <code>)</code>, then ends the line with <code>;</code>.</span></li>
+  </ol>
+  <div class="play" data-play>
+    <div class="play-stage"><h3 id="hello">Hello</h3><button id="change">Click me</button></div>
+    <textarea>nyx("#change").on("click", () => {
+  nyx("#hello").text("You clicked!");
+});</textarea>
+  </div>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Brackets must match</b><p>Every <code>(</code> needs a <code>)</code> and every <code>{</code> needs a <code>}</code>. Missing one is the most common beginner mistake. If your code stops working, count your brackets first.</p></div></div>
+
+  <!-- ---------- Ready ---------- -->
+  <h2 id="s-ready">Wait for the page to load</h2>
+  <p>Remember that the browser reads the page from top to bottom. If your script is in the <code>&lt;head&gt;</code>, at the top, it runs <b>before</b> the rest of the page exists, so Nyx can't find anything.</p>
+  <div class="compare-2">
+    <div><p class="mini-label bad">Doesn't work</p>
+      <div class="code" data-lang="html"><pre><code>&lt;head&gt;
+  &lt;script src="nyx.js"&gt;&lt;/script&gt;
+  &lt;script&gt;
+    nyx("#title").text("Hi");
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1 id="title"&gt;Hello&lt;/h1&gt;
+&lt;/body&gt;</code></pre></div>
+      <p class="small-note">The code runs before the heading exists.</p></div>
+    <div><p class="mini-label good">Works</p>
+      <div class="code" data-lang="html"><pre><code>&lt;head&gt;
+  &lt;script src="nyx.js"&gt;&lt;/script&gt;
+  &lt;script&gt;
+    nyx(() =&gt; {
+      nyx("#title").text("Hi");
+    });
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1 id="title"&gt;Hello&lt;/h1&gt;
+&lt;/body&gt;</code></pre></div>
+      <p class="small-note">The code waits until the page is ready.</p></div>
+  </div>
+  <p>When you give <code>nyx()</code> a function instead of a selector, Nyx waits until the whole page has loaded, then runs it.</p>
+  <div class="callout good"><svg><use href="#i-check"/></svg><div><b>A good habit</b><p>Wrap all your code in <code>nyx(() =&gt; { ... });</code>. Then it works no matter where you put your script. If you forget, Nyx notices and tells you in the console.</p></div></div>
+
+  <!-- ---------- Chaining ---------- -->
+  <h2 id="s-chain">Doing several things in a row</h2>
+  <p>You can add more methods to the same line, each starting with a dot. This is called <b>chaining</b>. Nyx does them in order, left to right.</p>
+  <div class="code"><pre><code>nyx("#badge").text("Finished!").css("color", "green").pulse();</code></pre></div>
+  <p>This reads: <i>find #badge, set its text to Finished!, make it green, then make it pulse</i>. Long chains are easier to read on separate lines:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="badge" class="demo-card">Homework: not started</div></div>
+    <textarea>nyx("#badge")
+  .text("Homework: finished!")
+  .css("color", "green")
+  .pulse();</textarea>
+  </div>
+  <p class="hint-line">Only the last line has a semicolon, because the whole chain is one instruction.</p>
+
+  <!-- ---------- Errors ---------- -->
+  <h2 id="s-errors">When something goes wrong</h2>
+  <p>Everyone makes typos. Plain JavaScript and jQuery usually stay silent, which leaves you guessing. Nyx explains the problem in the browser's <b>console</b>, a hidden panel for messages from your code.</p>
+  <h3>How to open the console</h3>
+  <div class="group">
+    <div class="row"><b>Windows (Chrome, Edge)</b><span>Press <kbd>F12</kbd>, then click the <b>Console</b> tab.</span></div>
+    <div class="row"><b>Mac (Chrome)</b><span>Press <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>J</kbd>.</span></div>
+    <div class="row"><b>Mac (Safari)</b><span>Turn on <b>Show features for web developers</b> in Settings › Advanced, then press <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>C</kbd>.</span></div>
+    <div class="row"><b>Any browser</b><span>Right-click the page, choose <b>Inspect</b>, then open <b>Console</b>.</span></div>
+  </div>
+  <p>In the examples on this site, Nyx's messages appear in the <b>Output</b> box instead, so you don't need to open anything. This code has a typo. Run it and read what Nyx says:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><h3 id="heading">Welcome</h3></div>
+    <textarea>nyx("#haeding").text("Welcome to class!");</textarea>
+  </div>
+  <p class="hint-line">Fix the typo the way Nyx suggests, then run it again.</p>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="s-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Hide the element with id <code>menu</code>.</p>
+      <pre class="ex-code"><input aria-label="Answer 1" data-answer="nyx" size="4">("#menu").hide();</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Change the text of the element with id <code>name</code> to <code>Asha</code>.</p>
+      <pre class="ex-code">nyx("#name").<input aria-label="Answer 2" data-answer="text" size="5">("Asha");</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Find every element with the class <code>card</code>.</p>
+      <pre class="ex-code">nyx("<input aria-label="Answer 3" data-answer=".card" size="6">").show();</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Run code when the button <code>#save</code> is clicked.</p>
+      <pre class="ex-code">nyx("#save").on("<input aria-label="Answer 4" data-answer="click" size="6">", () => {
+  nyx.toast("Saved!");
+});</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Load Nyx with <code>&lt;script src="nyx.js"&gt;&lt;/script&gt;</code> before your own code.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Nyx code follows one pattern: <code>nyx("selector").method()</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>#</code> finds by id, <code>.</code> finds by class, a plain word finds by tag.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.on("click", () =&gt; { ... })</code> runs code when something is clicked.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Wrap your code in <code>nyx(() =&gt; { ... });</code> so it waits for the page.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>When something doesn't work, open the console and read Nyx's message.</span></div>
+  </div>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Using WordPress?</b><p>You don't need to download anything. Install the Nyx plugin and it loads on every page. See <a href="#wordpress">WordPress</a>.</p></div></div>
+</article>
+
+<!-- =============================== SELECT =============================== -->
+<article class="page" data-page="select" data-title="Finding elements" data-group="Basics" data-icon="select" data-keys="selector query id class tag find get first last each count eq">
+  <p class="eyebrow">Basics</p>
+  <h1>Finding elements</h1>
+  <p class="lede">Give <code>nyx()</code> a CSS selector and it finds every matching element on the page. Everything else starts here.</p>
+
+  <h2>Selectors</h2>
+  <div class="group">
+    <div class="row head"><b>Write</b><span>Finds</span></div>
+    <div class="row"><code>nyx("#menu")</code><span>The element with <code>id="menu"</code>.</span></div>
+    <div class="row"><code>nyx(".card")</code><span>Every element with <code>class="card"</code>.</span></div>
+    <div class="row"><code>nyx("button")</code><span>Every <code>&lt;button&gt;</code>.</span></div>
+    <div class="row"><code>nyx("#menu a")</code><span>Every link inside <code>#menu</code>.</span></div>
+    <div class="row"><code>nyx("[name=email]")</code><span>The field with <code>name="email"</code>.</span></div>
+    <div class="row"><code>nyx(".card", "#shop")</code><span>Cards inside <code>#shop</code> only.</span></div>
+    <div class="row"><code>nyx(this)</code><span>An element you already have.</span></div>
+    <div class="row"><code>nyx("&lt;li&gt;New&lt;/li&gt;")</code><span>Makes a new element from HTML.</span></div>
+  </div>
+
+  <h2>Working with what you found</h2>
+  <p>A result can hold zero, one or many elements. Most actions apply to all of them at once.</p>
+  <div class="group">
+    <div class="row"><code>.count()</code><span>How many were found.</span></div>
+    <div class="row"><code>.exists()</code><span><code>true</code> if at least one was found.</span></div>
+    <div class="row"><code>.first()</code> <code>.last()</code><span>Just the first or last one.</span></div>
+    <div class="row"><code>.eq(2)</code><span>The third one (counting starts at 0). <code>.eq(-1)</code> is the last.</span></div>
+    <div class="row"><code>.each((item, i) =&gt; ...)</code><span>Run code for each one. <code>item</code> is ready to use.</span></div>
+    <div class="row"><code>.map((item) =&gt; ...)</code><span>Turn each one into a value and get an array.</span></div>
+    <div class="row"><code>.get()</code><span>The plain browser element, for code that needs one.</span></div>
+  </div>
+
+  <h2>Try it: a typo</h2>
+  <p>This code has a typo. Run it to see what Nyx says, fix it, and run it again.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="message">Waiting…</p><p class="note">I'm a note.</p></div>
+    <textarea>nyx("#mesage").text("Found me!");
+
+// Also try: nyx("#note")  or  nyx("message")</textarea>
+  </div>
+</article>
+
+<!-- =============================== CHANGE =============================== -->
+<article class="page" data-page="change" data-title="Changing content" data-group="Basics" data-icon="change" data-keys="text html value val attr data prop append prepend before after remove empty clone create escape">
+  <p class="eyebrow">Basics</p>
+  <h1>Changing content</h1>
+  <p class="lede">Read and change text, form values and attributes, and add or remove elements.</p>
+
+  <h2>Text, values and attributes</h2>
+  <p>Call a method with nothing inside the brackets to <b>read</b>. Put a value inside to <b>change</b>.</p>
+  <div class="group">
+    <div class="row"><code>.text()</code> / <code>.text("Hi")</code><span>Plain text. Safe for anything a user typed.</span></div>
+    <div class="row"><code>.html("&lt;b&gt;Hi&lt;/b&gt;")</code><span>HTML. Only use with HTML you wrote yourself.</span></div>
+    <div class="row"><code>.value()</code> / <code>.value("Asha")</code><span>What's in an input, select or textarea. Checkboxes give <code>true</code> or <code>false</code>.</span></div>
+    <div class="row"><code>.attr("href", "/home")</code><span>Any attribute. Pass <code>null</code> to remove it.</span></div>
+    <div class="row"><code>.data("price")</code><span>Reads <code>data-price="499"</code> as the number <code>499</code>.</span></div>
+    <div class="row"><code>.prop("checked", true)</code><span>A live property of the element.</span></div>
+  </div>
+
+  <h2>Adding and removing</h2>
+  <div class="group">
+    <div class="row"><code>.append(...)</code><span>Add inside, at the end.</span></div>
+    <div class="row"><code>.prepend(...)</code><span>Add inside, at the start.</span></div>
+    <div class="row"><code>.before(...)</code> <code>.after(...)</code><span>Add next to it, outside.</span></div>
+    <div class="row"><code>.replaceWith(...)</code><span>Swap it for something else.</span></div>
+    <div class="row"><code>.remove()</code><span>Take it off the page.</span></div>
+    <div class="row"><code>.empty()</code><span>Remove everything inside it.</span></div>
+    <div class="row"><code>.clone()</code><span>Make a copy.</span></div>
+    <div class="row"><code>nyx.create("li", { text: "Hi" })</code><span>Build a new element safely. Any option becomes an attribute.</span></div>
+  </div>
+
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Never put user input into .html()</b><p>Someone could type HTML that runs code on your page. Use <code>.text()</code> or <code>nyx.create()</code>. If you must build HTML, wrap user values in <code>nyx.escape()</code>.</p></div></div>
+
+  <h2>Try it: a to-do list</h2>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><input id="todo" value="Revise chapter 4" aria-label="New task" style="flex:1;width:auto"><button id="add">Add</button></div><ul id="todos"><li>Buy a notebook</li></ul></div>
+    <textarea>nyx("#add").on("click", () => {
+  const task = nyx("#todo").value();
+  if (task === "") return;
+
+  nyx("#todos").append(nyx.create("li", { text: task }));
+  nyx("#todo").value("").focus();
+});</textarea>
+  </div>
+</article>
+
+<!-- =============================== STYLE =============================== -->
+<article class="page" data-page="style" data-title="Styles and visibility" data-group="Basics" data-icon="style" data-keys="css class addClass removeClass toggleClass show hide toggle width height offset scrollTo visible dark mode">
+  <p class="eyebrow">Basics</p>
+  <h1>Styles and visibility</h1>
+  <p class="lede">Change how things look, show and hide them, and measure them.</p>
+
+  <h2>Classes</h2>
+  <p>The cleanest way to change a look: write the style in CSS, then switch the class with Nyx.</p>
+  <div class="group">
+    <div class="row"><code>.addClass("active")</code><span>Add one or more classes (separate with spaces).</span></div>
+    <div class="row"><code>.removeClass("active")</code><span>Remove them.</span></div>
+    <div class="row"><code>.toggleClass("dark")</code><span>Add it if missing, remove it if present.</span></div>
+    <div class="row"><code>.hasClass("dark")</code><span><code>true</code> or <code>false</code>.</span></div>
+  </div>
+
+  <h2>Inline styles</h2>
+  <div class="code"><pre><code>nyx("#box").css("color", "red");
+nyx("#box").css({ fontSize: 18, padding: 12 });  // numbers mean pixels
+nyx("#box").css("width");                        // read: "240px"</code></pre></div>
+
+  <h2>Show, hide and measure</h2>
+  <div class="group">
+    <div class="row"><code>.show()</code> <code>.hide()</code> <code>.toggle()</code><span>Instant. For smooth versions, see <a href="#animate">Animation</a>.</span></div>
+    <div class="row"><code>.visible()</code><span><code>true</code> if it can be seen.</span></div>
+    <div class="row"><code>.width()</code> <code>.height()</code><span>Size in pixels. Pass a number to set it.</span></div>
+    <div class="row"><code>.offset()</code><span><code>{ top, left }</code>: where it sits on the page.</span></div>
+    <div class="row"><code>.scrollTo()</code><span>Scroll the page smoothly to it.</span></div>
+  </div>
+
+  <h2>Try it: a dark card</h2>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="card" class="demo-card">Study notes: Photosynthesis</div><button id="theme">Switch card colour</button></div>
+    <textarea>nyx("#card").css({ fontSize: 17, padding: 16 });
+
+nyx("#theme").on("click", () => {
+  nyx("#card").toggleClass("dark");
+  print("Dark? " + nyx("#card").hasClass("dark"));
+});</textarea>
+  </div>
+</article>
+
+<!-- =============================== EVENTS =============================== -->
+<article class="page" data-page="events" data-title="Events" data-group="Basics" data-icon="events" data-keys="on click off once trigger hover key enter submit input change delegation custom ready">
+  <p class="eyebrow">Basics</p>
+  <h1>Events</h1>
+  <p class="lede">Events are things that happen: a click, a key press, typing in a box. Use <code>.on()</code> to run code when they happen.</p>
+
+  <h2>Listening</h2>
+  <div class="code"><pre><code>nyx("#save").on("click", (event, button) =&gt; {
+  button.text("Saved");
+});</code></pre></div>
+  <p>Your function gets two things: the <code>event</code> (details about what happened) and the element that was used, already wrapped in Nyx, so you can call <code>.text()</code> and friends on it directly.</p>
+
+  <div class="group">
+    <div class="row head"><b>Event</b><span>Happens when</span></div>
+    <div class="row"><code>click</code><span>It's clicked or tapped.</span></div>
+    <div class="row"><code>input</code><span>The text in a field changes, on every key.</span></div>
+    <div class="row"><code>change</code><span>A select, checkbox or field is changed and left.</span></div>
+    <div class="row"><code>submit</code><span>A form is sent.</span></div>
+    <div class="row"><code>keydown</code><span>A key is pressed. Or use <code>.key("Enter", fn)</code>.</span></div>
+    <div class="row"><code>mouseenter</code> <code>mouseleave</code><span>The pointer moves over or off it. Or use <code>.hover(enter, leave)</code>.</span></div>
+  </div>
+
+  <h2>Items added later</h2>
+  <p>A listener only sticks to elements that exist when you add it. For lists that grow, listen on the parent and name the child:</p>
+  <div class="code"><pre><code>// Works for every &lt;li&gt;, even ones added after this line runs
+nyx("#todos").on("click", "li", (event, item) =&gt; {
+  item.toggleClass("done");
+});</code></pre></div>
+
+  <h2>More control</h2>
+  <div class="group">
+    <div class="row"><code>.once("click", fn)</code><span>Run only the first time.</span></div>
+    <div class="row"><code>.off("click")</code><span>Stop listening. Pass the same function to remove just that one.</span></div>
+    <div class="row"><code>.trigger("click")</code><span>Act as if it happened.</span></div>
+    <div class="row"><code>.trigger("cart:updated", { count: 3 })</code><span>Send your own event with data. Read it as <code>event.detail</code>.</span></div>
+    <div class="row"><code>return false</code><span>Inside a handler: stop the browser's default action, like following a link.</span></div>
+  </div>
+
+  <h2>Try it: a quiz</h2>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="answer"><b>Which city is in India?</b></p><ul id="quiz"><li>Paris</li><li>London</li><li>Kolkata</li></ul></div>
+    <textarea>nyx("#quiz").on("click", "li", (event, item) => {
+  if (item.text() === "Kolkata") {
+    nyx("#answer").text("Correct!");
+    item.bounce();
+  } else {
+    nyx("#answer").text("Not quite. Try again.");
+    item.shake();
+  }
+});</textarea>
+  </div>
+</article>
+
+<!-- =============================== TRAVERSE =============================== -->
+<article class="page" data-page="traverse" data-title="Moving around" data-group="Core" data-icon="traverse" data-keys="traversal parent parents closest children siblings next prev find filter not is has index">
+  <p class="eyebrow">Core</p>
+  <h1>Moving around the page</h1>
+  <p class="lede">Start from one element and step to the ones around it. This is how a button finds the card it belongs to.</p>
+
+  <div class="tree-figure" role="img" aria-label="A list with three items. The middle item is selected. Its parent is the list, its siblings are the first and last items, and find goes down to the button inside it.">
+    <svg viewBox="0 0 560 230">
+      <g font-family="ui-monospace, Menlo, monospace" font-size="13">
+        <rect x="215" y="10" width="130" height="36" rx="8" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="280" y="33" text-anchor="middle" fill="var(--label)">&lt;ul id="cart"&gt;</text>
+        <rect x="30" y="100" width="130" height="36" rx="8" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="95" y="123" text-anchor="middle" fill="var(--label)">&lt;li&gt; Pen</text>
+        <rect x="215" y="100" width="130" height="36" rx="8" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="280" y="123" text-anchor="middle" fill="var(--label)">&lt;li&gt; Ruler</text>
+        <rect x="400" y="100" width="130" height="36" rx="8" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="465" y="123" text-anchor="middle" fill="var(--label)">&lt;li&gt; Eraser</text>
+        <rect x="215" y="184" width="130" height="36" rx="8" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="280" y="207" text-anchor="middle" fill="var(--label)">&lt;button&gt;</text>
+      </g>
+      <g stroke="var(--label-3)" stroke-width="1.2" fill="none">
+        <path d="M280 46V100M250 46L95 100M310 46L465 100M280 136V184"/>
+      </g>
+      <g font-family="-apple-system, Inter, sans-serif" font-size="12" font-weight="600">
+        <text x="292" y="78" fill="var(--accent)">.parent()</text>
+        <text x="165" y="150" fill="var(--accent)" text-anchor="middle">.prev()</text>
+        <text x="395" y="150" fill="var(--accent)" text-anchor="middle">.next()</text>
+        <text x="292" y="166" fill="var(--accent)">.find("button")</text>
+        <text x="30" y="160" fill="var(--label-2)" font-weight="400">.siblings() = both</text>
+      </g>
+    </svg>
+  </div>
+
+  <h2>Steps</h2>
+  <div class="group">
+    <div class="row head"><b>Method</b><span>Goes to</span></div>
+    <div class="row"><code>.parent()</code><span>The element directly around it.</span></div>
+    <div class="row"><code>.closest(".card")</code><span>The nearest one going up that matches, starting with itself. The most useful step.</span></div>
+    <div class="row"><code>.parents()</code><span>Every element above it, up to the page.</span></div>
+    <div class="row"><code>.children()</code><span>The elements directly inside it.</span></div>
+    <div class="row"><code>.find("img")</code><span>Matches anywhere inside it.</span></div>
+    <div class="row"><code>.siblings()</code><span>Others with the same parent.</span></div>
+    <div class="row"><code>.next()</code> <code>.prev()</code><span>The neighbour after or before it.</span></div>
+  </div>
+  <p>Every step can take a selector to narrow it: <code>.children(".active")</code>, <code>.next("li")</code>.</p>
+
+  <h2>Narrowing a list</h2>
+  <div class="group">
+    <div class="row"><code>.filter(".sale")</code><span>Keep only the ones that match. Also takes a function.</span></div>
+    <div class="row"><code>.not(".sold-out")</code><span>Drop the ones that match.</span></div>
+    <div class="row"><code>.has("img")</code><span>Keep the ones with a match inside.</span></div>
+    <div class="row"><code>.is(".active")</code><span><code>true</code> if any of them match.</span></div>
+    <div class="row"><code>.index()</code><span>Its position among its siblings, from 0.</span></div>
+  </div>
+
+  <h2>Try it: remove from cart</h2>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="cart"><li>Pen <button class="remove">Remove</button></li><li>Ruler <button class="remove">Remove</button></li><li>Eraser <button class="remove">Remove</button></li></ul></div>
+    <textarea>nyx("#cart").on("click", ".remove", (event, button) => {
+  const row = button.closest("li");
+
+  row.slideUp().done(() => {
+    row.remove();
+    print("Items left: " + nyx("#cart li").count());
+  });
+});</textarea>
+  </div>
+</article>
+
+<!-- =============================== ANIMATE =============================== -->
+<article class="page" data-page="animate" data-title="Animation" data-group="Core" data-icon="animate" data-keys="fade fadeIn fadeOut slide slideUp slideDown animate move shake pulse bounce wait done stop queue motion">
+  <p class="eyebrow">Core</p>
+  <h1>Animation</h1>
+  <p class="lede">Smooth movement in one word. Times are written in plain English, and animations on the same element wait their turn.</p>
+
+  <h2>Ready-made animations</h2>
+  <div class="group">
+    <div class="row"><code>.fadeIn()</code> <code>.fadeOut()</code> <code>.fadeToggle()</code><span>Fade into or out of view.</span></div>
+    <div class="row"><code>.slideDown()</code> <code>.slideUp()</code> <code>.slideToggle()</code><span>Fold open or closed. Good for menus and FAQs.</span></div>
+    <div class="row"><code>.move(100, 0)</code><span>Slide 100px right of where it started. Negative numbers go left or up.</span></div>
+    <div class="row"><code>.shake()</code><span>Wiggle side to side. Use for a wrong answer.</span></div>
+    <div class="row"><code>.pulse()</code><span>Grow a little and back. Use for "updated".</span></div>
+    <div class="row"><code>.bounce()</code><span>Hop up. Use for success.</span></div>
+  </div>
+  <p>Each takes an optional time: <code>.fadeOut("2 seconds")</code>, <code>.slideDown("500ms")</code>.</p>
+
+  <h2>Your own animation</h2>
+  <div class="code"><pre><code>nyx("#bar").animate({ width: 300, opacity: 0.5 }, "1 second");</code></pre></div>
+
+  <h2>Chains run in order</h2>
+  <p>Each animation waits for the one before it on the same element. Use <code>.wait()</code> for a pause and <code>.done()</code> to run code at the end.</p>
+  <div class="code"><pre><code>nyx("#toast")
+  .fadeIn()
+  .wait("3 seconds")
+  .fadeOut()
+  .done(() =&gt; console.log("Gone"));
+
+// Or with await:
+await nyx("#toast").fadeOut().done();</code></pre></div>
+  <div class="callout good"><svg><use href="#i-check"/></svg><div><b>Kind to everyone</b><p>If someone has asked their computer for reduced motion, Nyx finishes animations instantly. Nothing extra to write.</p></div></div>
+
+  <h2>Try it</h2>
+  <div class="play" data-play>
+    <div class="play-stage" style="min-height:120px"><div id="ball" class="ball"></div></div>
+    <textarea>nyx("#ball")
+  .move(150, 0, "800ms")
+  .wait("300ms")
+  .bounce()
+  .animate({ opacity: 0.3 }, "400ms")
+  .move(0, 0)
+  .animate({ opacity: 1 })
+  .done(() => print("Finished!"));</textarea>
+  </div>
+</article>
+
+<!-- =============================== AJAX =============================== -->
+<article class="page" data-page="ajax" data-title="Servers and AJAX" data-group="Core" data-icon="ajax" data-keys="fetch get post put patch delete request load json api server timeout retry cache latest busy send form error">
+  <p class="eyebrow">Core</p>
+  <h1>Talking to servers</h1>
+  <p class="lede">Load data and send it without reloading the page. Nyx is built on the browser's <code>fetch</code>, gives you the data directly, and explains failed requests in plain English.</p>
+
+  <h2>Load data</h2>
+  <div class="code"><pre><code>const students = await nyx.get("/api/students");
+const page2    = await nyx.get("/api/students", { page: 2 });   // adds ?page=2</code></pre></div>
+  <p>JSON is turned into objects and arrays for you. Anything else comes back as text.</p>
+
+  <h2>Try it: load a class list</h2>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="roster"><li>Not loaded yet</li></ul></div>
+    <textarea>const students = await nyx.get("examples/students.json");
+
+nyx("#roster").empty();
+students.forEach(s => {
+  nyx("#roster").append(nyx.create("li", { text: s.name + " · " + s.marks + "%" }));
+});
+
+print("Loaded " + students.length + " students");</textarea>
+  </div>
+
+  <h2>Send data</h2>
+  <div class="code"><pre><code>await nyx.post("/api/messages", { text: "Hello", to: 12 });   // sent as JSON
+await nyx.put("/api/messages/5", { text: "Edited" });
+await nyx.patch("/api/messages/5", { read: true });
+await nyx.delete("/api/messages/5");
+
+// A whole form, to its own action="" and method="", without reloading
+await nyx("#contact").send();</code></pre></div>
+
+  <h2>Load HTML into the page</h2>
+  <div class="code"><pre><code>nyx("#news").load("news.html");             // the whole file
+nyx("#news").load("news.html #latest");     // only the #latest part</code></pre></div>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="board" class="demo-card">Notice board is empty.</div></div>
+    <textarea>await nyx("#board").load("examples/notice.html #notice");
+print("Loaded only the #notice part of the file.");</textarea>
+  </div>
+
+  <h2>When it goes wrong</h2>
+  <p>Wrap requests in <code>try</code> / <code>catch</code>. The error's <code>message</code> is written for people, so you can show it to visitors. Its <code>hint</code> is for you.</p>
+  <div class="code"><pre><code>try {
+  const posts = await nyx.get("/api/posts");
+} catch (error) {
+  nyx.toast(error.message, "error");
+  // error.status  → 404, 500, ... (0 if the server couldn't be reached)
+  // error.hint    → how to fix it
+}</code></pre></div>
+  <div class="play" data-play>
+    <div class="play-stage"><p>This URL has a typo.</p></div>
+    <textarea>try {
+  await nyx.get("examples/studnets.json");
+} catch (error) {
+  print("Status: " + error.status);
+}</textarea>
+  </div>
+
+  <h2>Show that it's working</h2>
+  <p><code>.busy()</code> disables a button and shows "Loading…" until the request finishes, so nobody clicks twice.</p>
+  <div class="code"><pre><code>nyx("#save").on("click", async (event, button) =&gt; {
+  await button.busy(nyx.post("/api/save", data), "Saving…");
+  nyx.toast("Saved", "success");
+});</code></pre></div>
+
+  <h2>Options</h2>
+  <p>Add an options object as the last argument: <code>nyx.get(url, params, { ... })</code> or <code>nyx.post(url, data, { ... })</code>.</p>
+  <div class="group">
+    <div class="row"><code>timeout: "10 seconds"</code><span>Give up after this long. Default: 30 seconds.</span></div>
+    <div class="row"><code>retry: 2</code><span>Try again if the connection drops or the server fails.</span></div>
+    <div class="row"><code>cache: "5 minutes"</code><span>Reuse the answer instead of asking again (GET only).</span></div>
+    <div class="row"><code>latest: "search"</code><span>Ignore older requests with the same name. Fixes search-as-you-type showing old results.</span></div>
+    <div class="row"><code>headers: { ... }</code><span>Extra headers, like an API key.</span></div>
+    <div class="row"><code>as: "text"</code><span>Get raw text. <code>as: "form"</code> sends form-encoded data instead of JSON.</span></div>
+    <div class="row"><code>quiet: true</code><span>Don't write the error to the console.</span></div>
+    <div class="row"><code>full: true</code><span>Get <code>{ data, status, headers }</code> instead of just the data.</span></div>
+  </div>
+  <p>To set an option for every request, change <code>nyx.defaults</code>: <code>nyx.defaults.headers["X-Api-Key"] = "…"</code>.</p>
+
+  <h3>Search as you type</h3>
+  <div class="code"><pre><code>nyx("#q").on("input", nyx.debounce("300ms", async (event, box) =&gt; {
+  const results = await nyx.get("/api/search", { q: box.value() }, { latest: "search" });
+  showResults(results);
+}));</code></pre></div>
+
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Opening the file directly?</b><p>Browsers block requests from pages opened as <code>file://</code>. Run a small local server, such as the VS Code Live Server extension, or <code>npx serve</code>.</p></div></div>
+</article>
+
+<!-- =============================== WORDPRESS =============================== -->
+<article class="page" data-page="wordpress" data-title="WordPress" data-group="Core" data-icon="wp" data-keys="wordpress wp plugin admin-ajax rest api nonce enqueue theme functions php jquery conflict">
+  <p class="eyebrow">Core</p>
+  <h1>WordPress</h1>
+  <p class="lede">Nyx works on any WordPress site, next to jQuery. The plugin loads it and sets up security nonces, so AJAX and REST calls are one line.</p>
+
+  <h2>1. Install the plugin</h2>
+  <ol class="plain">
+    <li>Copy the <code>wordpress/nyx</code> folder into <code>wp-content/plugins/</code>.</li>
+    <li>In the dashboard, go to <b>Plugins</b> and activate <b>Nyx</b>.</li>
+    <li>Nyx now loads on every page. Try it in a <b>Custom HTML</b> block:</li>
+  </ol>
+  <div class="code" data-lang="html"><pre><code>&lt;button id="hi"&gt;Say hi&lt;/button&gt;
+&lt;script&gt;
+  nyx(() =&gt; {
+    nyx("#hi").on("click", () =&gt; nyx.toast("Hello from WordPress!"));
+  });
+&lt;/script&gt;</code></pre></div>
+
+  <h2>2. Use it from a theme or plugin</h2>
+  <p>List <code>'nyx'</code> as a dependency, and WordPress loads Nyx before your script.</p>
+  <div class="code" data-lang="php"><pre><code>// functions.php
+add_action( 'wp_enqueue_scripts', function () {
+  wp_enqueue_script( 'my-theme', get_theme_file_uri( 'js/site.js' ), array( 'nyx' ), '1.0', true );
+} );
+
+// Optional: only load Nyx where a script needs it
+add_filter( 'nyx_load_everywhere', '__return_false' );</code></pre></div>
+
+  <h2>3. AJAX with admin-ajax.php</h2>
+  <p>A like button that saves without reloading. First the PHP, which receives the request:</p>
+  <div class="code" data-lang="php"><pre><code>add_action( 'wp_ajax_my_like_post', 'my_like_post' );        // logged-in users
+add_action( 'wp_ajax_nopriv_my_like_post', 'my_like_post' ); // visitors
+
+function my_like_post() {
+  nyx_verify_request();  // checks the nonce Nyx sends
+
+  $post_id = absint( $_POST['post_id'] ?? 0 );
+  $likes   = (int) get_post_meta( $post_id, 'likes', true ) + 1;
+  update_post_meta( $post_id, 'likes', $likes );
+
+  wp_send_json_success( array( 'likes' =&gt; $likes ) );
+}</code></pre></div>
+  <p>Then the JavaScript. <code>nyx.wp.ajax</code> adds the action name and nonce, and gives you what you passed to <code>wp_send_json_success</code>.</p>
+  <div class="code"><pre><code>nyx(".like").on("click", async (event, button) =&gt; {
+  const result = await button.busy(
+    nyx.wp.ajax("my_like_post", { post_id: button.data("post") })
+  );
+  button.find(".count").text(result.likes);
+});</code></pre></div>
+  <div class="code" data-lang="html"><pre><code>&lt;button class="like" data-post="&lt;?php the_ID(); ?&gt;"&gt;
+  Like &lt;span class="count"&gt;0&lt;/span&gt;
+&lt;/button&gt;</code></pre></div>
+
+  <h2>4. The REST API</h2>
+  <div class="code"><pre><code>const posts   = await nyx.wp.posts({ per_page: 5 });
+const pages   = await nyx.wp.pages();
+const results = await nyx.wp.search("admission");
+const user    = await nyx.wp.get("wp/v2/users/me");          // logged-in user
+
+// Logged-in users with permission can create and edit
+await nyx.wp.post("wp/v2/posts", { title: "Exam timetable", status: "draft" });</code></pre></div>
+  <p>The REST nonce is sent for you, so requests run as the logged-in user.</p>
+
+  <h2>When WordPress says no</h2>
+  <p>WordPress errors are short and cryptic. Nyx translates them.</p>
+  <div class="group">
+    <div class="row head"><b>WordPress answers</b><span>What Nyx tells you</span></div>
+    <div class="row"><code>0</code><span>No PHP handler for that action. Add <code>add_action( 'wp_ajax_…' )</code>, plus <code>wp_ajax_nopriv_…</code> for visitors.</span></div>
+    <div class="row"><code>-1</code><span>The security check failed. The page is old or cached; reload it.</span></div>
+    <div class="row"><code>&lt;br&gt;&lt;b&gt;Warning&lt;/b&gt;…</code><span>A web page came back instead of data, usually a PHP error. Turn on <code>WP_DEBUG</code>.</span></div>
+    <div class="row"><code>wp_send_json_error()</code><span>Your own message, as <code>error.message</code>.</span></div>
+    <div class="row"><code>403 rest_cookie_invalid_nonce</code><span>The REST nonce expired. Reload the page.</span></div>
+    <div class="row"><code>404 rest_no_route</code><span>The REST route doesn't exist. Check the path.</span></div>
+  </div>
+
+  <h2>Good to know</h2>
+  <ul class="plain">
+    <li><b>jQuery stays untouched.</b> Nyx never uses <code>$</code> or <code>jQuery</code>, so themes and plugins that need jQuery keep working.</li>
+    <li><b>Name clash?</b> If another script already uses <code>nyx</code>, call <code>const N = nyx.noConflict();</code> and use <code>N</code>.</li>
+    <li><b>Page caching.</b> Nonces expire after 12 to 24 hours. Keep pages with AJAX out of the page cache, or cache them for less than 12 hours.</li>
+    <li><b>Without the plugin</b>, Nyx falls back to <code>/wp-admin/admin-ajax.php</code> and <code>/wp-json/</code>, but you'll have to send nonces yourself.</li>
+  </ul>
+</article>
+
+<!-- =============================== TIME =============================== -->
+<article class="page" data-page="time" data-title="Time" data-group="Beyond the DOM" data-icon="time" data-keys="after every wait countdown debounce throttle seconds minutes timer delay interval">
+  <p class="eyebrow">Beyond the DOM</p>
+  <h1>Time in plain English</h1>
+  <p class="lede">Delays, repeats and countdowns, written the way you'd say them. No millisecond maths.</p>
+
+  <div class="group">
+    <div class="row"><code>nyx.after("2 seconds", fn)</code><span>Run once, later. Returns <code>{ cancel }</code>.</span></div>
+    <div class="row"><code>nyx.every("5 minutes", fn)</code><span>Run again and again. Returns <code>{ stop }</code>.</span></div>
+    <div class="row"><code>await nyx.wait("1 second")</code><span>Pause inside an <code>async</code> function.</span></div>
+    <div class="row"><code>nyx.countdown(date, onTick, onDone)</code><span>Ticks every second with <code>{ days, hours, minutes, seconds, text }</code>.</span></div>
+    <div class="row"><code>nyx.debounce("300ms", fn)</code><span>Wait until things go quiet, then run. For typing.</span></div>
+    <div class="row"><code>nyx.throttle("100ms", fn)</code><span>Run at most this often. For scrolling.</span></div>
+    <div class="row"><code>nyx.time("1.5 hours")</code><span>Convert to milliseconds: <code>5400000</code>.</span></div>
+  </div>
+  <p>Nyx understands <code>"500ms"</code>, <code>"2 seconds"</code>, <code>"10s"</code>, <code>"5 minutes"</code>, <code>"1 hour"</code>, <code>"3 days"</code> and <code>"a minute"</code>. A plain number means milliseconds.</p>
+
+  <h2>Exam countdown</h2>
+  <div class="code"><pre><code>nyx.countdown(new Date("2027-02-15T10:00"), (left) =&gt; {
+  nyx("#countdown").text(left.text);        // "77d 14h 3m 20s"
+}, () =&gt; {
+  nyx("#countdown").text("Good luck!");
+});</code></pre></div>
+
+  <h2>Try it</h2>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the output below.</p></div>
+    <textarea>print("Starting…");
+
+await nyx.wait("1 second");
+print("One second later");
+
+nyx.after("2 seconds", () => print("Two more seconds later"));</textarea>
+  </div>
+</article>
+
+<!-- =============================== FORMAT =============================== -->
+<article class="page" data-page="format" data-title="Formatting" data-group="Beyond the DOM" data-icon="format" data-keys="money currency inr usd number compact percent ago relative date escape">
+  <p class="eyebrow">Beyond the DOM</p>
+  <h1>Formatting</h1>
+  <p class="lede">Show money, numbers and dates the way people in each country expect to read them.</p>
+
+  <div class="group">
+    <div class="row head"><b>Write</b><span>Shows</span></div>
+    <div class="row"><code>nyx.money(149999, "INR")</code><span>₹1,49,999.00</span></div>
+    <div class="row"><code>nyx.money(1299.5, "USD")</code><span>$1,299.50</span></div>
+    <div class="row"><code>nyx.money(20, "EUR")</code><span>20,00 €</span></div>
+    <div class="row"><code>nyx.number(1234567)</code><span>1,234,567</span></div>
+    <div class="row"><code>nyx.number(2500000, "short")</code><span>2.5M</span></div>
+    <div class="row"><code>nyx.number(0.256, "percent")</code><span>25.6%</span></div>
+    <div class="row"><code>nyx.ago(sentAt)</code><span>3 hours ago, yesterday, in 2 days</span></div>
+    <div class="row"><code>nyx.date(d)</code><span>29 Nov 2026</span></div>
+    <div class="row"><code>nyx.date(d, "long")</code><span>Sunday, 29 November 2026</span></div>
+    <div class="row"><code>nyx.date(d, "time")</code><span>3:45 PM</span></div>
+    <div class="row"><code>nyx.escape("&lt;b&gt;")</code><span>&amp;lt;b&amp;gt; (safe inside <code>.html()</code>)</span></div>
+  </div>
+  <p>Numbers and dates follow the visitor's own language settings, so the exact output can differ from the examples above.</p>
+
+  <div class="play" data-play>
+    <div class="play-stage"><p>Results appear below.</p></div>
+    <textarea>print(nyx.money(149999, "INR"));
+print(nyx.money(1299.5, "USD"));
+print(nyx.number(2500000, "short"));
+print(nyx.number(0.256, "percent"));
+print(nyx.ago(Date.now() - nyx.time("3 hours")));
+print(nyx.date(new Date(), "long"));</textarea>
+  </div>
+</article>
+
+<!-- =============================== STATE =============================== -->
+<article class="page" data-page="state" data-title="Smart state" data-group="Beyond the DOM" data-icon="state" data-keys="state remember forget localstorage undo redo reset watch data save persist">
+  <p class="eyebrow">Beyond the DOM</p>
+  <h1>Data that remembers</h1>
+  <p class="lede">Keep your app's data in one place. Change it like a normal object and the page updates itself. It can survive a refresh and undo mistakes.</p>
+
+  <h2>Remember one value</h2>
+  <div class="code"><pre><code>nyx.remember("name", "Asha");   // save
+nyx.remember("name");           // → "Asha", even after a refresh
+nyx.forget("name");             // delete</code></pre></div>
+
+  <h2>Smart state</h2>
+  <div class="code"><pre><code>const cart = nyx.state({ items: [] }, { remember: "cart" });
+
+// Runs now, and again after every change
+cart.watch((c) =&gt; nyx("#count").text(c.items.length));
+
+cart.items.push({ name: "Notebook", price: 120 });   // page updates by itself
+cart.undo();
+cart.redo();</code></pre></div>
+  <div class="group">
+    <div class="row"><code>.watch(fn)</code><span>Run <code>fn</code> now and after every change.</span></div>
+    <div class="row"><code>.undo()</code> <code>.redo()</code><span>Step back or forward through changes (up to 100).</span></div>
+    <div class="row"><code>.canUndo()</code> <code>.canRedo()</code><span>Use these to grey out buttons.</span></div>
+    <div class="row"><code>.reset()</code><span>Go back to the starting data.</span></div>
+    <div class="row"><code>.toJSON()</code><span>A plain copy, ready to send to a server.</span></div>
+    <div class="row"><code>{ remember: "key" }</code><span>Save to this browser and load it back next visit.</span></div>
+  </div>
+  <p>Several changes in a row, like adding three items in one click, count as one step for undo, and the page redraws once.</p>
+
+  <h2>Try it: a score with undo</h2>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Score: <b id="score">0</b></p><div class="row-btns"><button id="plus">+1</button><button id="plus5">+5</button><button id="undo">Undo</button></div></div>
+    <textarea>const game = nyx.state({ score: 0 });
+
+game.watch(g => {
+  nyx("#score").text(g.score);
+  nyx("#undo").prop("disabled", !g.canUndo());
+});
+
+nyx("#plus").on("click", () => game.score++);
+nyx("#plus5").on("click", () => game.score += 5);
+nyx("#undo").on("click", () => game.undo());</textarea>
+  </div>
+</article>
+
+<!-- =============================== FORMS =============================== -->
+<article class="page" data-page="forms" data-title="Form rules" data-group="Beyond the DOM" data-icon="forms" data-keys="check validate validation form rules required email min max password same as phone url formData">
+  <p class="eyebrow">Beyond the DOM</p>
+  <h1>Form rules in plain English</h1>
+  <p class="lede">Write rules the way you'd say them. Nyx checks each field as people type and writes clear error messages under it.</p>
+
+  <div class="code"><pre><code>nyx.check("#signup", {
+  name:     "required, min 2",
+  email:    "required, email",
+  password: "required, min 8, has number",
+  confirm:  "required, same as password",
+}).submit((data) =&gt; {
+  // only runs when every rule passes
+  nyx.post("/api/signup", data);
+});</code></pre></div>
+
+  <h2>Rules</h2>
+  <div class="group">
+    <div class="row"><code>required</code><span>Can't be empty.</span></div>
+    <div class="row"><code>email</code> <code>phone</code> <code>url</code> <code>number</code><span>Must look like one.</span></div>
+    <div class="row"><code>min 8</code> <code>max 20</code><span>At least / at most this many characters.</span></div>
+    <div class="row"><code>at least 18</code> <code>at most 99</code><span>A number this big or small.</span></div>
+    <div class="row"><code>has number</code> <code>has uppercase</code> <code>has symbol</code><span>Must contain one.</span></div>
+    <div class="row"><code>same as password</code><span>Must match another field, by its <code>name</code>.</span></div>
+  </div>
+  <p>Messages use the field's <code>&lt;label&gt;</code>, so "Email doesn't look like an email address." reads naturally. Style them with the <code>.nyx-error</code> class and <code>[aria-invalid="true"]</code>.</p>
+
+  <h2>Try it</h2>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="join" novalidate style="display:grid;gap:8px"><label for="j-email">Email</label><input id="j-email" name="email" value="asha@"><label for="j-pass">Password</label><input id="j-pass" name="password" type="password" value="abc"><button type="submit">Join</button></form></div>
+    <textarea>nyx.check("#join", {
+  email: "required, email",
+  password: "required, min 8, has number",
+}).submit(data => {
+  print("Welcome, " + data.email);
+});
+
+// Press Join, then fix the fields.</textarea>
+  </div>
+  <p>Need the values without rules? <code>nyx("#form").formData()</code> gives you an object, and <code>nyx("#form").send()</code> posts the form. See <a href="#ajax">Servers and AJAX</a>.</p>
+</article>
+
+<!-- =============================== SEARCH =============================== -->
+<article class="page" data-page="search" data-title="Search" data-group="Beyond the DOM" data-icon="search" data-keys="search fuzzy typo filter closest did you mean list">
+  <p class="eyebrow">Beyond the DOM</p>
+  <h1>Search that forgives typos</h1>
+  <p class="lede">Filter any list, even when people misspell what they type. No server needed.</p>
+
+  <div class="code"><pre><code>const found = nyx.search(students, "rahul kumr", ["name", "city"]);
+// → [{ name: "Rahul Kumar", city: "Kolkata" }]  best match first</code></pre></div>
+  <div class="group">
+    <div class="row"><code>nyx.search(list, text)</code><span>For a list of words.</span></div>
+    <div class="row"><code>nyx.search(list, text, ["name"])</code><span>For a list of objects: which fields to search.</span></div>
+    <div class="row"><code>nyx.closest(word, choices)</code><span>The closest choice, or <code>null</code>. Build your own "Did you mean…?".</span></div>
+  </div>
+
+  <div class="play" data-play>
+    <div class="play-stage"><input id="city" value="kolkta" aria-label="City"><ul id="cities"></ul></div>
+    <textarea>const cities = ["Kolkata", "Mumbai", "Delhi", "Chennai", "Bengaluru", "Hyderabad", "Howrah"];
+
+function show() {
+  const found = nyx.search(cities, nyx("#city").value());
+  nyx("#cities").html(found.map(c => "<li>" + c + "</li>").join(""));
+}
+nyx("#city").on("input", show);
+show();
+
+print(nyx.closest("mumbay", cities));</textarea>
+  </div>
+</article>
+
+<!-- =============================== HELPERS =============================== -->
+<article class="page" data-page="helpers" data-title="Helpers" data-group="Beyond the DOM" data-icon="helpers" data-keys="toast notification copy clipboard say speak read aloud shortcut keyboard online offline chart appear scroll">
+  <p class="eyebrow">Beyond the DOM</p>
+  <h1>Everyday helpers</h1>
+  <p class="lede">Small tools that real apps need all the time.</p>
+
+  <div class="group">
+    <div class="row"><code>nyx.toast("Saved", "success")</code><span>A small message in the corner. Types: <code>info</code>, <code>success</code>, <code>warn</code>, <code>error</code>.</span></div>
+    <div class="row"><code>await nyx.copy(text)</code><span>Copy to the clipboard. Gives <code>true</code> if it worked.</span></div>
+    <div class="row"><code>nyx.say("Hello class")</code><span>Read text aloud. <code>nyx.quiet()</code> stops it.</span></div>
+    <div class="row"><code>nyx.shortcut("mod+k", fn)</code><span>A keyboard shortcut. <code>mod</code> is Ctrl on Windows and ⌘ on Mac.</span></div>
+    <div class="row"><code>nyx.online((ok) =&gt; ...)</code><span>Know when the internet drops or returns.</span></div>
+    <div class="row"><code>nyx.chart("#box", { A: 3, B: 5 })</code><span>A bar chart from an object.</span></div>
+    <div class="row"><code>nyx(".photo").appear(fn)</code><span>Run code when it scrolls into view.</span></div>
+  </div>
+
+  <div class="play" data-play>
+    <div class="play-stage"><div id="chart"></div><div class="row-btns"><button id="hi">Show a toast</button><button id="copy">Copy marks</button></div></div>
+    <textarea>const marks = { Maths: 92, Science: 85, English: 78, History: 88 };
+
+nyx.chart("#chart", marks, { format: v => v + "%" });
+
+nyx("#hi").on("click", () => nyx.toast("Hi from Nyx!", "success"));
+
+nyx("#copy").on("click", async () => {
+  const ok = await nyx.copy(JSON.stringify(marks));
+  print(ok ? "Copied" : "Copy was blocked by the browser");
+});</textarea>
+  </div>
+</article>
+
+<!-- =============================== MISTAKES =============================== -->
+<article class="page" data-page="mistakes" data-title="Friendly errors" data-group="Reference" data-icon="mistakes" data-keys="errors messages console help listen quiet debug explain">
+  <p class="eyebrow">Reference</p>
+  <h1>Friendly errors</h1>
+  <p class="lede">Nyx watches for the mistakes beginners make most and explains them in the console, with a suggested fix.</p>
+
+  <div class="group">
+    <div class="row head"><b>You write</b><span>Nyx says</span></div>
+    <div class="row"><code>nyx("#sumbit")</code><span>Nothing matches "#sumbit". Did you mean "#submit"?</span></div>
+    <div class="row"><code>nyx("#card")</code><span>No element has the id "card", but some have the class. Use ".card".</span></div>
+    <div class="row"><code>nyx("menu")</code><span>"menu" has no # or . in front, so I looked for a &lt;menu&gt; tag. Did you mean "#menu"?</span></div>
+    <div class="row"><code>.on("clik", fn)</code><span>"clik" is not an event I know. Did you mean "click"?</span></div>
+    <div class="row"><code>nyx("#menu")</code> in <code>&lt;head&gt;</code><span>Nothing matches yet, because the page is still loading. Wrap your code in nyx(() =&gt; { ... }).</span></div>
+    <div class="row"><code>"requird, email"</code><span>"requird" is not a rule I know. Did you mean "required"?</span></div>
+    <div class="row"><code>nyx.get("/api/postz")</code><span>Nothing found at /api/postz (404). Check the spelling of the URL.</span></div>
+    <div class="row"><code>nyx.wp.ajax("like")</code><span>WordPress has no handler for the action "like". Add add_action("wp_ajax_like", …).</span></div>
+  </div>
+
+  <h2>Settings</h2>
+  <div class="group">
+    <div class="row"><code>nyx.help()</code><span>Print a cheat sheet in the console.</span></div>
+    <div class="row"><code>nyx.listen((m) =&gt; ...)</code><span>Get every message as <code>{ level, message, hint }</code>, to show them on the page.</span></div>
+    <div class="row"><code>nyx.explainMissing = false</code><span>Stop the "Nothing matches" messages, for pages that check on purpose.</span></div>
+    <div class="row"><code>nyx.quietMode = true</code><span>Stop writing to the console (listeners still get messages).</span></div>
+  </div>
+</article>
+
+<!-- =============================== JQUERY =============================== -->
+<article class="page" data-page="jquery" data-title="Coming from jQuery" data-group="Reference" data-icon="jquery" data-keys="jquery migrate compare $ ajax getjson ready val">
+  <p class="eyebrow">Reference</p>
+  <h1>Coming from jQuery</h1>
+  <p class="lede">Most jQuery code becomes Nyx code by swapping <code>$</code> for <code>nyx</code>. These are the differences.</p>
+
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><code>$(document).ready(fn)</code><span><code>nyx(fn)</code></span></div>
+    <div class="row"><code>$("#x")</code><span><code>nyx("#x")</code></span></div>
+    <div class="row"><code>.val()</code><span><code>.value()</code> (<code>.val()</code> also works)</span></div>
+    <div class="row"><code>.length</code><span><code>.count()</code> (<code>.length</code> also works)</span></div>
+    <div class="row"><code>.on("click", function () { $(this) })</code><span><code>.on("click", (event, item) =&gt; { item })</code></span></div>
+    <div class="row"><code>.fadeOut(400)</code><span><code>.fadeOut("400ms")</code> (numbers also work)</span></div>
+    <div class="row"><code>.delay(1000)</code><span><code>.wait("1 second")</code></span></div>
+    <div class="row"><code>.promise().done(fn)</code><span><code>.done(fn)</code></span></div>
+    <div class="row"><code>$.ajax({ url, method, data })</code><span><code>nyx.request({ url, method, data })</code></span></div>
+    <div class="row"><code>$.get(url).done(fn).fail(fn)</code><span><code>try { await nyx.get(url) } catch (e) { }</code></span></div>
+    <div class="row"><code>$.getJSON(url)</code><span><code>nyx.get(url)</code></span></div>
+    <div class="row"><code>$.post(url, data)</code><span><code>nyx.post(url, data)</code> (sends JSON; admin-ajax.php gets form data)</span></div>
+    <div class="row"><code>$("#f").serialize()</code><span><code>nyx("#f").formData()</code></span></div>
+    <div class="row"><code>setTimeout(fn, 2000)</code><span><code>nyx.after("2 seconds", fn)</code></span></div>
+    <div class="row"><code>jQuery.noConflict()</code><span>Not needed: Nyx never uses <code>$</code>. Use <code>nyx.noConflict()</code> only if something else is called <code>nyx</code>.</span></div>
+  </div>
+
+  <h2>What's different on purpose</h2>
+  <ul class="plain">
+    <li>Handlers get the element already wrapped, so <code>item.text()</code> works without <code>$(this)</code>.</li>
+    <li>AJAX gives you the data directly and uses <code>async</code>/<code>await</code>, not callbacks.</li>
+    <li>Nyx explains mistakes. jQuery stays silent when a selector matches nothing.</li>
+    <li>Nyx leaves out rarely used parts of jQuery, like <code>$.Deferred</code> and the effects queue API, to stay small and learnable.</li>
+  </ul>
+</article>
+
+      <nav class="pager" id="pager" aria-label="Previous and next topic"></nav>
+      <footer class="site-foot">&copy; 2026 Developed by <a href="https://chiranjitkarmakar.com" target="_blank" rel="noopener">Chiranjit Karmakar</a></footer>
+    </div>
+  </main>
+</div>
+
+<script src="nyx.js"></script>
+<script>
+nyx(() => {
+  const pages = nyx(".page").map((p) => ({
+    id: p.attr("data-page"), title: p.attr("data-title"), group: p.attr("data-group"),
+    icon: p.attr("data-icon"), keys: p.attr("data-keys"), el: p,
+  }));
+
+  /* ---------- Sidebar ---------- */
+  function drawNav(list) {
+    const groups = [...new Set(list.map((p) => p.group))];
+    nyx("#nav").html(list.length ? groups.map((g) => `
+      <h4>${g}</h4>
+      <ul>${list.filter((p) => p.group === g).map((p) => `
+        <li><a href="#${p.id}" data-id="${p.id}"><svg aria-hidden="true"><use href="#i-${p.icon}"/></svg>${p.title}</a></li>`).join("")}
+      </ul>`).join("") : `<p class="none">No topics match.</p>`);
+    markCurrent();
+  }
+  function markCurrent() {
+    nyx("#nav a").removeAttr("aria-current");
+    nyx("#nav a").filter(`[data-id="${current().id}"]`).attr("aria-current", "page");
+  }
+
+  nyx("#nav-search").on("input", (event, box) => {
+    const q = box.value();
+    drawNav(q ? nyx.search(pages, q, ["title", "keys", "group"]) : pages);
+  });
+  nyx("#nav-search").key("Enter", () => {
+    const first = nyx("#nav a").first();
+    if (first.exists()) location.hash = first.attr("href");
+  });
+  nyx("#nav-search").key("Escape", (event, box) => { box.value("").trigger("input"); });
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  nyx("#search-kbd").text(isMac ? "⌘K" : "Ctrl K");
+  nyx.shortcut("mod+k", () => { openSidebar(true); nyx("#nav-search").focus(); });
+
+  /* ---------- Phone sidebar ---------- */
+  function openSidebar(open) {
+    nyx("#sidebar").toggleClass("open", open);
+    nyx("#scrim").toggleClass("open", open);
+  }
+  nyx("#menu-btn").on("click", () => openSidebar(true));
+  nyx("#scrim").on("click", () => openSidebar(false));
+  nyx("#nav").on("click", "a", () => openSidebar(false));
+
+  /* ---------- Routing ---------- */
+  function current() {
+    const id = location.hash.slice(1);
+    return pages.find((p) => p.id === id) || pages[0];
+  }
+  function route() {
+    const page = current();
+    const i = pages.indexOf(page);
+    pages.forEach((p) => p.el.toggle(p === page));
+    nyx("#crumb").html(`<span>${page.group} › </span>${page.title}`);
+    document.title = page.title + " · Nyx Documentation";
+    const prev = pages[i - 1];
+    const next = pages[i + 1];
+    nyx("#prev-btn").prop("disabled", !prev).data("go", prev ? prev.id : "");
+    nyx("#next-btn").prop("disabled", !next).data("go", next ? next.id : "");
+    nyx("#pager").html(
+      (prev ? `<a href="#${prev.id}"><small>Previous</small><b>${prev.title}</b></a>` : "") +
+      (next ? `<a class="next" href="#${next.id}"><small>Next</small><b>${next.title}</b></a>` : ""));
+    markCurrent();
+    nyx("#pane").get().scrollTop = 0;
+  }
+  nyx("#prev-btn, #next-btn").on("click", (event, btn) => { location.hash = btn.data("go"); });
+  nyx(window).on("hashchange", route);
+
+  /* ---------- Code highlighting ---------- */
+  const esc = nyx.escape;
+  function highlight(src, lang) {
+    if (lang === "text") return esc(src);
+    if (lang === "html") {
+      return esc(src).replace(/(&lt;\/?)([\w-]+)([^&]*?)(\/?&gt;)/g, (m, open, tag, attrs, close) =>
+        `${open}<span class="t-tag">${tag}</span>${attrs.replace(/([\w-]+)(=)(&quot;[^&]*?&quot;|"[^"]*")/g, '<span class="t-attr">$1</span>$2<span class="t-s">$3</span>')}${close}`);
+    }
+    const kw = lang === "php"
+      ? "function|return|if|else|array|echo|new|isset|true|false|null|add_action|add_filter"
+      : "const|let|var|function|return|if|else|await|async|new|true|false|null|try|catch|for|of|in|this|typeof";
+    const re = new RegExp(
+      "(\\/\\/[^\\n]*|#[^\\n{]*$|\\/\\*[\\s\\S]*?\\*\\/)|(\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|`(?:\\\\.|[^`\\\\])*`)|(\\$\\w+)|\\b(" + kw + ")\\b|\\b(\\d+(?:\\.\\d+)?)\\b|([A-Za-z_]\\w*)(?=\\s*\\()", "gm");
+    let out = "";
+    let last = 0;
+    src.replace(re, (m, com, str, v, k, num, fn, idx) => {
+      out += esc(src.slice(last, idx));
+      const cls = com ? "t-c" : str ? "t-s" : v ? (lang === "php" ? "t-v" : null) : k ? "t-k" : num ? "t-n" : "t-f";
+      out += cls ? `<span class="${cls}">${esc(m)}</span>` : esc(m);
+      last = idx + m.length;
+      return m;
+    });
+    return out + esc(src.slice(last));
+  }
+  nyx(".code").each((block) => {
+    const lang = block.attr("data-lang") || "js";
+    const code = block.find("code");
+    const src = code.text();
+    code.html(highlight(src, lang));
+    const label = { js: "JavaScript", html: "HTML", php: "PHP", text: "Console" }[lang];
+    block.prepend(`<div class="code-bar"><small>${label}</small><button class="btn plain" type="button" data-copy>Copy</button></div>`);
+    block.find("[data-copy]").on("click", async (event, btn) => {
+      const ok = await nyx.copy(src);
+      btn.text(ok ? "Copied" : "Select and copy");
+      nyx.after("1.5 seconds", () => btn.text("Copy"));
+    });
+  });
+
+  /* ---------- Playgrounds ---------- */
+  let active = null;
+  const show = (v) => (typeof v === "string" ? v : (() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })());
+  nyx.listen((m) => {
+    if (!active) return;
+    active.out.append(`<li class="${m.level}">${esc(m.message)}${m.hint ? `<span class="hint">${esc(m.hint)}</span>` : ""}</li>`);
+  });
+
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+  // Run code through a <script> tag, for pages whose security rules block new Function
+  function runViaScript(code, print) {
+    return new Promise((resolve, reject) => {
+      const id = "__nyxPlay" + Date.now();
+      const box = (window[id] = { print, resolve, reject, started: false });
+      const s = document.createElement("script");
+      s.textContent = `(async () => { const box = window["${id}"]; box.started = true; const print = box.print;
+        try {
+${code}
+; box.resolve(); } catch (e) { box.reject(e); } finally { delete window["${id}"]; } })();`;
+      let parseError = null;
+      const onError = (ev) => { parseError = ev.error || new SyntaxError(ev.message); ev.preventDefault(); };
+      window.addEventListener("error", onError);
+      document.body.appendChild(s);
+      window.removeEventListener("error", onError);
+      s.remove();
+      if (parseError) { delete window[id]; reject(parseError); }
+      else if (!box.started) { delete window[id]; reject(Object.assign(new Error("blocked"), { blocked: true })); }
+    });
+  }
+
+  nyx("[data-play]").each((play, n) => {
+    const stage = play.find(".play-stage");
+    const textarea = play.find("textarea");
+    const startHTML = stage.html();
+    const startCode = textarea.value();
+    const side = nyx.create("div", { class: "play-side" });
+    const out = nyx.create("ol", { class: "play-out", "aria-live": "polite" });
+
+    textarea.addClass("play-code").attr({ spellcheck: "false", "aria-label": "Code to run", id: "play-code-" + n });
+    stage.replaceWith(side.get());
+    side.append(stage.get()).append(out.get());
+    const body = nyx.create("div", { class: "play-body" });
+    textarea.replaceWith(body.get());
+    body.append(textarea.get()).append(side.get());
+    play.prepend(`<div class="play-head"><b>Try it Yourself</b><div class="actions">
+      <button class="btn" type="button" data-reset><svg aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
+      <button class="btn primary" type="button" data-run><svg aria-hidden="true"><use href="#i-play"/></svg>Run</button></div></div>`);
+    out.html(`<li class="label">Output</li><li class="label" style="font-weight:400">Press Run to try this code.</li>`);
+
+    const ctx = { out };
+    async function run() {
+      stage.html(startHTML);
+      out.html(`<li class="label">Output</li>`);
+      active = ctx;
+      const print = (...v) => out.append(nyx.create("li", { text: v.map(show).join(" ") }));
+      const code = textarea.value();
+      const typo = (e) => out.append(`<li class="error">There's a typo in your code: ${esc(e.message)}<span class="hint">Look for a missing bracket, quote or comma.</span></li>`);
+      let fn = null;
+      try {
+        fn = new AsyncFunction("print", code);
+      } catch (e) {
+        if (e instanceof SyntaxError) return typo(e);
+        fn = null; // this page blocks new Function: fall back to a script tag
+      }
+      try {
+        await (fn ? fn(print) : runViaScript(code, print));
+      } catch (e) {
+        if (e instanceof SyntaxError) return typo(e);
+        if (e && e.blocked) return out.append(`<li class="error">This browser blocked running edited code on this page.</li>`);
+        if (e && e.name === "NyxRequestError") return; // Nyx already explained it
+        const hint = e instanceof ReferenceError ? "Check the spelling of that name. Capital letters count."
+          : e instanceof TypeError ? "Something you used is empty (undefined or null) or isn't a function." : "";
+        out.append(`<li class="error">${esc(e.message)}${hint ? `<span class="hint">${hint}</span>` : ""}</li>`);
+      }
+    }
+    play.find("[data-run]").on("click", run);
+    play.find("[data-reset]").on("click", () => {
+      textarea.value(startCode);
+      stage.html(startHTML);
+      out.html(`<li class="label">Output</li>`);
+    });
+    textarea.on("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+    });
+  });
+
+  /* ---------- Chapter helpers ---------- */
+  nyx("#doc").on("click", "[data-goto]", (event, btn) => { nyx("#" + btn.attr("data-goto")).scrollTo(); });
+
+  nyx("[data-exercise]").each((ex) => {
+    const inputs = ex.find("input[data-answer]");
+    const clean = (v) => v.trim().replace(/^["']|["']$/g, "");
+    inputs.attr({ autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+    inputs.key("Enter", () => ex.find("[data-check]").click());
+    ex.find("[data-check]").on("click", () => {
+      let right = 0;
+      let capitals = false;
+      inputs.each((input) => {
+        const answers = input.attr("data-answer").split("|");
+        const typed = clean(input.value());
+        const ok = answers.includes(typed);
+        if (!ok && answers.some((a) => a.toLowerCase() === typed.toLowerCase())) capitals = true;
+        input.toggleClass("right", ok).toggleClass("wrong", !ok);
+        if (ok) right++;
+      });
+      const total = inputs.count();
+      const result = ex.find(".ex-result");
+      if (right === total) {
+        result.text(`All ${total} correct. Well done!`).pulse();
+      } else {
+        result.text(`${right} of ${total} correct. ` + (capitals
+          ? "Check your capital letters: JavaScript treats Text and text as different words."
+          : "Fix the ones outlined in red and check again."));
+      }
+    });
+    ex.find("[data-show]").on("click", () => {
+      inputs.each((input) => input.value(input.attr("data-answer").split("|")[0]).removeClass("wrong").addClass("right"));
+      ex.find(".ex-result").text("Answers filled in. Read each line and make sure you understand why.");
+    });
+  });
+
+  drawNav(pages);
+  route();
+});
+</script>
+</body>
+</html>

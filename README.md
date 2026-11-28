@@ -4,6 +4,8 @@
 
 <p align="center">Friendly JavaScript for everyone. The jQuery idea, rebuilt for people learning to code.</p>
 
+<p align="center"><a href="https://chiranjit2020.github.io/nyx/"><b>Read the documentation »</b></a></p>
+
 Nyx keeps jQuery's short, readable style, explains your mistakes in plain English, and adds tools real apps need: data that remembers, form rules, typo-proof search, money and date formatting, and fetch-based AJAX. It works on any page and on WordPress, next to jQuery.
 
 ```html
@@ -44,7 +46,7 @@ nyx.get("/api/postz")   // Nothing found at /api/postz (404). Check the spelling
 | Search | `nyx.search(list, "rahul kumr")` · `nyx.closest()` |
 | Helpers | `toast` `copy` `say` `shortcut` `online` `chart` `appear` |
 
-Full guide with live examples: open [`docs.html`](docs.html) through a local server (for example `npx serve`).
+Full guide with live, editable examples: **[chiranjit2020.github.io/nyx](https://chiranjit2020.github.io/nyx/)**
 
 ## WordPress
 
@@ -57,7 +59,8 @@ See [`wordpress/examples`](wordpress/examples) for a complete like button.
 
 ```
 nyx.js               the library (one file, no dependencies)
-docs.html            documentation with editable examples
+docs.html            documentation source (edit this)
+index.html           GitHub Pages site, built from docs.html
 demo.html            feature demo
 wordpress/nyx/       WordPress plugin (contains a copy of nyx.js)
 wordpress/examples/  PHP + JS example
@@ -71,6 +74,7 @@ brand/               logo files
 npm install
 npm test            # library tests
 npm run build:wp    # copy nyx.js into the WordPress plugin
+npm run build:pages # rebuild index.html (the docs site) from docs.html
 ```
 
 ## License

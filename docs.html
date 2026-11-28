@@ -205,6 +205,43 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .pager a.next { text-align: right; grid-column: 2; }
 .site-foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--separator); font-size: 12px; color: var(--label-2); }
 
+/* ---------- Chapter pieces (beginner lessons) ---------- */
+.toc { background: var(--group); border-radius: 10px; padding: 12px 16px 14px; }
+.toc-title { font: 600 13px var(--font); color: var(--label-2); margin: 0 0 6px !important; }
+.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; font-size: 14px; }
+.toc li { padding: 2px 0; break-inside: avoid; }
+.toc button, button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-align: left; }
+.toc button:hover, button.link:hover { text-decoration: underline; }
+.compare-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.compare-2 > div { min-width: 0; display: grid; gap: 6px; align-content: start; }
+.mini-label { font: 600 12px var(--font); color: var(--label-2); }
+.mini-label.bad { color: var(--red); }
+.mini-label.good { color: var(--green); }
+.small-note, .hint-line { font-size: 14px; color: var(--label-2); }
+.syntax { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; background: var(--code); border-radius: 10px; padding: 18px 12px; }
+.syn-part { display: grid; justify-items: center; gap: 6px; }
+.syn-part code { font-size: 19px; background: var(--window); border: 1px solid var(--separator); padding: 6px 10px; border-radius: 6px; }
+.syn-part small { font-size: 12px; color: var(--label-2); }
+.explain { list-style: none; margin: 0; padding: 0; background: var(--group); border-radius: 10px; counter-reset: step; }
+.explain li { counter-increment: step; position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 10px 14px; }
+.explain li::before { content: counter(step); grid-row: span 2; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font: 600 11px/20px var(--font); text-align: center; margin-top: 1px; }
+.explain li + li::after { content: ""; position: absolute; top: 0; left: 46px; right: 0; height: 1px; background: var(--separator); }
+.explain code { background: none; padding: 0; font-size: 13px; overflow-wrap: anywhere; }
+.explain span { color: var(--label-2); font-size: 14px; }
+kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); border-bottom-width: 1.5px; border-radius: 4px; padding: 2px 6px; background: var(--control); box-shadow: var(--shadow); }
+.group.keypoints .row { grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; }
+.group.keypoints svg { width: 18px; height: 18px; color: var(--green); margin-top: 2px; }
+.group.keypoints .row + .row::before { left: 42px; }
+.group.keypoints span { color: var(--label); }
+.exercise { border: 1px solid var(--separator); border-radius: 12px; padding: 16px; display: grid; gap: 16px; }
+.ex-q { display: grid; gap: 6px; }
+.ex-code { margin: 0; background: var(--code); border-radius: 8px; padding: 10px 12px; font: 13px/2 var(--mono); overflow-x: auto; white-space: pre; }
+.ex-code input { font: inherit; line-height: 1; height: 24px; border: 1px solid var(--control-border); border-radius: 5px; background: var(--window); color: var(--label); padding: 0 5px; }
+.ex-code input.right { border-color: var(--green); background: var(--green-tint); }
+.ex-code input.wrong { border-color: var(--red); }
+.ex-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ex-result { font-size: 14px; color: var(--label-2); }
+
 /* ---------- Phone ---------- */
 .scrim { display: none; }
 @media (max-width: 820px) {
@@ -222,6 +259,8 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
   .group .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .group .row.head { display: none; }
   .page h1 { font-size: 28px; }
+  .compare-2 { grid-template-columns: minmax(0, 1fr); }
+  .toc ol { columns: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
 </style>
@@ -285,46 +324,264 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
     <div class="doc" id="doc">
 
 <!-- =============================== START =============================== -->
-<article class="page" data-page="start" data-title="Getting started" data-group="Basics" data-icon="start" data-keys="install setup script include first hello begin">
-  <p class="eyebrow">Basics</p>
+<article class="page" data-page="start" data-title="Getting started" data-group="Basics" data-icon="start" data-keys="install setup script include first hello begin download syntax ready chaining console">
+  <p class="eyebrow">Chapter 1 · Basics</p>
   <h1>Getting started</h1>
-  <p class="lede">Nyx is a small JavaScript library for making web pages do things. It keeps jQuery's short, readable style, explains your mistakes in plain English, and adds tools for real apps.</p>
+  <p class="lede">In this chapter you'll learn what Nyx is, add it to a web page, and write your first lines of Nyx code. You don't need any experience with JavaScript.</p>
 
-  <h2>Add Nyx to a page</h2>
-  <p>Put one script tag at the end of your page, then write your code after it.</p>
-  <div class="code" data-lang="html"><pre><code>&lt;script src="nyx.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  nyx(() =&gt; {
-    nyx("#hello").text("Hi from Nyx!");
-  });
-&lt;/script&gt;</code></pre></div>
-  <p><code>nyx(() =&gt; { ... })</code> waits until the page has loaded, then runs your code. Use it whenever your script is in the page's <code>&lt;head&gt;</code>, or when you're not sure.</p>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="s-what">What is Nyx?</button></li>
+      <li><button type="button" data-goto="s-before">Before you start</button></li>
+      <li><button type="button" data-goto="s-first">Your first Nyx page</button></li>
+      <li><button type="button" data-goto="s-syntax">How Nyx code is written</button></li>
+      <li><button type="button" data-goto="s-click">Making things happen on a click</button></li>
+      <li><button type="button" data-goto="s-ready">Wait for the page to load</button></li>
+      <li><button type="button" data-goto="s-chain">Doing several things in a row</button></li>
+      <li><button type="button" data-goto="s-errors">When something goes wrong</button></li>
+      <li><button type="button" data-goto="s-exercise">Exercise</button></li>
+    </ol>
+  </nav>
 
-  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Using WordPress?</b><p>Install the Nyx plugin and skip the script tag. See <a href="#wordpress">WordPress</a>.</p></div></div>
-
-  <h2>How Nyx code reads</h2>
-  <p>Almost every line of Nyx follows the same three steps.</p>
+  <!-- ---------- What is Nyx ---------- -->
+  <h2 id="s-what">What is Nyx?</h2>
+  <p>A web page is built from three things:</p>
   <div class="group">
-    <div class="row"><code>nyx("#score")</code><span><b>Find</b> something on the page.</span></div>
-    <div class="row"><code>.text("10")</code><span><b>Do</b> something to it.</span></div>
-    <div class="row"><code>.addClass("win").pulse()</code><span><b>Keep going</b>: add more steps with another dot.</span></div>
+    <div class="row"><b>HTML</b><span>The content: headings, paragraphs, buttons, images.</span></div>
+    <div class="row"><b>CSS</b><span>The look: colours, sizes, spacing.</span></div>
+    <div class="row"><b>JavaScript</b><span>The behaviour: what happens when you click, type or scroll.</span></div>
+  </div>
+  <p><b>Nyx is a JavaScript library.</b> A library is a file of ready-made code that someone else wrote, so you don't have to. With Nyx, jobs that take many lines of plain JavaScript take one short line.</p>
+  <p>For example, to change the text of a heading:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">Plain JavaScript</p>
+      <div class="code"><pre><code>document.querySelector("#title").textContent = "Hello";</code></pre></div></div>
+    <div><p class="mini-label">With Nyx</p>
+      <div class="code"><pre><code>nyx("#title").text("Hello");</code></pre></div></div>
+  </div>
+  <p>Both lines do exactly the same thing. The Nyx version is shorter and reads almost like English: <i>find #title, set its text to Hello</i>.</p>
+  <p>Nyx also helps you when you make a mistake. Instead of silently doing nothing, it tells you what went wrong and how to fix it. You'll see this later in the chapter.</p>
+
+  <!-- ---------- Before you start ---------- -->
+  <h2 id="s-before">Before you start</h2>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>What you should know first</b><p>You should know a little HTML: what a tag is, and how to write a heading, a paragraph and a button. If you can read <code>&lt;button id="save"&gt;Save&lt;/button&gt;</code> and understand it, you're ready.</p></div></div>
+  <p>These words appear a lot in this guide. You don't need to memorise them; come back here whenever you need to.</p>
+  <div class="group">
+    <div class="row"><b>Element</b><span>One piece of a page, made by a tag. <code>&lt;h1&gt;Hi&lt;/h1&gt;</code> is a heading element.</span></div>
+    <div class="row"><b>id</b><span>A unique name you give one element: <code>&lt;h1 id="title"&gt;</code>. Only one element on a page should have each id.</span></div>
+    <div class="row"><b>class</b><span>A group name that many elements can share: <code>&lt;p class="tip"&gt;</code>.</span></div>
+    <div class="row"><b>Selector</b><span>A short code that tells Nyx which elements you mean: <code>#title</code> means "the element with id title".</span></div>
+    <div class="row"><b>Method</b><span>An action you ask Nyx to do, like <code>.text()</code> or <code>.hide()</code>. It always has round brackets.</span></div>
+    <div class="row"><b>String</b><span>Text inside quotes, like <code>"Hello"</code>. The quotes tell JavaScript it's text, not code.</span></div>
+    <div class="row"><b>Function</b><span>A block of code saved to run later. In Nyx you'll mostly write them as <code>() =&gt; { ... }</code>.</span></div>
   </div>
 
-  <h2>Try it</h2>
-  <p>Every "Try it" box runs the real Nyx. Change the code on the left and press <b>Run</b>. Messages from Nyx and from <code>print()</code> appear under the preview.</p>
+  <!-- ---------- First page ---------- -->
+  <h2 id="s-first">Your first Nyx page</h2>
+  <p>Let's build a real page on your computer. You need a text editor (like <b>VS Code</b> or <b>Notepad</b>) and a web browser (like <b>Chrome</b>).</p>
+
+  <h3>Step 1: Download Nyx</h3>
+  <ol class="plain">
+    <li>Open <a href="https://github.com/chiranjit2020/nyx" target="_blank" rel="noopener">github.com/chiranjit2020/nyx</a>.</li>
+    <li>Click the file <code>nyx.js</code>, then click the <b>Download raw file</b> button (the arrow pointing down).</li>
+    <li>Make a new folder on your computer called <code>my-first-nyx</code> and put <code>nyx.js</code> inside it.</li>
+  </ol>
+
+  <h3>Step 2: Create the page</h3>
+  <p>In the same folder, create a file called <code>index.html</code>. Your folder should now look like this:</p>
+  <div class="code" data-lang="text"><pre><code>my-first-nyx/
+├── index.html
+└── nyx.js</code></pre></div>
+  <p>Open <code>index.html</code> in your editor and type (or copy) this:</p>
+  <div class="code" data-lang="html"><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;My first Nyx page&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;h1 id="title"&gt;Hello&lt;/h1&gt;
+
+  &lt;script src="nyx.js"&gt;&lt;/script&gt;
+  &lt;script&gt;
+    nyx("#title").text("Hello, Nyx!");
+  &lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+
+  <h3>What each part does</h3>
+  <ol class="explain">
+    <li><code>&lt;h1 id="title"&gt;Hello&lt;/h1&gt;</code><span>A normal heading. We gave it the id <code>title</code> so Nyx can find it.</span></li>
+    <li><code>&lt;script src="nyx.js"&gt;&lt;/script&gt;</code><span>Loads the Nyx library from the file next to your page. This line must come <b>before</b> any Nyx code.</span></li>
+    <li><code>&lt;script&gt; ... &lt;/script&gt;</code><span>Your own JavaScript goes between these tags.</span></li>
+    <li><code>nyx("#title").text("Hello, Nyx!");</code><span>Finds the element with id <code>title</code> and changes its text.</span></li>
+  </ol>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Why are the scripts at the bottom?</b><p>The browser reads your page from top to bottom. Putting scripts just before <code>&lt;/body&gt;</code> means the heading already exists when your code runs. There's another way to handle this, explained in <button type="button" class="link" data-goto="s-ready">Wait for the page to load</button>.</p></div></div>
+
+  <h3>Step 3: Open it</h3>
+  <p>Double-click <code>index.html</code> to open it in your browser. You should see a big heading that says <b>Hello, Nyx!</b>. The page said "Hello", and Nyx changed it the moment the page opened.</p>
+  <p>You can try the same thing right here, without making any files:</p>
   <div class="play" data-play>
-    <div class="play-stage"><h3 id="hello">Hello</h3><button id="change">Change it</button></div>
-    <textarea>nyx("#change").on("click", () => {
-  nyx("#hello").text("Hello, Nyx!").pulse();
-});
+    <div class="play-stage"><h3 id="title">Hello</h3></div>
+    <textarea>nyx("#title").text("Hello, Nyx!");</textarea>
+  </div>
+  <p class="hint-line">Change <code>"Hello, Nyx!"</code> to your own name and press <b>Run</b>.</p>
 
-print("Now click the button.");</textarea>
+  <!-- ---------- Syntax ---------- -->
+  <h2 id="s-syntax">How Nyx code is written</h2>
+  <p>Almost every line of Nyx follows the same pattern:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx</code><small>Use Nyx</small></span>
+    <span class="syn-part"><code>("#title")</code><small>Find this</small></span>
+    <span class="syn-part"><code>.text("Hi")</code><small>Do this</small></span>
+    <span class="syn-part"><code>;</code><small>End of the line</small></span>
+  </div>
+  <ol class="explain">
+    <li><code>nyx</code><span>Tells the browser you want to use Nyx.</span></li>
+    <li><code>("#title")</code><span>The <b>selector</b>: which element or elements you mean. It's a string, so it goes in quotes.</span></li>
+    <li><code>.text("Hi")</code><span>The <b>method</b>: what to do with them. The dot joins it to what you found.</span></li>
+    <li><code>;</code><span>The semicolon ends the instruction, like a full stop ends a sentence.</span></li>
+  </ol>
+
+  <h3>The three most common selectors</h3>
+  <div class="group">
+    <div class="row head"><b>Selector</b><span>Means</span></div>
+    <div class="row"><code>nyx("#title")</code><span>The element with <code>id="title"</code>. <b>#</b> means id.</span></div>
+    <div class="row"><code>nyx(".tip")</code><span>Every element with <code>class="tip"</code>. <b>.</b> means class.</span></div>
+    <div class="row"><code>nyx("p")</code><span>Every <code>&lt;p&gt;</code> paragraph. No symbol means a tag name.</span></div>
+  </div>
+  <p>The next chapter, <a href="#select">Finding elements</a>, covers selectors in detail.</p>
+
+  <h3>Example: hide every tip</h3>
+  <p>This page has two paragraphs with the class <code>tip</code>. One line hides both of them.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="intro">Study tips for exam week:</p><p class="tip">Tip 1: Sleep 8 hours.</p><p class="tip">Tip 2: Drink water.</p></div>
+    <textarea>nyx(".tip").hide();</textarea>
+  </div>
+  <p class="hint-line">Now try <code>nyx("#intro").hide();</code> or <code>nyx("p").hide();</code> and see what disappears.</p>
+
+  <!-- ---------- Click ---------- -->
+  <h2 id="s-click">Making things happen on a click</h2>
+  <p>So far our code runs as soon as the page opens. Most of the time you want code to run when the visitor <b>does something</b>, like clicking a button. That's what <code>.on()</code> is for.</p>
+  <div class="code"><pre><code>nyx("#change").on("click", () =&gt; {
+  nyx("#hello").text("You clicked!");
+});</code></pre></div>
+  <ol class="explain">
+    <li><code>nyx("#change")</code><span>Find the button with id <code>change</code>.</span></li>
+    <li><code>.on("click", ...)</code><span>When it's clicked, run the code that comes next.</span></li>
+    <li><code>() =&gt; { ... }</code><span>A <b>function</b>: the block of code to run. Everything between <code>{</code> and <code>}</code> waits until the click happens.</span></li>
+    <li><code>nyx("#hello").text("You clicked!");</code><span>The code that runs on each click.</span></li>
+    <li><code>});</code><span>Closes the function <code>}</code>, then closes <code>.on(</code> with <code>)</code>, then ends the line with <code>;</code>.</span></li>
+  </ol>
+  <div class="play" data-play>
+    <div class="play-stage"><h3 id="hello">Hello</h3><button id="change">Click me</button></div>
+    <textarea>nyx("#change").on("click", () => {
+  nyx("#hello").text("You clicked!");
+});</textarea>
+  </div>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Brackets must match</b><p>Every <code>(</code> needs a <code>)</code> and every <code>{</code> needs a <code>}</code>. Missing one is the most common beginner mistake. If your code stops working, count your brackets first.</p></div></div>
+
+  <!-- ---------- Ready ---------- -->
+  <h2 id="s-ready">Wait for the page to load</h2>
+  <p>Remember that the browser reads the page from top to bottom. If your script is in the <code>&lt;head&gt;</code>, at the top, it runs <b>before</b> the rest of the page exists, so Nyx can't find anything.</p>
+  <div class="compare-2">
+    <div><p class="mini-label bad">Doesn't work</p>
+      <div class="code" data-lang="html"><pre><code>&lt;head&gt;
+  &lt;script src="nyx.js"&gt;&lt;/script&gt;
+  &lt;script&gt;
+    nyx("#title").text("Hi");
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1 id="title"&gt;Hello&lt;/h1&gt;
+&lt;/body&gt;</code></pre></div>
+      <p class="small-note">The code runs before the heading exists.</p></div>
+    <div><p class="mini-label good">Works</p>
+      <div class="code" data-lang="html"><pre><code>&lt;head&gt;
+  &lt;script src="nyx.js"&gt;&lt;/script&gt;
+  &lt;script&gt;
+    nyx(() =&gt; {
+      nyx("#title").text("Hi");
+    });
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1 id="title"&gt;Hello&lt;/h1&gt;
+&lt;/body&gt;</code></pre></div>
+      <p class="small-note">The code waits until the page is ready.</p></div>
+  </div>
+  <p>When you give <code>nyx()</code> a function instead of a selector, Nyx waits until the whole page has loaded, then runs it.</p>
+  <div class="callout good"><svg><use href="#i-check"/></svg><div><b>A good habit</b><p>Wrap all your code in <code>nyx(() =&gt; { ... });</code>. Then it works no matter where you put your script. If you forget, Nyx notices and tells you in the console.</p></div></div>
+
+  <!-- ---------- Chaining ---------- -->
+  <h2 id="s-chain">Doing several things in a row</h2>
+  <p>You can add more methods to the same line, each starting with a dot. This is called <b>chaining</b>. Nyx does them in order, left to right.</p>
+  <div class="code"><pre><code>nyx("#badge").text("Finished!").css("color", "green").pulse();</code></pre></div>
+  <p>This reads: <i>find #badge, set its text to Finished!, make it green, then make it pulse</i>. Long chains are easier to read on separate lines:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="badge" class="demo-card">Homework: not started</div></div>
+    <textarea>nyx("#badge")
+  .text("Homework: finished!")
+  .css("color", "green")
+  .pulse();</textarea>
+  </div>
+  <p class="hint-line">Only the last line has a semicolon, because the whole chain is one instruction.</p>
+
+  <!-- ---------- Errors ---------- -->
+  <h2 id="s-errors">When something goes wrong</h2>
+  <p>Everyone makes typos. Plain JavaScript and jQuery usually stay silent, which leaves you guessing. Nyx explains the problem in the browser's <b>console</b>, a hidden panel for messages from your code.</p>
+  <h3>How to open the console</h3>
+  <div class="group">
+    <div class="row"><b>Windows (Chrome, Edge)</b><span>Press <kbd>F12</kbd>, then click the <b>Console</b> tab.</span></div>
+    <div class="row"><b>Mac (Chrome)</b><span>Press <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>J</kbd>.</span></div>
+    <div class="row"><b>Mac (Safari)</b><span>Turn on <b>Show features for web developers</b> in Settings › Advanced, then press <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>C</kbd>.</span></div>
+    <div class="row"><b>Any browser</b><span>Right-click the page, choose <b>Inspect</b>, then open <b>Console</b>.</span></div>
+  </div>
+  <p>In the examples on this site, Nyx's messages appear in the <b>Output</b> box instead, so you don't need to open anything. This code has a typo. Run it and read what Nyx says:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><h3 id="heading">Welcome</h3></div>
+    <textarea>nyx("#haeding").text("Welcome to class!");</textarea>
+  </div>
+  <p class="hint-line">Fix the typo the way Nyx suggests, then run it again.</p>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="s-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Hide the element with id <code>menu</code>.</p>
+      <pre class="ex-code"><input aria-label="Answer 1" data-answer="nyx" size="4">("#menu").hide();</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Change the text of the element with id <code>name</code> to <code>Asha</code>.</p>
+      <pre class="ex-code">nyx("#name").<input aria-label="Answer 2" data-answer="text" size="5">("Asha");</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Find every element with the class <code>card</code>.</p>
+      <pre class="ex-code">nyx("<input aria-label="Answer 3" data-answer=".card" size="6">").show();</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Run code when the button <code>#save</code> is clicked.</p>
+      <pre class="ex-code">nyx("#save").on("<input aria-label="Answer 4" data-answer="click" size="6">", () => {
+  nyx.toast("Saved!");
+});</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
   </div>
 
-  <h2>When something goes wrong</h2>
-  <p>Open the browser console with <b>F12</b> (or <b>⌥⌘I</b> on a Mac). Nyx writes a message whenever your code finds nothing, uses an unknown event name, or gets an error from a server, and suggests a fix.</p>
-  <div class="code" data-lang="text"><pre><code>Nyx: Nothing matches "#hello-btn".
-  -> Did you mean "#hello-button"?</code></pre></div>
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Load Nyx with <code>&lt;script src="nyx.js"&gt;&lt;/script&gt;</code> before your own code.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Nyx code follows one pattern: <code>nyx("selector").method()</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>#</code> finds by id, <code>.</code> finds by class, a plain word finds by tag.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.on("click", () =&gt; { ... })</code> runs code when something is clicked.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Wrap your code in <code>nyx(() =&gt; { ... });</code> so it waits for the page.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>When something doesn't work, open the console and read Nyx's message.</span></div>
+  </div>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Using WordPress?</b><p>You don't need to download anything. Install the Nyx plugin and it loads on every page. See <a href="#wordpress">WordPress</a>.</p></div></div>
 </article>
 
 <!-- =============================== SELECT =============================== -->
@@ -1232,7 +1489,7 @@ ${code}
     const body = nyx.create("div", { class: "play-body" });
     textarea.replaceWith(body.get());
     body.append(textarea.get()).append(side.get());
-    play.prepend(`<div class="play-head"><b>Try it</b><div class="actions">
+    play.prepend(`<div class="play-head"><b>Try it Yourself</b><div class="actions">
       <button class="btn" type="button" data-reset><svg aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
       <button class="btn primary" type="button" data-run><svg aria-hidden="true"><use href="#i-play"/></svg>Run</button></div></div>`);
     out.html(`<li class="label">Output</li><li class="label" style="font-weight:400">Press Run to try this code.</li>`);
@@ -1271,6 +1528,41 @@ ${code}
     });
     textarea.on("keydown", (e) => {
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+    });
+  });
+
+  /* ---------- Chapter helpers ---------- */
+  nyx("#doc").on("click", "[data-goto]", (event, btn) => { nyx("#" + btn.attr("data-goto")).scrollTo(); });
+
+  nyx("[data-exercise]").each((ex) => {
+    const inputs = ex.find("input[data-answer]");
+    const clean = (v) => v.trim().replace(/^["']|["']$/g, "");
+    inputs.attr({ autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+    inputs.key("Enter", () => ex.find("[data-check]").click());
+    ex.find("[data-check]").on("click", () => {
+      let right = 0;
+      let capitals = false;
+      inputs.each((input) => {
+        const answers = input.attr("data-answer").split("|");
+        const typed = clean(input.value());
+        const ok = answers.includes(typed);
+        if (!ok && answers.some((a) => a.toLowerCase() === typed.toLowerCase())) capitals = true;
+        input.toggleClass("right", ok).toggleClass("wrong", !ok);
+        if (ok) right++;
+      });
+      const total = inputs.count();
+      const result = ex.find(".ex-result");
+      if (right === total) {
+        result.text(`All ${total} correct. Well done!`).pulse();
+      } else {
+        result.text(`${right} of ${total} correct. ` + (capitals
+          ? "Check your capital letters: JavaScript treats Text and text as different words."
+          : "Fix the ones outlined in red and check again."));
+      }
+    });
+    ex.find("[data-show]").on("click", () => {
+      inputs.each((input) => input.value(input.attr("data-answer").split("|")[0]).removeClass("wrong").addClass("right"));
+      ex.find(".ex-result").text("Answers filled in. Read each line and make sure you understand why.");
     });
   });
 
