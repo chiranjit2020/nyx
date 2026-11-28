@@ -4,7 +4,7 @@
 
 <p align="center">Friendly JavaScript for everyone. The jQuery idea, rebuilt for people learning to code.</p>
 
-<p align="center"><a href="https://chiranjit2020.github.io/nyx/"><b>Read the documentation »</b></a></p>
+<p align="center"><a href="https://www.chiranjitkarmakar.com/nyx/"><b>Read the documentation »</b></a></p>
 
 Nyx keeps jQuery's short, readable style, explains your mistakes in plain English, and adds tools real apps need: data that remembers, form rules, typo-proof search, money and date formatting, and fetch-based AJAX. It works on any page and on WordPress, next to jQuery.
 
@@ -46,7 +46,7 @@ nyx.get("/api/postz")   // Nothing found at /api/postz (404). Check the spelling
 | Search | `nyx.search(list, "rahul kumr")` · `nyx.closest()` |
 | Helpers | `toast` `copy` `say` `shortcut` `online` `chart` `appear` |
 
-Full guide with live, editable examples: **[chiranjit2020.github.io/nyx](https://chiranjit2020.github.io/nyx/)**
+Full guide with live, editable examples: **[chiranjitkarmakar.com/nyx](https://www.chiranjitkarmakar.com/nyx/)**
 
 ## WordPress
 
