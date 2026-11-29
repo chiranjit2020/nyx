@@ -227,6 +227,11 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .v-q.v-open { color: var(--accent); }
 /* Chapter 7 examples */
 .a-question { cursor: pointer; font-weight: 600; }
+/* Chapter 11 examples */
+.fm-receipt { border: 1px solid var(--separator); border-radius: 10px; padding: 12px 16px; background: var(--window); }
+.fm-receipt h3 { margin: 0 0 4px; }
+.fm-receipt ul { padding-left: 18px; }
+.fm-sum { font-size: 18px; }
 /* Chapter 10 examples */
 .t-note { color: var(--green); font-weight: 600; }
 .t-big { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 4px 0; }
@@ -290,6 +295,8 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
 
 /* ---------- Phone ---------- */
 .scrim { display: none; }
+/* On wide screens, Try it boxes grow past the text column so code lines fit without wrapping */
+@media (min-width: 1360px) { .play { margin-inline: -110px; } }
 @media (max-width: 820px) {
   .app, .app.collapsed { grid-template-columns: minmax(0, 1fr); }
   .app.collapsed .sidebar { display: flex; }
@@ -3844,35 +3851,384 @@ answers.on("click", (event, button) => {
 </article>
 
 <!-- =============================== FORMAT =============================== -->
-<article class="page" data-page="format" data-title="Formatting" data-group="Beyond the DOM" data-icon="format" data-keys="money currency inr usd number compact percent ago relative date escape">
-  <p class="eyebrow">Beyond the DOM</p>
-  <h1>Formatting</h1>
-  <p class="lede">Show money, numbers and dates the way people in each country expect to read them.</p>
+<article class="page" data-page="format" data-title="Formatting" data-group="Beyond the DOM" data-icon="format" data-keys="format money currency inr usd rupee price number compact short percent plural ago relative date time datetime locale country lakh crore escape">
+  <p class="eyebrow">Chapter 11 · Beyond the DOM</p>
+  <h1>Formatting numbers, money and dates</h1>
+  <p class="lede">Computers store plain values like <code>149999.5</code> and <code>2026-11-29</code>, but people want to read <b>₹1,49,999.50</b> and <b>29 Nov 2026</b>. In this chapter you'll turn raw values into friendly text: prices, big numbers, percentages, "3 students", dates, and "5 minutes ago".</p>
 
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="fm-why">Why formatting matters</button></li>
+      <li><button type="button" data-goto="fm-money">Money: nyx.money</button></li>
+      <li><button type="button" data-goto="fm-input">Prices from an input</button></li>
+      <li><button type="button" data-goto="fm-number">Numbers: nyx.number</button></li>
+      <li><button type="button" data-goto="fm-plural">"1 student", "3 students": nyx.plural</button></li>
+      <li><button type="button" data-goto="fm-dates">Giving Nyx a date</button></li>
+      <li><button type="button" data-goto="fm-date">Dates and times: nyx.date</button></li>
+      <li><button type="button" data-goto="fm-ago">"5 minutes ago": nyx.ago</button></li>
+      <li><button type="button" data-goto="fm-locale">Choosing a country style: nyx.locale</button></li>
+      <li><button type="button" data-goto="fm-together">Putting it together</button></li>
+      <li><button type="button" data-goto="fm-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="fm-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- Why ---------- -->
+  <h2 id="fm-why">Why formatting matters</h2>
+  <p>The same amount is written differently around the world. India groups digits in lakhs and crores; most other countries group in thousands, and some use a comma for the decimal point:</p>
   <div class="group">
-    <div class="row head"><b>Write</b><span>Shows</span></div>
-    <div class="row"><code>nyx.money(149999, "INR")</code><span>₹1,49,999.00</span></div>
-    <div class="row"><code>nyx.money(1299.5, "USD")</code><span>$1,299.50</span></div>
-    <div class="row"><code>nyx.money(20, "EUR")</code><span>20,00 €</span></div>
-    <div class="row"><code>nyx.number(1234567)</code><span>1,234,567</span></div>
-    <div class="row"><code>nyx.number(2500000, "short")</code><span>2.5M</span></div>
-    <div class="row"><code>nyx.number(0.256, "percent")</code><span>25.6%</span></div>
-    <div class="row"><code>nyx.ago(sentAt)</code><span>3 hours ago, yesterday, in 2 days</span></div>
-    <div class="row"><code>nyx.date(d)</code><span>29 Nov 2026</span></div>
-    <div class="row"><code>nyx.date(d, "long")</code><span>Sunday, 29 November 2026</span></div>
-    <div class="row"><code>nyx.date(d, "time")</code><span>3:45 PM</span></div>
-    <div class="row"><code>nyx.escape("&lt;b&gt;")</code><span>&amp;lt;b&amp;gt; (safe inside <code>.html()</code>)</span></div>
+    <div class="row head"><b>Country</b><span>One lakh, forty-nine thousand, nine hundred and ninety-nine and a half</span></div>
+    <div class="row"><b>India</b><span><code>1,49,999.5</code></span></div>
+    <div class="row"><b>United States, UK</b><span><code>149,999.5</code></span></div>
+    <div class="row"><b>Germany</b><span><code>149.999,5</code></span></div>
+    <div class="row"><b>France</b><span><code>149 999,5</code></span></div>
   </div>
-  <p>Numbers and dates follow the visitor's own language settings, so the exact output can differ from the examples above.</p>
+  <p>Writing all those rules yourself would be a lot of work. Your visitor's browser already knows them, and Nyx gives you short, readable ways to use them.</p>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Format at the very end</b><p>Do your maths with plain numbers, and format only when you <b>show</b> the result. Formatted text like <code>"₹1,49,999.50"</code> is for people to read; JavaScript can't add it up.</p></div></div>
 
+  <!-- ---------- Money ---------- -->
+  <h2 id="fm-money">Money: nyx.money</h2>
+  <p>Give <code>nyx.money()</code> an amount and a currency code:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx.money(</code><small>show as money</small></span>
+    <span class="syn-part"><code>149999,</code><small>the amount</small></span>
+    <span class="syn-part"><code>"INR"</code><small>which currency</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
   <div class="play" data-play>
-    <div class="play-stage"><p>Results appear below.</p></div>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
     <textarea>print(nyx.money(149999, "INR"));
 print(nyx.money(1299.5, "USD"));
-print(nyx.number(2500000, "short"));
-print(nyx.number(0.256, "percent"));
-print(nyx.ago(Date.now() - nyx.time("3 hours")));
-print(nyx.date(new Date(), "long"));</textarea>
+print(nyx.money(1299.5, "EUR"));
+print(nyx.money(1299.5, "GBP"));
+print(nyx.money(1299.5, "JPY"));</textarea>
+  </div>
+  <p>Each currency is written the way its own country writes it: euros with a comma for the decimal point, and Japanese yen without decimals, because yen has no smaller coins.</p>
+  <p>Currencies use three-letter codes. The ones you'll meet most:</p>
+  <div class="group">
+    <div class="row head"><b>Code</b><span>Currency</span></div>
+    <div class="row"><code>"INR"</code><span>Indian rupee (₹)</span></div>
+    <div class="row"><code>"USD"</code><span>US dollar ($)</span></div>
+    <div class="row"><code>"EUR"</code><span>Euro (€)</span></div>
+    <div class="row"><code>"GBP"</code><span>British pound (£)</span></div>
+    <div class="row"><code>"JPY"</code><span>Japanese yen (¥)</span></div>
+    <div class="row"><b><code>"AUD"</code>, <code>"CAD"</code></b><span>Australian and Canadian dollars</span></div>
+    <div class="row"><code>"AED"</code><span>UAE dirham</span></div>
+    <div class="row"><code>"SGD"</code><span>Singapore dollar</span></div>
+    <div class="row"><b><code>"BDT"</code>, <code>"NPR"</code>, <code>"LKR"</code></b><span>Bangladeshi taka, Nepalese and Sri Lankan rupees</span></div>
+  </div>
+  <p class="hint-line">Every currency in the world has a code like this. If you write <code>"Rs"</code> or <code>"₹"</code>, or make a typo like <code>"IRN"</code>, Nyx tells you the right code.</p>
+  <h3>Without the paise</h3>
+  <p>Shops often show whole rupees. Add <code>{ decimals: 0 }</code> to choose how many decimals to show. The amount is rounded:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>print(nyx.money(499, "INR", { decimals: 0 }));
+print(nyx.money(1299.75, "INR", { decimals: 0 }));
+print(nyx.money(1299.75, "INR"));</textarea>
+  </div>
+
+  <!-- ---------- Input ---------- -->
+  <h2 id="fm-input">Prices from an input</h2>
+  <p>As you saw in <a href="#change">Changing content</a>, <code>.value()</code> always gives you <b>text</b>, even from a number box. <code>nyx.money()</code> accepts that text, but to do maths you first turn it into a number with JavaScript's <code>Number()</code>. Change the price or the quantity:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><input id="fm-price" type="number" value="349" aria-label="Price"><input id="fm-qty" type="number" value="2" min="1" aria-label="Quantity"></div><p>Total: <b id="fm-total"></b></p></div>
+    <textarea>function showTotal() {
+  const price = Number(nyx("#fm-price").value());
+  const qty = Number(nyx("#fm-qty").value());
+
+  nyx("#fm-total").text(nyx.money(price * qty, "INR"));
+}
+
+nyx("#fm-price, #fm-qty").on("input", showTotal);
+showTotal();</textarea>
+  </div>
+  <div class="compare-2">
+    <div><p class="mini-label bad">Text</p>
+      <div class="code"><pre><code>"349" + "2"</code></pre></div>
+      <p class="small-note">Gives <code>"3492"</code>: <code>+</code> joins text together.</p></div>
+    <div><p class="mini-label good">Numbers</p>
+      <div class="code"><pre><code>Number("349") + Number("2")</code></pre></div>
+      <p class="small-note">Gives <code>351</code>.</p></div>
+  </div>
+  <p class="hint-line">Empty the price box and the total becomes ₹0.00, because <code>Number("")</code> turns empty text into <code>0</code>. Text that isn't a number, like <code>"abc"</code>, makes <code>Number()</code> give <code>NaN</code> ("not a number"), and Nyx then tells you that <code>nyx.money()</code> needs a number.</p>
+
+  <!-- ---------- Number ---------- -->
+  <h2 id="fm-number">Numbers: nyx.number</h2>
+  <p><code>nyx.number()</code> adds the separators that make big numbers readable. Add a style for short numbers or percentages:</p>
+  <div class="group">
+    <div class="row head"><b>Write</b><span>Shows (in India)</span></div>
+    <div class="row"><code>nyx.number(1234567)</code><span><code>12,34,567</code></span></div>
+    <div class="row"><code>nyx.number(2500000, "short")</code><span><code>25L</code>; in the US, <code>2.5M</code></span></div>
+    <div class="row"><code>nyx.number(0.256, "percent")</code><span><code>25.6%</code></span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>const views = 1234567;
+print(nyx.number(views));
+print(nyx.number(views, "short") + " views");
+
+const marks = 45;
+const outOf = 60;
+const score = nyx.number(marks / outOf, "percent");
+print("Score: " + score);</textarea>
+  </div>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>"percent" expects a fraction</b><p><code>0.75</code> means 75%. So divide first: <code>nyx.number(45 / 60, "percent")</code>. If you write <code>nyx.number(75, "percent")</code>, you'll get <code>7,500%</code>.</p></div></div>
+
+  <!-- ---------- Plural ---------- -->
+  <h2 id="fm-plural">"1 student", "3 students": nyx.plural</h2>
+  <p>"1 students" and "3 student" look careless, and it's easy to get wrong. <code>nyx.plural()</code> puts the count and the right word together. Click the buttons:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="fm-cart" class="t-big"></p><div class="row-btns"><button id="fm-add">Add item</button><button id="fm-remove">Remove item</button></div></div>
+    <textarea>let count = 0;
+
+function showCount() {
+  nyx("#fm-cart").text(nyx.plural(count, "item"));
+}
+
+nyx("#fm-add").on("click", () => {
+  count++;
+  showCount();
+});
+
+nyx("#fm-remove").on("click", () => {
+  if (count > 0) count--;
+  showCount();
+});
+
+showCount();</textarea>
+  </div>
+  <p>Nyx follows the usual English rules. For words that don't follow them, give the plural yourself:</p>
+  <div class="group">
+    <div class="row head"><b>Write</b><span>Shows</span></div>
+    <div class="row"><code>nyx.plural(3, "student")</code><span><code>3 students</code></span></div>
+    <div class="row"><code>nyx.plural(1, "student")</code><span><code>1 student</code></span></div>
+    <div class="row"><code>nyx.plural(0, "class")</code><span><code>0 classes</code>. Words ending in s, x, z, ch or sh add "es".</span></div>
+    <div class="row"><code>nyx.plural(2, "city")</code><span><code>2 cities</code>. A consonant and "y" becomes "ies".</span></div>
+    <div class="row"><code>nyx.plural(40, "child", "children")</code><span><code>40 children</code>. Irregular words: give the plural too.</span></div>
+  </div>
+
+  <!-- ---------- Dates in ---------- -->
+  <h2 id="fm-dates">Giving Nyx a date</h2>
+  <p>The date tools accept a date in any of these forms:</p>
+  <div class="group">
+    <div class="row head"><b>Form</b><span>Where it comes from</span></div>
+    <div class="row"><code>new Date()</code><span>Plain JavaScript for "right now".</span></div>
+    <div class="row"><code>Date.now()</code><span>Also "right now", as a number of milliseconds. <code>Date.now() - nyx.time("3 hours")</code> is three hours ago.</span></div>
+    <div class="row"><code>"2026-11-29"</code><span>A day, written year-month-day. This is also what <code>&lt;input type="date"&gt;</code> gives you.</span></div>
+    <div class="row"><code>"2026-11-29T15:45"</code><span>A day and a time, with a <code>T</code> between them. Servers often send dates this way, like WordPress's <code>post.date</code>.</span></div>
+  </div>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Never write 29/11/2026</b><p>In India that's 29 November, but in the US the month comes first, so 03/04/2026 is 4 March in one country and 3 April in another. Computers only trust year-month-day, so Nyx refuses the others and tells you how to write them.</p></div></div>
+
+  <!-- ---------- Date ---------- -->
+  <h2 id="fm-date">Dates and times: nyx.date</h2>
+  <p><code>nyx.date()</code> shows a date the way the visitor's country writes it. Choose how much to show with a style:</p>
+  <div class="group">
+    <div class="row head"><b>Style</b><span>Shows (in India)</span></div>
+    <div class="row"><code>nyx.date(d)</code><span><code>29 Nov 2026</code></span></div>
+    <div class="row"><code>nyx.date(d, "short")</code><span><code>29/11/26</code></span></div>
+    <div class="row"><code>nyx.date(d, "long")</code><span><code>Sunday, 29 November 2026</code></span></div>
+    <div class="row"><code>nyx.date(d, "time")</code><span><code>3:45 pm</code></span></div>
+    <div class="row"><code>nyx.date(d, "datetime")</code><span><code>29 Nov 2026, 3:45 pm</code></span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>const exam = "2026-12-08T10:00";
+
+print(nyx.date(exam));
+print(nyx.date(exam, "short"));
+print(nyx.date(exam, "long"));
+print(nyx.date(exam, "time"));
+print(nyx.date(exam, "datetime"));
+print("Today is " + nyx.date(new Date(), "long"));</textarea>
+  </div>
+  <p>A date picker gives you year-month-day text, which goes straight into <code>nyx.date()</code>. Pick a date:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="fm-day" type="date" value="2026-12-25" aria-label="Choose a date"><p id="fm-day-text"></p></div>
+    <textarea>function showDay() {
+  const picked = nyx("#fm-day").value();
+  const day = nyx.date(picked, "long");
+  nyx("#fm-day-text").text("You picked " + day);
+}
+
+nyx("#fm-day").on("change", showDay);
+showDay();</textarea>
+  </div>
+
+  <!-- ---------- Ago ---------- -->
+  <h2 id="fm-ago">"5 minutes ago": nyx.ago</h2>
+  <p>For messages, comments and notifications, "5 minutes ago" is friendlier than a time. <code>nyx.ago()</code> works out how long ago a moment was, or how far in the future:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>const now = Date.now();
+
+print(nyx.ago(now));
+print(nyx.ago(now - nyx.time("5 minutes")));
+print(nyx.ago(now - nyx.time("3 hours")));
+print(nyx.ago(now - nyx.time("1 day")));
+print(nyx.ago(now - nyx.time("2 weeks")));
+print(nyx.ago(now + nyx.time("2 days")));</textarea>
+  </div>
+  <h3>Keeping it fresh</h3>
+  <p>"Just now" stays "just now" unless you update it. Combine it with <code>nyx.every()</code> from <a href="#time">Timers and delays</a>. Each message keeps the moment it was sent with <code>.data("sent", Date.now())</code>, and the text is refreshed every 10 seconds:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="fm-chat"></ul><button id="fm-send">Send "Hello!"</button></div>
+    <textarea>function refreshTimes() {
+  nyx("#fm-chat time").each((time) => {
+    time.text(nyx.ago(time.data("sent")));
+  });
+}
+
+nyx("#fm-send").on("click", () => {
+  const item = nyx.create("li", { text: "Hello! " });
+  const time = nyx.create("time");
+  time.data("sent", Date.now());
+  item.append(time);
+  nyx("#fm-chat").append(item);
+  refreshTimes();
+});
+
+nyx.every("10 seconds", refreshTimes);</textarea>
+  </div>
+  <p class="hint-line">Send a message, wait a little, and watch "just now" turn into "10 seconds ago", then "20 seconds ago".</p>
+
+  <!-- ---------- Locale ---------- -->
+  <h2 id="fm-locale">Choosing a country style: nyx.locale</h2>
+  <p>By default, numbers and dates follow the <b>visitor's own settings</b>, so a visitor in India and a visitor in the US can see the same page written differently. That's usually what you want, and it's why the examples on this page may look slightly different on your computer.</p>
+  <p>If your site is for one country, set <code>nyx.locale</code> once, at the top of your code, and everything follows it:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>const n = 1234567;
+const d = "2026-11-29T15:45";
+
+nyx.locale = "en-IN";
+print(nyx.number(n), "·", nyx.date(d, "datetime"));
+
+nyx.locale = "en-US";
+print(nyx.number(n), "·", nyx.date(d, "datetime"));
+
+nyx.locale = "hi-IN";
+print(nyx.number(n), "·", nyx.date(d, "datetime"));
+
+// back to the visitor's own settings
+nyx.locale = undefined;</textarea>
+  </div>
+  <p>A locale is a language code, a dash, and a country code. Some common ones:</p>
+  <div class="group">
+    <div class="row head"><b>Locale</b><span>Language and country</span></div>
+    <div class="row"><code>"en-IN"</code><span>English, India: <code>12,34,567</code>, <code>29 Nov 2026</code></span></div>
+    <div class="row"><code>"hi-IN"</code><span>Hindi, India: <code>29 नव॰ 2026</code></span></div>
+    <div class="row"><code>"bn-IN"</code><span>Bengali, India, with Bengali digits: <code>১২,৩৪,৫৬৭</code></span></div>
+    <div class="row"><code>"en-US"</code><span>English, United States: <code>1,234,567</code>, <code>Nov 29, 2026</code></span></div>
+    <div class="row"><code>"en-GB"</code><span>English, United Kingdom: <code>1,234,567</code>, 24-hour times</span></div>
+    <div class="row"><code>"de-DE"</code><span>German, Germany: <code>1.234.567</code></span></div>
+    <div class="row"><code>"fr-FR"</code><span>French, France: <code>1 234 567</code></span></div>
+    <div class="row"><code>"ja-JP"</code><span>Japanese, Japan: <code>2026/11/29</code></span></div>
+  </div>
+  <p class="hint-line">Money is the exception: unless you set <code>nyx.locale</code>, each currency uses its home country's style, so euros always look European. To choose for one amount only: <code>nyx.money(20, "EUR", { locale: "en-IN" })</code>.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="fm-together">Putting it together</h2>
+  <p>A school fee receipt. All the maths uses plain numbers, and everything is formatted only when it's shown:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="fm-receipt"><h3>Fee receipt</h3><p id="fm-issued"></p><ul id="fm-lines"></ul><p id="fm-discount"></p><p class="fm-sum">Total: <b id="fm-sum"></b></p><p id="fm-due"></p></div></div>
+    <textarea>nyx.locale = "en-IN";
+
+const fees = [
+  { name: "Tuition", amount: 18000 },
+  { name: "Library", amount: 1500 },
+  { name: "Sports", amount: 2500 }
+];
+const discount = 0.1;   // 10%
+const dueOn = Date.now() + nyx.time("7 days");
+
+let subtotal = 0;
+fees.forEach((fee) => {
+  subtotal += fee.amount;
+  const price = nyx.money(fee.amount, "INR");
+  const line = fee.name + ": " + price;
+  const item = nyx.create("li", { text: line });
+  nyx("#fm-lines").append(item);
+});
+const total = subtotal - subtotal * discount;
+
+const today = nyx.date(new Date(), "long");
+const percent = nyx.number(discount, "percent");
+const howMany = nyx.plural(fees.length, "fee");
+const offer = percent + " discount on " + howMany;
+const due = nyx.ago(dueOn) + ", on " + nyx.date(dueOn);
+
+nyx("#fm-issued").text("Issued " + today);
+nyx("#fm-discount").text(offer);
+nyx("#fm-sum").text(nyx.money(total, "INR"));
+nyx("#fm-due").text("Due " + due);</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>subtotal += fee.amount;</code><span>Add up the plain numbers. <code>+=</code> means "add this to what's already there".</span></li>
+    <li><code>subtotal - subtotal * discount</code><span>Take 10% off, still with plain numbers.</span></li>
+    <li><code>nyx.money(total, "INR")</code><span>Format only now, when the total is shown.</span></li>
+    <li><code>nyx.number(discount, "percent")</code><span><code>0.1</code> shows as <code>10%</code>.</span></li>
+    <li><code>nyx.ago(dueOn)</code><span>A date in the future reads "in 7 days".</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="fm-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><b>Doing maths with formatted text</b><span>Keep plain numbers for maths, and format at the end.</span></div>
+    <div class="row"><b>A total like "3492" instead of 351</b><span><code>.value()</code> gives text. Use <code>Number(...)</code> before adding.</span></div>
+    <div class="row"><b>7,500% instead of 75%</b><span>"percent" expects a fraction: <code>nyx.number(0.75, "percent")</code>.</span></div>
+    <div class="row"><b>Writing <code>"Rs"</code> or <code>"₹"</code></b><span>Use the three-letter code: <code>"INR"</code>.</span></div>
+    <div class="row"><b>Dates like 29/11/2026</b><span>Write year-month-day: <code>"2026-11-29"</code>.</span></div>
+    <div class="row"><b>"5 minutes ago" never changes</b><span>Refresh it with <code>nyx.every()</code>.</span></div>
+    <div class="row"><b>Output looks different on another computer</b><span>That's the visitor's own settings. Set <code>nyx.locale</code> if your site is for one country.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="fm-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Show 2500 as Indian rupees.</p>
+      <pre class="ex-code">nyx.money(2500, "<input aria-label="Answer 1" data-answer="INR">");</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Show a price without decimals.</p>
+      <pre class="ex-code">nyx.money(499, "INR", { <input aria-label="Answer 2" data-answer="decimals">: 0 });</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Show 1500000 as a short number.</p>
+      <pre class="ex-code">nyx.number(1500000, "<input aria-label="Answer 3" data-answer="short">");</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Show 18 out of 20 as a percentage.</p>
+      <pre class="ex-code">nyx.number(18 / 20, "<input aria-label="Answer 4" data-answer="percent">");</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Show "4 boxes".</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 5" data-answer="plural">(4, "box");</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Show a message's time as "3 hours ago".</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 6" data-answer="ago">(message.sentAt);</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. Write 5 January 2027 the way computers trust.</p>
+      <pre class="ex-code">nyx.date("<input aria-label="Answer 7" data-answer="2027-01-05">");</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Do maths with plain numbers. Format only when you show the result.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.money(amount, "INR")</code> uses three-letter currency codes. <code>{ decimals: 0 }</code> drops the paise.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.value()</code> gives text. Use <code>Number()</code> before doing maths.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.number()</code> adds separators; <code>"short"</code> gives 25L or 2.5M; <code>"percent"</code> expects a fraction.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.plural(3, "student")</code> gives "3 students".</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Write dates as year-month-day. <code>nyx.date()</code> shows them; <code>nyx.ago()</code> says how long ago.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Output follows the visitor's settings unless you set <code>nyx.locale</code>.</span></div>
   </div>
 </article>
 
@@ -4534,6 +4890,7 @@ ${code}
     const stopTimers = () => { ctx.timers.forEach((t) => t.stop()); ctx.timers = []; ctx.runs++; };
     async function run() {
       stopTimers();
+      nyx.locale = undefined; // a country style chosen in another example shouldn't leak into this one
       const thisRun = ctx.runs;
       stage.html(startHTML);
       out.html(`<li class="label">Output</li>`);
@@ -4563,7 +4920,9 @@ ${code}
       }
       try {
         await (fn ? fn(print, local) : runViaScript(code, print, local));
+        nyx.locale = undefined; // finished: give other examples the visitor's settings back
       } catch (e) {
+        nyx.locale = undefined;
         if (e instanceof SyntaxError) return typo(e);
         if (e && e.blocked) return out.append(`<li class="error">This browser blocked running edited code on this page.</li>`);
         if (e && e.name === "NyxRequestError") return; // Nyx already explained it
@@ -4575,6 +4934,7 @@ ${code}
     play.find("[data-run]").on("click", run);
     play.find("[data-reset]").on("click", () => {
       stopTimers();
+      nyx.locale = undefined;
       textarea.value(startCode);
       fitCode();
       stage.html(startHTML);

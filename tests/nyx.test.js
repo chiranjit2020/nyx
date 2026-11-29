@@ -161,6 +161,28 @@ server.listen(0, async () => {
     w.nyxWP.restUrl = base + "/index.php?rest_route=/";
     try { await nyx.wp.posts({ per_page: 1 }, { quiet: true }); ok(false, "rest_route"); } catch (e) { ok(/rest_route=\/wp\/v2\/posts&per_page=1/.test(e.url), "rest_route url " + e.url); }
 
+    { // formatting
+      ok(nyx.money(149999, "INR") === "₹1,49,999.00", "money inr " + nyx.money(149999, "INR"));
+      ok(nyx.money("1,299.5", "usd") === "$1,299.50", "money from text " + nyx.money("1,299.5", "usd"));
+      ok(nyx.money(499, "INR", { decimals: 0 }) === "₹499", "money decimals " + nyx.money(499, "INR", { decimals: 0 }));
+      ok(nyx.money("₹500", "INR") === "" && /without symbols/.test(last().hint), "money bad text " + last().message);
+      ok(nyx.money("", "INR") === "" && /empty text/.test(last().message), "money empty");
+      nyx.money(5, "IRN"); ok(/not a currency code/.test(last().message) && /"INR"/.test(last().hint), "currency typo " + last().hint);
+      ok(nyx.money(5, "Rs") === "₹5.00" && /"INR"/.test(last().message), "currency word " + last().message);
+      ok(nyx.number(2500000, "short") === "2.5M" && nyx.number(0.256, "percent") === "25.6%", "number styles");
+      nyx.number(5, "compact"); ok(/not a style/.test(last().message) && /"short"/.test(last().hint), "number style typo " + last().hint);
+      ok(nyx.plural(1, "student") === "1 student" && nyx.plural(3, "student") === "3 students" && nyx.plural(0, "class") === "0 classes"
+        && nyx.plural(2, "city") === "2 cities" && nyx.plural(2, "day") === "2 days" && nyx.plural(1500, "child", "children") === "1,500 children", "plural");
+      ok(nyx.date("29/11/2026") === "" && /year-month-day/.test(last().hint), "date dd/mm rejected");
+      ok(nyx.ago("someday") === "" && /can't read the date/.test(last().message), "ago bad date");
+      nyx.locale = "en-IN";
+      ok(nyx.date("2026-11-29") === "29 Nov 2026", "date local day " + nyx.date("2026-11-29"));
+      ok(nyx.date("2026-11-29T15:45", "datetime").startsWith("29 Nov 2026") && /3:45/.test(nyx.date("2026-11-29T15:45", "time")), "datetime/time");
+      nyx.date("2026-11-29", "full"); ok(/not a style/.test(last().message), "date style typo");
+      ok(nyx.number(1234567) === "12,34,567", "locale grouping " + nyx.number(1234567));
+      nyx.locale = undefined;
+      ok(nyx.ago(Date.now() - nyx.time("3 hours")) === "3 hours ago" && nyx.ago(Date.now() - nyx.time("1 day")) === "yesterday", "ago");
+    }
     ok(nyx.time("2 seconds") === 2000, "time");
     ok(nyx.time("1 minute 30 seconds") === 90000 && nyx.time("1h 30m") === 5400000 && nyx.time("2 minutes and 5 seconds") === 125000, "time combos");
     ok(nyx.time("a week") === 604800000 && nyx.time("500") === 500 && nyx.time(".5s") === 500, "time week/plain/decimal");

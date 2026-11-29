@@ -1197,7 +1197,7 @@
     let end;
     if (until instanceof Date) end = until.getTime();
     else if (parseTime(until) !== null) end = Date.now() + parseTime(until);       // "10 minutes"
-    else if (typeof until === "string" && !isNaN(Date.parse(until))) end = Date.parse(until); // "2027-02-15T10:00"
+    else if (typeof until === "string" && parseDate(until)) end = parseDate(until).getTime(); // "2027-02-15T10:00"
     if (end === undefined || isNaN(end)) {
       tell("error", `nyx.countdown() can't read the date or time "${until instanceof Date ? "Invalid Date" : until}".`,
         'Count down to a date: nyx.countdown("2027-02-15T10:00", ...) (year-month-day, then the time).\nOr for a length of time: nyx.countdown("10 minutes", ...)');
@@ -1232,42 +1232,140 @@
    * ================================================================== */
 
   const CURRENCY_LOCALE = { INR: "en-IN", USD: "en-US", EUR: "de-DE", GBP: "en-GB", JPY: "ja-JP", AUD: "en-AU", CAD: "en-CA", BDT: "bn-BD" };
+  const COMMON_CURRENCIES = ["INR", "USD", "EUR", "GBP", "JPY", "AUD", "CAD", "BDT", "AED", "SGD", "CNY", "NPR", "LKR", "PKR", "CHF", "NZD", "ZAR", "SAR", "MYR", "THB"];
+  const CURRENCY_WORDS = {
+    "₹": "INR", RS: "INR", "RS.": "INR", RUPEE: "INR", RUPEES: "INR", "$": "USD", DOLLAR: "USD", DOLLARS: "USD",
+    "€": "EUR", EURO: "EUR", EUROS: "EUR", "£": "GBP", POUND: "GBP", POUNDS: "GBP", "¥": "JPY", YEN: "JPY", "৳": "BDT", TAKA: "BDT",
+  };
 
-  // nyx.money(149999, "INR") -> "₹1,49,999.00"
-  nyx.money = function (amount, currency = "USD", locale) {
-    currency = String(currency).toUpperCase();
-    try {
-      return new Intl.NumberFormat(locale || CURRENCY_LOCALE[currency] || undefined, { style: "currency", currency }).format(amount);
-    } catch (e) {
-      tell("error", `"${currency}" is not a currency code I know.`, 'Use a 3-letter code like "USD", "INR" or "EUR".');
-      return String(amount);
+  // The visitor's own language settings are used unless you choose one: nyx.locale = "en-IN"
+  nyx.locale = undefined;
+
+  // Read a number for formatting. Text from an input works too: "1299.50" or "1,49,999".
+  function readNumber(value, name) {
+    let n = value;
+    if (typeof value === "string" && value.trim() !== "") n = Number(value.replace(/[,\s]/g, ""));
+    if (typeof n === "number" && Number.isFinite(n)) return n;
+    const shown = typeof value === "string" ? `"${value}"` : String(value);
+    tell("error", `nyx.${name}() needs a number, but got ${value === "" ? "empty text" : shown}.`,
+      typeof value === "string" && /[^\d.,\s-]/.test(value)
+        ? "Give just the digits, without symbols or words: 1299.50, not \"₹1299.50\"."
+        : "Check the value. If it comes from an input, make sure the input isn't empty.");
+    return null;
+  }
+
+  // Read a date: a Date, a timestamp, or text like "2026-11-29" or "2026-11-29T15:45".
+  // "2026-11-29" means that day in the visitor's own time zone (plain JavaScript would use London time).
+  function parseDate(value) {
+    if (value instanceof Date) return isNaN(value.getTime()) ? null : value;
+    if (typeof value === "number") return Number.isFinite(value) ? new Date(value) : null;
+    if (typeof value !== "string") return null;
+    const day = value.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (day) return new Date(+day[1], +day[2] - 1, +day[3]);
+    if (/^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}$/.test(value.trim())) return null; // 29/11/2026: day or month first? Too risky.
+    const t = Date.parse(value);
+    return isNaN(t) ? null : new Date(t);
+  }
+  function readDate(value, name) {
+    const d = parseDate(value);
+    if (d) return d;
+    const shown = value instanceof Date ? "Invalid Date" : typeof value === "string" ? `"${value}"` : String(value);
+    tell("error", `nyx.${name}() can't read the date ${shown}.`,
+      'Write dates as year-month-day: "2026-11-29", or with a time: "2026-11-29T15:45". A Date or Date.now() works too.');
+    return null;
+  }
+
+  // Unknown style names get a "Did you mean" instead of being silently ignored
+  function readStyle(style, styles, name, fallback) {
+    if (style === undefined || style === null || styles.includes(style)) return style == null ? fallback : style;
+    const guess = closest(String(style), styles);
+    tell("warn", `"${style}" is not a style nyx.${name}() knows.`,
+      (guess ? `Did you mean "${guess}"? ` : "") + "Styles: " + styles.map((x) => `"${x}"`).join(", ") + ".");
+    return fallback;
+  }
+
+  function currencyCode(currency) {
+    const raw = String(currency).trim().toUpperCase();
+    if (CURRENCY_WORDS[raw]) {
+      tell("warn", `Use the 3-letter code "${CURRENCY_WORDS[raw]}" instead of "${currency}".`, `Example: nyx.money(500, "${CURRENCY_WORDS[raw]}")`);
+      return CURRENCY_WORDS[raw];
     }
+    const known = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("currency") : null;
+    if (/^[A-Z]{3}$/.test(raw) && (!known || known.includes(raw))) return raw;
+    const sorted = (w) => w.split("").sort().join("");
+    const guess = COMMON_CURRENCIES.find((c) => sorted(c) === sorted(raw)) || closest(raw, COMMON_CURRENCIES);
+    tell("error", `"${currency}" is not a currency code I know.`,
+      (guess ? `Did you mean "${guess}"? ` : "") + 'Use a 3-letter code like "INR", "USD" or "EUR".');
+    return null;
+  }
+
+  // nyx.money(149999, "INR") -> "₹1,49,999.00";  nyx.money(499, "INR", { decimals: 0 }) -> "₹499"
+  nyx.money = function (amount, currency = "USD", options = {}) {
+    if (typeof options !== "object" || options === null) {
+      tell("warn", "nyx.money()'s third value should be options in { }.", 'Example: nyx.money(499, "INR", { decimals: 0 })');
+      options = {};
+    }
+    const n = readNumber(amount, "money");
+    if (n === null) return "";
+    const code = currencyCode(currency);
+    if (!code) return nyx.number(n);
+    const opts = { style: "currency", currency: code };
+    if (options.decimals !== undefined) opts.minimumFractionDigits = opts.maximumFractionDigits = options.decimals;
+    return new Intl.NumberFormat(options.locale || nyx.locale || CURRENCY_LOCALE[code] || undefined, opts).format(n);
   };
 
   // nyx.number(1234567) -> "1,234,567";  "short" -> "1.2M";  "percent" (0.25) -> "25%"
-  nyx.number = function (n, style) {
+  nyx.number = function (value, style) {
+    const n = readNumber(value, "number");
+    if (n === null) return "";
+    style = readStyle(style, ["short", "percent"], "number", "plain");
     const opts = style === "short" ? { notation: "compact", maximumFractionDigits: 1 }
       : style === "percent" ? { style: "percent", maximumFractionDigits: 1 } : {};
-    return new Intl.NumberFormat(undefined, opts).format(n);
+    return new Intl.NumberFormat(nyx.locale, opts).format(n);
   };
 
-  // nyx.ago(date) -> "5 minutes ago" / "in 2 days"
+  // nyx.plural(3, "student") -> "3 students";  nyx.plural(1, "child", "children") -> "1 child"
+  nyx.plural = function (count, word, many) {
+    const n = readNumber(count, "plural");
+    if (n === null) return "";
+    if (typeof word !== "string" || !word) {
+      tell("error", "nyx.plural() needs the word to count.", 'Example: nyx.plural(3, "student") gives "3 students".');
+      return String(n);
+    }
+    if (Math.abs(n) === 1) return nyx.number(n) + " " + word;
+    if (!many) {
+      many = /(s|x|z|ch|sh)$/i.test(word) ? word + "es"
+        : /[^aeiou]y$/i.test(word) ? word.slice(0, -1) + "ies" : word + "s";
+    }
+    return nyx.number(n) + " " + many;
+  };
+
+  // nyx.ago(date) -> "5 minutes ago" / "yesterday" / "in 2 days"
   nyx.ago = function (date) {
-    const diff = (new Date(date).getTime() - Date.now()) / 1000;
-    const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+    const d = readDate(date, "ago");
+    if (!d) return "";
+    const diff = (d.getTime() - Date.now()) / 1000;
+    const rtf = new Intl.RelativeTimeFormat(nyx.locale, { numeric: "auto" });
     const steps = [[60, "second"], [3600, "minute", 60], [86400, "hour", 3600], [604800, "day", 86400],
       [2629800, "week", 604800], [31557600, "month", 2629800], [Infinity, "year", 31557600]];
     const abs = Math.abs(diff);
-    if (abs < 10) return "just now";
+    if (abs < 10) return /^en/.test(rtf.resolvedOptions().locale) ? "just now" : rtf.format(0, "second");
     for (const [limit, unit, size = 1] of steps) {
       if (abs < limit) return rtf.format(Math.round(diff / size), unit);
     }
   };
 
-  // nyx.date(d) -> "29 Nov 2026";  "long" -> "Sunday, 29 November 2026";  "time" -> "3:45 PM"
-  nyx.date = function (date, style = "medium") {
-    const opts = style === "long" ? { dateStyle: "full" } : style === "time" ? { timeStyle: "short" } : { dateStyle: "medium" };
-    return new Intl.DateTimeFormat(undefined, opts).format(new Date(date));
+  // nyx.date(d) -> "29 Nov 2026";  "short" -> "29/11/2026";  "long" -> "Sunday, 29 November 2026";
+  // "time" -> "3:45 pm";  "datetime" -> "29 Nov 2026, 3:45 pm"
+  const DATE_STYLES = {
+    short: { dateStyle: "short" }, medium: { dateStyle: "medium" }, long: { dateStyle: "full" },
+    time: { timeStyle: "short" }, datetime: { dateStyle: "medium", timeStyle: "short" },
+  };
+  nyx.date = function (date, style) {
+    const d = readDate(date, "date");
+    if (!d) return "";
+    style = readStyle(style, Object.keys(DATE_STYLES), "date", "medium");
+    return new Intl.DateTimeFormat(nyx.locale, DATE_STYLES[style]).format(d);
   };
 
   // nyx.escape('<b>hi</b>') -> "&lt;b&gt;hi&lt;/b&gt;"  (safe to put into .html())
@@ -1669,6 +1767,8 @@
       '  nyx.wp.ajax("action", data)      WordPress admin-ajax',
       '  nyx.after("2 seconds", fn)       wait, then run',
       '  nyx.money(99, "INR")             format money',
+      '  nyx.date(d)  nyx.ago(d)          show dates, "5 minutes ago"',
+      '  nyx.plural(3, "student")         "3 students"',
       "  nyx.state({...})                 data that remembers and can undo",
       '  nyx.check("#form", rules)        check a form with plain-English rules',
       "  nyx.search(list, text)           search that forgives typos",
