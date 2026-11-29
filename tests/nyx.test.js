@@ -285,6 +285,25 @@ server.listen(0, async () => {
       const got = []; const l = nyx.listen((m) => got.push(m)); nyx("#nope-1"); l.stop(); nyx("#nope-2");
       ok(got.length === 1, "listen stop");
     }
+    { // jQuery habits
+      const before = msgs.length;
+      const chain = nyx("#btn").delay(500);
+      ok(chain.count() === 1 && /\.delay\(\) is jQuery's name/.test(last().message) && /\.wait\("1 second"\)/.test(last().message), "delay habit " + last().message);
+      nyx("#btn").delay(500); ok(msgs.length === before + 1, "habit told once");
+      ok(nyx("#nm").val() === "Asha" && /\.val\(\) is jQuery's name/.test(last().message) && /\.value\(\)/.test(last().message), "val works with a tip");
+      ok(nyx("#btn").size() === 1 && /\.count\(\)/.test(last().message), "size habit does the job");
+      ok(nyx("#f").serialize() === "name=Asha&email=bad&agree=on", "serialize habit " + nyx("#f").serialize());
+      let ones = 0; nyx("#btn").one("click", () => ones++); nyx("#btn").trigger("click"); nyx("#btn").trigger("click"); ok(ones === 1, "one habit");
+      ok(nyx.trim("  hi ") === "hi" && /text\.trim\(\)/.test(last().message), "nyx.trim habit");
+      const got = await nyx.getJSON("/students.json"); ok(got.length === 2 && /nyx\.get\(url\)/.test(last().message), "getJSON habit");
+      const ex = (msg) => (nyx.explain(new Error(msg)) || {}).message || "";
+      ok(/jQuery's name/.test(ex("$ is not defined")) && /jQuery's name/.test(ex("jQuery is not defined")), "explain $ not defined");
+      ok(/jQuery's style/.test(ex("nyx.get(...).done is not a function")) && /jQuery's style/.test(ex("request.fail is not a function")), "explain .done " + ex("nyx.get(...).done is not a function"));
+      ok(/"scroe" doesn't exist/.test(ex("scroe is not defined")), "plain not defined still works");
+      ok(nyx.time("slow") === 600 && /jQuery speed/.test(last().message) && /"600ms"/.test(last().hint), "slow speed hint");
+      nyx("#btn").stop(); nyx("#btn").fadeOut(400, () => {}); ok(/doesn't take a function/.test(last().message) && /\.done/.test(last().message), "animation callback habit");
+      nyx("#btn").stop().show();
+    }
     ok(nyx.time("2 seconds") === 2000, "time");
     ok(nyx.time("1 minute 30 seconds") === 90000 && nyx.time("1h 30m") === 5400000 && nyx.time("2 minutes and 5 seconds") === 125000, "time combos");
     ok(nyx.time("a week") === 604800000 && nyx.time("500") === 500 && nyx.time(".5s") === 500, "time week/plain/decimal");

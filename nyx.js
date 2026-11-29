@@ -339,7 +339,7 @@
         } else this.value = v;
       });
     }
-    val(v) { return this.value(v); } // same as .value(), for people coming from jQuery
+    val(v) { jqueryHabit("val", ".value()", 'nyx("#name").value()'); return this.value(v); } // works, but Nyx's name is .value()
     attr(name, value) {
       if (typeof name === "object") { Object.entries(name).forEach(([k, v]) => this.attr(k, v)); return this; }
       if (value === undefined) return this.length ? this.elements[0].getAttribute(name) : null;
@@ -1145,9 +1145,15 @@
     return parts ? total : null;
   }
   const timeHint = 'Try "500ms", "2 seconds", "5 minutes", "1 hour" or "1 minute 30 seconds".';
+  const JQUERY_SPEEDS = { slow: "600ms", fast: "200ms", normal: "400ms", _default: "400ms" };
   function toMs(time) {
     const ms = parseTime(time);
     if (ms === null) {
+      if (typeof time === "string" && JQUERY_SPEEDS[time.trim().toLowerCase()]) {
+        const like = JQUERY_SPEEDS[time.trim().toLowerCase()];
+        tell("warn", `"${time}" is a jQuery speed. Nyx uses real times.`, `jQuery's "${time.trim()}" is "${like}". Write that instead.`);
+        return toMs(like);
+      }
       tell("error", `I can't read the time "${time}".`, timeHint);
       return 0;
     }
@@ -2086,6 +2092,90 @@
     return nyx(box);
   };
 
+  // .fadeOut(400, fn) is jQuery's way. In Nyx the function would be ignored, so explain .done(fn) instead.
+  ["fadeIn", "fadeOut", "fadeToggle", "slideDown", "slideUp", "slideToggle", "animate", "move", "shake", "pulse", "bounce", "wait"].forEach((name) => {
+    const original = NyxList.prototype[name];
+    if (!original) return;
+    NyxList.prototype[name] = function (...args) {
+      if (args.some((a) => typeof a === "function")) {
+        tell("warn", `.${name}() doesn't take a function. To run code after it, add .done(...).`,
+          `Example: nyx("#box").${name}(${name === "animate" ? '{ opacity: 0.5 }, "400ms"' : name === "move" ? '100, 0' : name === "wait" ? '"1 second"' : '"400ms"'}).done(() => { ... })`);
+        args = args.filter((a) => typeof a !== "function");
+      }
+      return original.apply(this, args);
+    };
+  });
+
+  /*
+   * jQuery habits. Nyx has its own names; when jQuery's turn up, Nyx says what to write instead.
+   * Each habit is explained once per page, so the console doesn't fill up.
+   */
+  // Told once per line of your code. Code without a file (like the docs' examples) is told once per run.
+  const habitsTold = new Set();
+  const habitsThisTurn = new Set();
+  function firstTime(key) {
+    const where = callerLocation(new Error().stack);
+    const id = key + (where ? " @ " + where.url + ":" + where.line : "");
+    const seen = where ? habitsTold : habitsThisTurn;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    if (!where && habitsThisTurn.size === 1) setTimeout(() => habitsThisTurn.clear(), 0);
+    return true;
+  }
+  function jqueryHabit(name, nyxWay, example) {
+    if (!firstTime(name)) return;
+    tell("tip", `.${name}() is jQuery's name. In Nyx, use ${nyxWay}.`, example ? "Example: " + example : "");
+  }
+  // jQuery methods Nyx doesn't have: explain once, then do the Nyx equivalent so the page keeps working
+  const LIST_HABITS = {
+    delay: ['.wait("1 second")', 'nyx("#box").fadeOut().wait("1 second").fadeIn()', function (ms) { return this.wait(ms); }],
+    size: [".count()", 'nyx("li").count()', function () { return this.count(); }],
+    one: [".once()", 'nyx("#btn").once("click", () => { ... })', function (...a) { return this.once(...a); }],
+    serialize: [".formData()", 'nyx("#signup").formData()', function () {
+      const form = this.elements[0];
+      return form && form.tagName === "FORM" ? new URLSearchParams(new FormData(form)).toString() : "";
+    }],
+    serializeArray: [".formData()", 'nyx("#signup").formData()', function () {
+      const data = this.formData();
+      return Object.entries(data).flatMap(([name, v]) => [].concat(v).map((value) => ({ name, value })));
+    }],
+    bind: [".on()", 'nyx("#btn").on("click", () => { ... })', function (...a) { return this.on(...a); }],
+    live: [".on() with a child selector", 'nyx("#list").on("click", "li", (event, item) => { ... })', function (...a) { return this.on(...a); }],
+    delegate: [".on() with a child selector", 'nyx("#list").on("click", "li", (event, item) => { ... })', function (sel, event, fn) { return this.on(event, sel, fn); }],
+    unbind: [".off()", 'nyx("#btn").off("click")', function (...a) { return this.off(...a); }],
+    die: [".off()", 'nyx("#list").off("click")', function (...a) { return this.off(...a); }],
+    undelegate: [".off()", 'nyx("#list").off("click")', function (sel, event, fn) { return this.off(event, fn); }],
+    promise: [".done(fn)", 'nyx("#box").fadeOut().done(() => { ... })', function () { return this; }],
+    innerWidth: [".width()", 'nyx("#box").width()', function () { return this.width(); }],
+    outerWidth: [".width()", 'nyx("#box").width()', function () { return this.width(); }],
+    innerHeight: [".height()", 'nyx("#box").height()', function () { return this.height(); }],
+    outerHeight: [".height()", 'nyx("#box").height()', function () { return this.height(); }],
+    position: [".offset()", 'nyx("#box").offset().top', function () { return this.offset(); }],
+    end: ["a variable for the first list", 'const list = nyx("#list"); list.find("li").hide(); list.addClass("done");', function () { return this; }],
+    addBack: ["a variable for the first list", 'const list = nyx("#list");', function () { return this; }],
+  };
+  Object.entries(LIST_HABITS).forEach(([name, [way, example, run]]) => {
+    if (NyxList.prototype[name]) return;
+    NyxList.prototype[name] = function (...args) { jqueryHabit(name, way, example); return run.apply(this, args); };
+  });
+  // jQuery's $.something helpers: explain, then do the job the plain JavaScript way
+  const NYX_HABITS = {
+    ajax: ["nyx.request({ url, method, data })", (o = {}) => nyx.request(Object.assign({}, o, { method: o.method || o.type || "GET" }))],
+    getJSON: ["nyx.get(url)", (url, data) => nyx.get(url, data)],
+    each: ["list.forEach((item) => { ... })", (list, fn) => { Array.from(list || []).forEach((v, i) => fn.call(v, i, v)); return list; }],
+    extend: ["Object.assign(target, more)", (...objs) => Object.assign(...objs)],
+    trim: ['text.trim()', (t) => String(t == null ? "" : t).trim()],
+    isArray: ["Array.isArray(value)", (v) => Array.isArray(v)],
+    parseJSON: ["JSON.parse(text)", (t) => JSON.parse(t)],
+  };
+  Object.entries(NYX_HABITS).forEach(([name, [way, run]]) => {
+    if (nyx[name]) return;
+    nyx[name] = function (...args) {
+      if (firstTime("$." + name)) tell("tip", `nyx.${name}() copies jQuery's $.${name}(). In Nyx, use ${way}.`);
+      return run(...args);
+    };
+  });
+
   // Listen to Nyx's own messages (great for showing them on the page). Returns { stop }.
   nyx.listen = function (fn) {
     if (typeof fn !== "function") {
@@ -2102,6 +2192,10 @@
    * automatically; turn that off with nyx.explainErrors = false.
    */
   const JS_ERRORS = [
+    [/^(?:ReferenceError: )?(\$|jQuery) is not defined/, (m) => [`${m[1]} is jQuery's name, and jQuery isn't on this page.`,
+      'With Nyx, write nyx(...) instead: nyx("#menu") rather than $("#menu").']],
+    [/\.(done|fail|always|success|error|then)\(?\.{0,3}\)? is not a function|(?:^|\.)(done|fail|always|success)\b.* is not a function/, (m) => [`.${m[1] || m[2]}() on a request is jQuery's style.`,
+      "Nyx requests use await: try { const data = await nyx.get(url); } catch (error) { ... }"]],
     [/^(?:ReferenceError: )?([\w$]+) is not defined/, (m) => [`"${m[1]}" doesn't exist here.`,
       `Check the spelling (capital letters count), and that you created it with const or let before using it. Text needs quotes: "${m[1]}".`]],
     [/Cannot read propert(?:y|ies) of (undefined|null)(?: \(reading '([^']+)'\))?|can't access property "([^"]+)",? .* is (undefined|null)|(\S+) is (undefined|null)$/, (m) => {

@@ -1224,7 +1224,7 @@ nyx("#c-tasks").append("<li>Read chapter 4</li>");</textarea>
 
   <h3>Good to know</h3>
   <div class="group">
-    <div class="row"><code>.val()</code><span>The same as <code>.value()</code>. It's there for people coming from jQuery.</span></div>
+    <div class="row"><code>.val()</code><span>jQuery's name for <code>.value()</code>. It works, but Nyx reminds you to write <code>.value()</code>. See <a href="#jquery">Coming from jQuery</a>.</span></div>
     <div class="row"><code>.text(old =&gt; old + "!")</code><span>Give <code>.text()</code> a function to change the existing text instead of replacing it.</span></div>
     <div class="row"><code>nyx("&lt;li&gt;New&lt;/li&gt;")</code><span>Another way to make an element from HTML you wrote yourself.</span></div>
     <div class="row"><code>nyx.escape(text)</code><span>Makes a visitor's text safe to put inside an HTML string.</span></div>
@@ -5926,37 +5926,350 @@ count++;</pre>
 </article>
 
 <!-- =============================== JQUERY =============================== -->
-<article class="page" data-page="jquery" data-title="Coming from jQuery" data-group="Reference" data-icon="jquery" data-keys="jquery migrate compare $ ajax getjson ready val">
-  <p class="eyebrow">Reference</p>
+<article class="page" data-page="jquery" data-title="Coming from jQuery" data-group="Reference" data-icon="jquery" data-keys="jquery migrate migration convert compare $ ajax getjson get post ready val each this delay serialize callback done fail deferred noconflict wordpress">
+  <p class="eyebrow">Chapter 17 · Reference</p>
   <h1>Coming from jQuery</h1>
-  <p class="lede">Most jQuery code becomes Nyx code by swapping <code>$</code> for <code>nyx</code>. These are the differences.</p>
+  <p class="lede">Many tutorials, WordPress themes and older websites use <b>jQuery</b>, the library Nyx was inspired by. This chapter shows how jQuery code maps to Nyx, what Nyx does differently on purpose, and how to convert jQuery code you find, step by step.</p>
 
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="jq-same">Same ideas, its own style</button></li>
+      <li><button type="button" data-goto="jq-table">jQuery and Nyx, side by side</button></li>
+      <li><button type="button" data-goto="jq-this">Event handlers: no more $(this)</button></li>
+      <li><button type="button" data-goto="jq-each">.each(): the order is swapped</button></li>
+      <li><button type="button" data-goto="jq-anim">Animation: real times and .done()</button></li>
+      <li><button type="button" data-goto="jq-ajax">AJAX: await instead of callbacks</button></li>
+      <li><button type="button" data-goto="jq-habits">Nyx spots jQuery habits</button></li>
+      <li><button type="button" data-goto="jq-convert">Converting code, step by step</button></li>
+      <li><button type="button" data-goto="jq-out">What Nyx leaves out</button></li>
+      <li><button type="button" data-goto="jq-extra">What Nyx adds</button></li>
+      <li><button type="button" data-goto="jq-both">jQuery and Nyx on the same page</button></li>
+      <li><button type="button" data-goto="jq-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- Same ---------- -->
+  <h2 id="jq-same">Same ideas, its own style</h2>
+  <p>If you know jQuery, you already know how Nyx thinks: find elements, change them, react to events, animate, talk to servers. Here's the same small feature in both:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$(function () {
+  $(".like").on("click", function () {
+    $(this).addClass("liked");
+    $(this).find(".count").text("1");
+    $("#note").fadeIn(400).delay(2000).fadeOut();
+  });
+});</code></pre></div></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx(() =&gt; {
+  nyx(".like").on("click", (event, like) =&gt; {
+    like.addClass("liked");
+    like.find(".count").text("1");
+    nyx("#note").fadeIn("400ms").wait("2 seconds").fadeOut();
+  });
+});</code></pre></div></div>
+  </div>
+  <p>Most lines are nearly the same. The differences are on purpose, to make code easier to read and mistakes easier to find:</p>
+  <ul class="plain">
+    <li><b>The name is <code>nyx</code></b>, not <code>$</code>, so it never clashes with jQuery.</li>
+    <li><b>Times are words</b>: <code>"2 seconds"</code> instead of <code>2000</code>.</li>
+    <li><b>Event handlers get the element ready to use</b>: <code>like.addClass()</code> instead of <code>$(this).addClass()</code>.</li>
+    <li><b>Requests use <code>await</code></b> and give you the data directly.</li>
+    <li><b>Nyx explains mistakes.</b> jQuery stays silent when a selector matches nothing.</li>
+  </ul>
+
+  <!-- ---------- Table ---------- -->
+  <h2 id="jq-table">jQuery and Nyx, side by side</h2>
+  <p>Find the jQuery you know on the left, and its Nyx version on the right. Each group links to its chapter.</p>
+
+  <h3>Starting and finding (<a href="#start">Getting started</a>, <a href="#select">Finding elements</a>)</h3>
   <div class="group">
     <div class="row head"><b>jQuery</b><span>Nyx</span></div>
-    <div class="row"><code>$(document).ready(fn)</code><span><code>nyx(fn)</code></span></div>
-    <div class="row"><code>$("#x")</code><span><code>nyx("#x")</code></span></div>
-    <div class="row"><code>.val()</code><span><code>.value()</code> (<code>.val()</code> also works)</span></div>
-    <div class="row"><code>.length</code><span><code>.count()</code> (<code>.length</code> also works)</span></div>
-    <div class="row"><code>.on("click", function () { $(this) })</code><span><code>.on("click", (event, item) =&gt; { item })</code></span></div>
-    <div class="row"><code>.fadeOut(400)</code><span><code>.fadeOut("400ms")</code> (numbers also work)</span></div>
-    <div class="row"><code>.delay(1000)</code><span><code>.wait("1 second")</code></span></div>
-    <div class="row"><code>.promise().done(fn)</code><span><code>.done(fn)</code></span></div>
-    <div class="row"><code>$.ajax({ url, method, data })</code><span><code>nyx.request({ url, method, data })</code></span></div>
-    <div class="row"><code>$.get(url).done(fn).fail(fn)</code><span><code>try { await nyx.get(url) } catch (e) { }</code></span></div>
-    <div class="row"><code>$.getJSON(url)</code><span><code>nyx.get(url)</code></span></div>
-    <div class="row"><code>$.post(url, data)</code><span><code>nyx.post(url, data)</code> (sends JSON; admin-ajax.php gets form data)</span></div>
-    <div class="row"><code>$("#f").serialize()</code><span><code>nyx("#f").formData()</code></span></div>
-    <div class="row"><code>setTimeout(fn, 2000)</code><span><code>nyx.after("2 seconds", fn)</code></span></div>
-    <div class="row"><code>jQuery.noConflict()</code><span>Not needed: Nyx never uses <code>$</code>. Use <code>nyx.noConflict()</code> only if something else is called <code>nyx</code>.</span></div>
+    <div class="row"><b><code>$(document).ready(fn)</code>, <code>$(fn)</code></b><span><code>nyx(fn)</code></span></div>
+    <div class="row"><code>$("#menu")</code><span><code>nyx("#menu")</code></span></div>
+    <div class="row"><code>$("li").length</code><span><code>nyx("li").count()</code></span></div>
+    <div class="row"><code>if ($("#x").length)</code><span><code>if (nyx("#x").exists())</code></span></div>
+    <div class="row"><b><code>$("li").first()</code>, <code>.last()</code>, <code>.eq(2)</code></b><span>The same: <code>.first()</code>, <code>.last()</code>, <code>.eq(2)</code></span></div>
+    <div class="row"><b><code>$("li")[0]</code>, <code>.get(0)</code></b><span><code>.get()</code>, or <code>.get(0)</code></span></div>
+    <div class="row"><code>.each(function (i, el) { })</code><span><code>.each((item, i) =&gt; { })</code>: the order is swapped (see below).</span></div>
   </div>
 
-  <h2>What's different on purpose</h2>
-  <ul class="plain">
-    <li>Handlers get the element already wrapped, so <code>item.text()</code> works without <code>$(this)</code>.</li>
-    <li>AJAX gives you the data directly and uses <code>async</code>/<code>await</code>, not callbacks.</li>
-    <li>Nyx explains mistakes. jQuery stays silent when a selector matches nothing.</li>
-    <li>Nyx leaves out rarely used parts of jQuery, like <code>$.Deferred</code> and the effects queue API, to stay small and learnable.</li>
-  </ul>
+  <h3>Changing content (<a href="#change">Changing content</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><b><code>.text()</code>, <code>.html()</code></b><span>The same: <code>.text()</code>, <code>.html()</code></span></div>
+    <div class="row"><code>.val()</code><span><code>.value()</code></span></div>
+    <div class="row"><b><code>.attr()</code>, <code>.prop()</code>, <code>.data()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.append()</code>, <code>.prepend()</code>, <code>.before()</code>, <code>.after()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.remove()</code>, <code>.empty()</code>, <code>.clone()</code>, <code>.replaceWith()</code></b><span>The same</span></div>
+    <div class="row"><code>$("&lt;li&gt;").text(name)</code><span><code>nyx.create("li", { text: name })</code>, which is always safe</span></div>
+    <div class="row"><code>$("#f").serialize()</code><span><code>nyx("#f").formData()</code>, an object instead of text</span></div>
+  </div>
+
+  <h3>Styles and visibility (<a href="#style">Styles and visibility</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><b><code>.css()</code>, <code>.addClass()</code>, <code>.removeClass()</code>, <code>.toggleClass()</code>, <code>.hasClass()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.show()</code>, <code>.hide()</code>, <code>.toggle()</code></b><span>The same, but always instant. For a speed, use <code>.fadeIn()</code> or <code>.slideDown()</code>.</span></div>
+    <div class="row"><b><code>.width()</code>, <code>.height()</code>, <code>.offset()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.innerWidth()</code>, <code>.outerWidth()</code></b><span><code>.width()</code>, which measures the whole element</span></div>
+    <div class="row"><code>.position()</code><span><code>.offset()</code></span></div>
+  </div>
+
+  <h3>Events (<a href="#events">Events</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><code>.on("click", function (e) { $(this) })</code><span><code>.on("click", (event, item) =&gt; { item })</code></span></div>
+    <div class="row"><code>.on("click", "li", fn)</code><span>The same: <code>.on("click", "li", (event, li) =&gt; { })</code></span></div>
+    <div class="row"><code>.click(fn)</code><span><code>.on("click", fn)</code> (<code>.click(fn)</code> works too)</span></div>
+    <div class="row"><code>.one()</code><span><code>.once()</code></span></div>
+    <div class="row"><b><code>.off()</code>, <code>.trigger()</code>, <code>.hover()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.bind()</code>, <code>.live()</code>, <code>.delegate()</code></b><span><code>.on()</code></span></div>
+    <div class="row"><code>.keydown(e =&gt; { if (e.key === "Enter") ... })</code><span><code>.key("Enter", fn)</code></span></div>
+  </div>
+
+  <h3>Moving around (<a href="#traverse">Moving around</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><b><code>.parent()</code>, <code>.parents()</code>, <code>.closest()</code>, <code>.children()</code>, <code>.siblings()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.next()</code>, <code>.prev()</code>, <code>.find()</code>, <code>.filter()</code>, <code>.not()</code>, <code>.has()</code>, <code>.is()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.end()</code>, <code>.addBack()</code></b><span>Keep the first list in a variable instead</span></div>
+  </div>
+
+  <h3>Animation (<a href="#animate">Animation</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><code>.fadeOut(400)</code><span><code>.fadeOut("400ms")</code></span></div>
+    <div class="row"><code>.fadeOut("slow")</code><span><code>.fadeOut("600ms")</code>. jQuery's "fast" is <code>"200ms"</code>.</span></div>
+    <div class="row"><code>.fadeOut(400, fn)</code><span><code>.fadeOut("400ms").done(fn)</code></span></div>
+    <div class="row"><code>.delay(1000)</code><span><code>.wait("1 second")</code></span></div>
+    <div class="row"><code>.animate({ left: 100 }, 400)</code><span><code>.animate({ left: "100px" }, "400ms")</code></span></div>
+    <div class="row"><code>.promise().done(fn)</code><span><code>.done(fn)</code></span></div>
+    <div class="row"><code>.stop()</code><span>The same: <code>.stop()</code></span></div>
+  </div>
+
+  <h3>AJAX (<a href="#ajax">Servers and AJAX</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><b><code>$.get(url, fn)</code>, <code>$.getJSON(url, fn)</code></b><span><code>const data = await nyx.get(url);</code></span></div>
+    <div class="row"><code>$.post(url, data, fn)</code><span><code>await nyx.post(url, data, { as: "form" })</code> (see below)</span></div>
+    <div class="row"><code>$.ajax({ url, type, data })</code><span><code>await nyx.request({ url, method, data })</code></span></div>
+    <div class="row"><code>.done(fn).fail(fn)</code><span><code>try { await ... } catch (error) { }</code></span></div>
+    <div class="row"><code>$("#box").load("page.html #part")</code><span>The same: <code>nyx("#box").load("page.html #part")</code></span></div>
+    <div class="row"><b><code>$.ajax({ url: ajaxurl, data: { action } })</code> in WordPress</b><span><code>await nyx.wp.ajax("action", data)</code>, nonce included</span></div>
+  </div>
+
+  <h3>Helpers</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx, or plain JavaScript</span></div>
+    <div class="row"><code>setTimeout(fn, 2000)</code><span><code>nyx.after("2 seconds", fn)</code></span></div>
+    <div class="row"><code>$.each(list, fn)</code><span><code>list.forEach((item) =&gt; { })</code></span></div>
+    <div class="row"><code>$.extend(a, b)</code><span><code>Object.assign(a, b)</code></span></div>
+    <div class="row"><code>$.trim(text)</code><span><code>text.trim()</code></span></div>
+    <div class="row"><code>$.isArray(x)</code><span><code>Array.isArray(x)</code></span></div>
+    <div class="row"><code>$.parseJSON(text)</code><span><code>JSON.parse(text)</code></span></div>
+    <div class="row"><code>jQuery.noConflict()</code><span>Not needed: Nyx never uses <code>$</code></span></div>
+  </div>
+
+  <!-- ---------- This ---------- -->
+  <h2 id="jq-this">Event handlers: no more $(this)</h2>
+  <p>In jQuery, the clicked element is <code>this</code>, and you wrap it as <code>$(this)</code> before using it. Nyx gives your function the element <b>already wrapped</b>, as its second value:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$(".tab").on("click", function (e) {
+  $(this).addClass("active");
+});</code></pre></div>
+      <p class="small-note">Needs <code>function</code>, because arrow functions have no <code>this</code> of their own.</p></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx(".tab").on("click", (event, tab) =&gt; {
+  tab.addClass("active");
+});</code></pre></div>
+      <p class="small-note">Works with arrow functions. Name it after what it is: <code>tab</code>, <code>button</code>, <code>card</code>.</p></div>
+  </div>
+  <p class="hint-line"><code>this</code> still works inside a <code>function () { }</code>, as the plain element, so converted code doesn't break straight away. But <code>(event, item)</code> is clearer.</p>
+
+  <!-- ---------- Each ---------- -->
+  <h2 id="jq-each">.each(): the order is swapped</h2>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>The one that catches everyone</b><p>jQuery's <code>.each()</code> gives you the <b>position first</b>, then the element: <code>function (i, el)</code>. Nyx gives you the <b>item first</b>, already wrapped, then the position: <code>(item, i)</code>. The item is what you need most often, so it comes first.</p></div></div>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$("li").each(function (i, el) {
+  $(el).text((i + 1) + ". " + $(el).text());
+});</code></pre></div></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx("li").each((item, i) =&gt; {
+  item.text((i + 1) + ". " + item.text());
+});</code></pre></div></div>
+  </div>
+
+  <!-- ---------- Anim ---------- -->
+  <h2 id="jq-anim">Animation: real times and .done()</h2>
+  <p>jQuery takes speeds like <code>400</code>, <code>"slow"</code> and <code>"fast"</code>, and a function to run afterwards. Nyx takes times written in words, and <code>.done()</code> for what comes next:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$("#box").fadeOut("slow", function () {
+  $("#msg").show();
+});</code></pre></div></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx("#box").fadeOut("600ms").done(() =&gt; {
+  nyx("#msg").show();
+});</code></pre></div></div>
+  </div>
+  <p>And <code>.show()</code>, <code>.hide()</code> and <code>.toggle()</code> are always instant in Nyx. They don't take a speed: if you want movement, say which kind with <code>.fadeIn()</code> or <code>.slideDown()</code>. This keeps every method doing one thing.</p>
+
+  <!-- ---------- AJAX ---------- -->
+  <h2 id="jq-ajax">AJAX: await instead of callbacks</h2>
+  <p>jQuery passes the server's answer to functions you give it. Nyx gives you the answer with <code>await</code>, so code reads from top to bottom, and errors are caught with <code>try</code> / <code>catch</code>:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$.getJSON("/api/students")
+  .done(function (students) {
+    showList(students);
+  })
+  .fail(function () {
+    alert("Couldn't load");
+  });</code></pre></div></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>try {
+  const students = await nyx.get("/api/students");
+  showList(students);
+} catch (error) {
+  nyx.toast(error.message, "error");
+}</code></pre></div></div>
+  </div>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Sending to PHP? Add { as: "form" }</b><p><code>$.post()</code> sends data the way an HTML form does, which PHP reads as <code>$_POST</code>. <code>nyx.post()</code> sends JSON, which modern servers prefer, but which <code>$_POST</code> can't see. When converting code that talks to PHP, add <code>{ as: "form" }</code>: <code>nyx.post("save.php", data, { as: "form" })</code>. In WordPress, <code>nyx.wp.ajax()</code> does this for you.</p></div></div>
+
+  <!-- ---------- Habits ---------- -->
+  <h2 id="jq-habits">Nyx spots jQuery habits</h2>
+  <p>Old habits are hard to break, so Nyx watches for jQuery code and tells you the Nyx way, once each. The old names still do their job, so your page doesn't break while you learn. Run this jQuery-flavoured code and read the Output:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="jq-name" value="Asha" aria-label="Name"><p id="jq-box">Hello</p></div>
+    <textarea>const name = nyx("#jq-name").val();
+print("Name: " + name);
+
+nyx("#jq-box").fadeOut("slow").delay(1000).fadeIn("fast");
+
+print("Items: " + nyx("#jq-box").size());
+
+nyx("#jq-box").fadeOut(400, () => print("Faded"));</textarea>
+  </div>
+  <p>Nyx also explains the errors jQuery habits cause when jQuery isn't on the page:</p>
+  <div class="group">
+    <div class="row head"><b>JavaScript says</b><span>Nyx adds</span></div>
+    <div class="row"><code>$ is not defined</code><span>$ is jQuery's name, and jQuery isn't on this page. Write <code>nyx("#menu")</code> instead of <code>$("#menu")</code>.</span></div>
+    <div class="row"><code>nyx.get(...).done is not a function</code><span>.done() on a request is jQuery's style. Use <code>await</code> with <code>try</code> / <code>catch</code>.</span></div>
+  </div>
+
+  <!-- ---------- Convert ---------- -->
+  <h2 id="jq-convert">Converting code, step by step</h2>
+  <p>Here's a typical jQuery snippet from a tutorial, an FAQ where clicking a question shows its answer:</p>
+  <div class="code"><pre><code>$(document).ready(function () {
+  $(".question").click(function () {
+    $(this).next(".answer").slideToggle(300);
+    $(this).toggleClass("open");
+  });
+});</code></pre></div>
+  <ol class="explain">
+    <li><b>Replace the ready wrapper</b><span><code>$(document).ready(function () { ... })</code> becomes <code>nyx(() =&gt; { ... })</code>.</span></li>
+    <li><b>Replace <code>$(</code> with <code>nyx(</code></b><span><code>$(".question")</code> becomes <code>nyx(".question")</code>.</span></li>
+    <li><b>Use .on() and the wrapped element</b><span><code>.click(function () { $(this) ... })</code> becomes <code>.on("click", (event, question) =&gt; { question ... })</code>.</span></li>
+    <li><b>Write times in words</b><span><code>slideToggle(300)</code> becomes <code>slideToggle("300ms")</code>.</span></li>
+    <li><b>Run it, and read the console</b><span>Nyx tells you about anything it doesn't recognise.</span></li>
+  </ol>
+  <div class="play" data-play>
+    <div class="play-stage"><p class="jq-question">How do I join the library?</p><p class="answer" hidden>Bring your ID card to the front desk.</p><p class="jq-question">Can I borrow e-books?</p><p class="answer" hidden>Yes, up to three at a time.</p></div>
+    <textarea>nyx(() => {
+  nyx(".jq-question").on("click", (event, question) => {
+    question.next(".answer").slideToggle("300ms");
+    question.toggleClass("open");
+  });
+});</textarea>
+  </div>
+
+  <!-- ---------- Out ---------- -->
+  <h2 id="jq-out">What Nyx leaves out</h2>
+  <p>Nyx is smaller than jQuery on purpose, so there's less to learn. These parts of jQuery have no Nyx version, because modern JavaScript already does them well:</p>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Use instead</span></div>
+    <div class="row"><b><code>$.Deferred()</code>, <code>$.when()</code></b><span>Promises with <code>await</code>, or <code>Promise.all([...])</code> to wait for several things.</span></div>
+    <div class="row"><b><code>$.each()</code>, <code>$.map()</code>, <code>$.grep()</code></b><span>A list's own <code>.forEach()</code>, <code>.map()</code> and <code>.filter()</code>.</span></div>
+    <div class="row"><b><code>.queue()</code>, <code>.dequeue()</code></b><span>Nyx chains animations for you: <code>.fadeOut().wait("1 second").fadeIn()</code>.</span></div>
+    <div class="row"><b>Event names like <code>"click.menu"</code></b><span>Keep the function in a variable and remove it with <code>.off("click", fn)</code>.</span></div>
+    <div class="row"><b>jQuery plugins</b><span>They need jQuery. Keep jQuery for them; Nyx works alongside it.</span></div>
+  </div>
+
+  <!-- ---------- Extra ---------- -->
+  <h2 id="jq-extra">What Nyx adds</h2>
+  <p>Nyx also has tools jQuery doesn't, for things real websites need every day:</p>
+  <div class="group">
+    <div class="row head"><b>Nyx</b><span>What it does</span></div>
+    <div class="row"><b>Friendly errors</b><span>Explains mistakes, with the file and line. <a href="#mistakes">Finding and fixing mistakes</a></span></div>
+    <div class="row"><b><code>.pick()</code>, <code>.picker()</code>, <code>.markCurrent()</code></b><span>The "active" item in menus and tabs. <a href="#events">Events</a></span></div>
+    <div class="row"><b><code>.busy()</code>, <code>{ latest }</code>, <code>{ retry }</code></b><span>Safer requests. <a href="#ajax">Servers and AJAX</a></span></div>
+    <div class="row"><code>nyx.wp</code><span>WordPress AJAX and REST, with nonces. <a href="#wordpress">Using Nyx in WordPress</a></span></div>
+    <div class="row"><b><code>nyx.after()</code>, <code>nyx.every()</code>, <code>nyx.countdown()</code></b><span>Timers in words. <a href="#time">Timers and delays</a></span></div>
+    <div class="row"><b><code>nyx.money()</code>, <code>nyx.date()</code>, <code>nyx.ago()</code>, <code>nyx.plural()</code></b><span>Formatting for every country. <a href="#format">Formatting</a></span></div>
+    <div class="row"><b><code>nyx.remember()</code>, <code>nyx.state()</code></b><span>Saving data, and state with undo. <a href="#state">Saving data and smart state</a></span></div>
+    <div class="row"><code>nyx.check()</code><span>Form checking with short rules. <a href="#forms">Checking forms</a></span></div>
+    <div class="row"><code>nyx.search()</code><span>Search that forgives typos. <a href="#search">Searching lists</a></span></div>
+    <div class="row"><b><code>nyx.toast()</code>, <code>nyx.copy()</code>, <code>nyx.shortcut()</code>, <code>nyx.chart()</code></b><span>Everyday helpers. <a href="#helpers">Everyday helpers</a></span></div>
+  </div>
+
+  <!-- ---------- Both ---------- -->
+  <h2 id="jq-both">jQuery and Nyx on the same page</h2>
+  <p>You don't have to convert everything at once. Nyx never touches <code>$</code> or <code>jQuery</code>, so both can be loaded on the same page, which is common in WordPress, where many themes and plugins need jQuery. Write new code with Nyx and convert old code when you have time.</p>
+  <div class="code" data-lang="html"><pre><code>&lt;script src="jquery.min.js"&gt;&lt;/script&gt;
+&lt;script src="nyx.js"&gt;&lt;/script&gt;
+&lt;script src="old-slider.js"&gt;&lt;/script&gt;   &lt;!-- still uses $ --&gt;
+&lt;script src="site.js"&gt;&lt;/script&gt;         &lt;!-- your new Nyx code --&gt;</code></pre></div>
+  <p class="hint-line">If something else on the page already uses the name <code>nyx</code>, write <code>const N = nyx.noConflict();</code> and use <code>N(...)</code> instead.</p>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="jq-exercise">Exercise</h2>
+  <p>Convert each line of jQuery to Nyx. Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. <code>$("#menu").hide();</code></p>
+      <pre class="ex-code"><input aria-label="Answer 1" data-answer="nyx">("#menu").hide();</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. <code>const name = $("#name").val();</code></p>
+      <pre class="ex-code">const name = nyx("#name").<input aria-label="Answer 2" data-answer="value">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. <code>$(".tab").on("click", function () { $(this).addClass("active"); });</code></p>
+      <pre class="ex-code">nyx(".tab").on("click", (event, <input aria-label="Answer 3" data-answer="tab">) => { tab.addClass("active"); });</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. <code>$("#note").fadeIn().delay(2000).fadeOut();</code></p>
+      <pre class="ex-code">nyx("#note").fadeIn().<input aria-label="Answer 4" data-answer="wait">("2 seconds").fadeOut();</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. <code>$("#box").fadeOut(400, showNext);</code></p>
+      <pre class="ex-code">nyx("#box").fadeOut("400ms").<input aria-label="Answer 5" data-answer="done">(showNext);</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. <code>$.getJSON("/api/posts", function (posts) { ... });</code></p>
+      <pre class="ex-code">const posts = <input aria-label="Answer 6" data-answer="await"> nyx.get("/api/posts");</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. <code>$("li").each(function (i, el) { ... });</code></p>
+      <pre class="ex-code">nyx("li").each((<input aria-label="Answer 7" data-answer="item, i|li, i">) => { ... });</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Most jQuery becomes Nyx by writing <code>nyx</code> instead of <code>$</code>. Many method names are the same.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Handlers get the element wrapped: <code>(event, item)</code> instead of <code>$(this)</code>.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span><code>.each((item, i) =&gt; ...)</code>: the item comes first, unlike jQuery.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Times are words (<code>"400ms"</code>), and <code>.done()</code> runs code after an animation.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Requests use <code>await</code> and <code>try</code> / <code>catch</code>. Add <code>{ as: "form" }</code> when PHP reads <code>$_POST</code>.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Nyx points out jQuery habits, and works next to jQuery on the same page.</span></div>
+  </div>
 </article>
 
       <nav class="pager" id="pager" aria-label="Previous and next topic"></nav>
