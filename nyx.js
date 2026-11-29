@@ -287,12 +287,18 @@
         const el = this.elements[0];
         if (!el) return "";
         if (el.type === "checkbox") return el.checked;
+        // A file box: the chosen File (or a list of them), not the browser's fake "C:\fakepath\..." text
+        if (el.type === "file") return el.multiple ? Array.from(el.files || []) : (el.files && el.files[0]) || null;
         if (el.multiple) return Array.from(el.selectedOptions).map((o) => o.value);
         return el.value;
       }
       return this.each(function () {
         if (this.type === "checkbox") this.checked = !!v;
-        else this.value = v;
+        else if (this.type === "file") {
+          // Browsers only let the visitor pick files. Code can only clear the choice.
+          if (v === "" || v === null) this.value = "";
+          else tell("warn", "A file box can't be filled in by code.", 'Browsers only let the visitor choose a file. You can clear it with .value("").');
+        } else this.value = v;
       });
     }
     val(v) { return this.value(v); } // same as .value(), for people coming from jQuery

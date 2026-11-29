@@ -69,6 +69,9 @@ server.listen(0, async () => {
     ok(nyx(".b").prev().attr("id") === "bb" && nyx(".b").next().attr("id") === "ba", "before/after");
     ok(nyx("#btn").data("post") === 12 && nyx("#btn").data("info").a === 1, "data parse");
     ok(nyx("[name=agree]").value() === true, "checkbox value");
+    nyx("body").append('<input type="file" id="pick"><input type="file" id="picks" multiple>');
+    ok(nyx("#pick").value() === null && Array.isArray(nyx("#picks").value()) && nyx("#picks").value().length === 0, "file value");
+    nyx("#pick").value(""); ok(nyx("#pick").value() === null, "file clear");
 
     nyx("#box").hide(); ok(w.getComputedStyle(nyx("#box").get()).display === "none", "hide");
     nyx("#box").show(); ok(nyx("#box").get().style.display === "flex", "show restores flex");

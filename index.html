@@ -860,46 +860,316 @@ nyx(".medal").eq(1).css("background", "#e5e5ea");</textarea>
 </article>
 
 <!-- =============================== CHANGE =============================== -->
-<article class="page" data-page="change" data-title="Changing content" data-group="Basics" data-icon="change" data-keys="text html value val attr data prop append prepend before after remove empty clone create escape">
-  <p class="eyebrow">Basics</p>
+<article class="page" data-page="change" data-title="Changing content" data-group="Basics" data-icon="change" data-keys="text html value val attr data prop append prepend before after remove empty clone create escape replace form input src href">
+  <p class="eyebrow">Chapter 3 · Basics</p>
   <h1>Changing content</h1>
-  <p class="lede">Read and change text, form values and attributes, and add or remove elements.</p>
+  <p class="lede">Now that you can find elements, it's time to change them. In this chapter you'll learn how to read and change text, form fields and attributes, and how to add and remove elements on the page.</p>
 
-  <h2>Text, values and attributes</h2>
-  <p>Call a method with nothing inside the brackets to <b>read</b>. Put a value inside to <b>change</b>.</p>
-  <div class="group">
-    <div class="row"><code>.text()</code> / <code>.text("Hi")</code><span>Plain text. Safe for anything a user typed.</span></div>
-    <div class="row"><code>.html("&lt;b&gt;Hi&lt;/b&gt;")</code><span>HTML. Only use with HTML you wrote yourself.</span></div>
-    <div class="row"><code>.value()</code> / <code>.value("Asha")</code><span>What's in an input, select or textarea. Checkboxes give <code>true</code> or <code>false</code>.</span></div>
-    <div class="row"><code>.attr("href", "/home")</code><span>Any attribute. Pass <code>null</code> to remove it.</span></div>
-    <div class="row"><code>.data("price")</code><span>Reads <code>data-price="499"</code> as the number <code>499</code>.</span></div>
-    <div class="row"><code>.prop("checked", true)</code><span>A live property of the element.</span></div>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="c-rule">One rule: read or change</button></li>
+      <li><button type="button" data-goto="c-text">Changing text</button></li>
+      <li><button type="button" data-goto="c-html">Changing HTML</button></li>
+      <li><button type="button" data-goto="c-value">Form fields</button></li>
+      <li><button type="button" data-goto="c-attr">Attributes</button></li>
+      <li><button type="button" data-goto="c-data">Storing data on an element</button></li>
+      <li><button type="button" data-goto="c-add">Adding new elements</button></li>
+      <li><button type="button" data-goto="c-create">Building elements safely</button></li>
+      <li><button type="button" data-goto="c-remove">Removing elements</button></li>
+      <li><button type="button" data-goto="c-together">Putting it together</button></li>
+      <li><button type="button" data-goto="c-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="c-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- Rule ---------- -->
+  <h2 id="c-rule">One rule: read or change</h2>
+  <p>Most methods in this chapter work in two ways, and the brackets tell Nyx which one you want:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">Empty brackets: read</p>
+      <div class="code"><pre><code>nyx("#name").text()</code></pre></div>
+      <p class="small-note">Gives you the text that's there now.</p></div>
+    <div><p class="mini-label">Something inside: change</p>
+      <div class="code"><pre><code>nyx("#name").text("Asha")</code></pre></div>
+      <p class="small-note">Replaces the text with <code>Asha</code>.</p></div>
   </div>
+  <p>Remember this once and it works for <code>.text()</code>, <code>.html()</code>, <code>.value()</code>, <code>.attr()</code> and <code>.data()</code>.</p>
 
-  <h2>Adding and removing</h2>
-  <div class="group">
-    <div class="row"><code>.append(...)</code><span>Add inside, at the end.</span></div>
-    <div class="row"><code>.prepend(...)</code><span>Add inside, at the start.</span></div>
-    <div class="row"><code>.before(...)</code> <code>.after(...)</code><span>Add next to it, outside.</span></div>
-    <div class="row"><code>.replaceWith(...)</code><span>Swap it for something else.</span></div>
-    <div class="row"><code>.remove()</code><span>Take it off the page.</span></div>
-    <div class="row"><code>.empty()</code><span>Remove everything inside it.</span></div>
-    <div class="row"><code>.clone()</code><span>Make a copy.</span></div>
-    <div class="row"><code>nyx.create("li", { text: "Hi" })</code><span>Build a new element safely. Any option becomes an attribute.</span></div>
-  </div>
-
-  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Never put user input into .html()</b><p>Someone could type HTML that runs code on your page. Use <code>.text()</code> or <code>nyx.create()</code>. If you must build HTML, wrap user values in <code>nyx.escape()</code>.</p></div></div>
-
-  <h2>Try it: a to-do list</h2>
+  <!-- ---------- Text ---------- -->
+  <h2 id="c-text">Changing text</h2>
+  <p><code>.text()</code> reads or changes the words inside an element. It's the method you'll use most.</p>
   <div class="play" data-play>
-    <div class="play-stage"><div class="row-btns"><input id="todo" value="Revise chapter 4" aria-label="New task" style="flex:1;width:auto"><button id="add">Add</button></div><ul id="todos"><li>Buy a notebook</li></ul></div>
-    <textarea>nyx("#add").on("click", () => {
-  const task = nyx("#todo").value();
+    <div class="play-stage"><h3 id="c-welcome">Welcome, guest</h3><p id="c-status">You have 0 new messages.</p></div>
+    <textarea>// Read the text
+print(nyx("#c-welcome").text());
+
+// Change the text
+nyx("#c-welcome").text("Welcome, Asha");
+nyx("#c-status").text("You have 3 new messages.");</textarea>
+  </div>
+  <p class="hint-line">The first line shows the old text in the Output. The next two lines change what's on the page.</p>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>.text() always shows exactly what you give it</b><p>If you write <code>.text("&lt;b&gt;Hi&lt;/b&gt;")</code>, the page shows those characters, angle brackets and all. It never turns them into bold text. That makes <code>.text()</code> safe for anything a visitor typed.</p></div></div>
+
+  <!-- ---------- HTML ---------- -->
+  <h2 id="c-html">Changing HTML</h2>
+  <p>When you want tags to <b>work</b>, like bold text or a link, use <code>.html()</code> instead.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="c-note">Homework is due on Friday.</p></div>
+    <textarea>nyx("#c-note").html("Homework is due on <b>Monday</b>.");</textarea>
+  </div>
+  <p class="hint-line">Change <code>.html</code> to <code>.text</code> and run it again. See the difference?</p>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Never put a visitor's typing into .html()</b><p>If someone types HTML into a box on your page and you pass it to <code>.html()</code>, their HTML runs on your page. It can even run code. Use <code>.html()</code> only with HTML <b>you</b> wrote. For anything a visitor typed, use <code>.text()</code>.</p></div></div>
+
+  <!-- ---------- Value ---------- -->
+  <h2 id="c-value">Form fields</h2>
+  <p>Text boxes, dropdowns and checkboxes don't have text inside them in the usual way. To read or fill them, use <code>.value()</code>.</p>
+  <div class="group">
+    <div class="row head"><b>Field</b><span>What .value() gives you</span></div>
+    <div class="row"><code>&lt;input type="button"&gt;</code><span>Its <code>value</code> attribute, which is also the words on the button.</span></div>
+    <div class="row"><code>&lt;input type="checkbox"&gt;</code><span><code>true</code> if it's ticked, <code>false</code> if not.</span></div>
+    <div class="row"><code>&lt;input type="color"&gt;</code><span>The chosen colour as a hex code: <code>"#ff8800"</code>.</span></div>
+    <div class="row"><code>&lt;input type="date"&gt;</code><span>The date as text, year first: <code>"2026-11-29"</code>.</span></div>
+    <div class="row"><code>&lt;input type="datetime-local"&gt;</code><span>Date and time as text, joined by a <code>T</code>: <code>"2026-11-29T14:30"</code>.</span></div>
+    <div class="row"><code>&lt;input type="email"&gt;</code><span>What's typed, as text: <code>"asha@example.com"</code>.</span></div>
+    <div class="row"><code>&lt;input type="file"&gt;</code><span>The chosen file, or <code>null</code> if none. With <code>multiple</code>, a list of files. See <button type="button" class="link" data-goto="c-files">File boxes</button> below.</span></div>
+    <div class="row"><code>&lt;input type="hidden"&gt;</code><span>Its <code>value</code> attribute. Visitors can't see it, but your code can read and change it.</span></div>
+    <div class="row"><code>&lt;input type="image"&gt;</code><span>Its <code>value</code> attribute, usually empty. It's a picture used as a submit button.</span></div>
+    <div class="row"><code>&lt;input type="month"&gt;</code><span>Year and month as text: <code>"2026-11"</code>.</span></div>
+    <div class="row"><code>&lt;input type="number"&gt;</code><span>The number, but as text: <code>"42"</code>. See the note below.</span></div>
+    <div class="row"><code>&lt;input type="password"&gt;</code><span>What's typed, as text, even though the page shows dots.</span></div>
+    <div class="row"><code>&lt;input type="radio"&gt;</code><span>Ask for the chosen one in the group: <code>nyx("[name=size]:checked").value()</code>. Without <code>:checked</code> you get the first radio's value, even if it isn't chosen.</span></div>
+    <div class="row"><code>&lt;input type="range"&gt;</code><span>Where the slider is, as text: <code>"75"</code>.</span></div>
+    <div class="row"><code>&lt;input type="reset"&gt;</code><span>Its <code>value</code> attribute, the words on the button.</span></div>
+    <div class="row"><code>&lt;input type="search"&gt;</code><span>What's typed, as text.</span></div>
+    <div class="row"><code>&lt;input type="submit"&gt;</code><span>Its <code>value</code> attribute, the words on the button.</span></div>
+    <div class="row"><code>&lt;input type="tel"&gt;</code><span>What's typed, as text: <code>"+91 98300 12345"</code>. It stays text, so a leading <code>0</code> or <code>+</code> is kept.</span></div>
+    <div class="row"><code>&lt;input type="text"&gt;</code><span>What's typed, as text. A plain <code>&lt;input&gt;</code> with no type works the same way.</span></div>
+    <div class="row"><code>&lt;input type="time"&gt;</code><span>The time as text, 24-hour clock: <code>"14:30"</code>.</span></div>
+    <div class="row"><code>&lt;input type="url"&gt;</code><span>What's typed, as text: <code>"https://example.com"</code>.</span></div>
+    <div class="row"><code>&lt;input type="week"&gt;</code><span>Year and week number as text: <code>"2026-W48"</code>.</span></div>
+    <div class="row"><code>&lt;textarea&gt;</code><span>Everything typed in the big box, as text, including new lines.</span></div>
+    <div class="row"><code>&lt;select&gt;</code><span>The <code>value</code> of the chosen <code>&lt;option&gt;</code>.</span></div>
+    <div class="row"><code>&lt;select multiple&gt;</code><span>A list (an array) of every chosen value: <code>["maths", "art"]</code>.</span></div>
+  </div>
+  <p class="hint-line">An empty box gives empty text: <code>""</code>. Date and time boxes always give the same year-first format, whatever the visitor's computer shows on screen.</p>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Numbers come back as text</b><p>Even from a number box, <code>.value()</code> gives you text like <code>"42"</code>. Before doing maths, turn it into a real number with <code>Number()</code>: <code>Number(nyx("#age").value()) + 1</code> gives <code>43</code>. Without it, <code>"42" + 1</code> gives <code>"421"</code>.</p></div></div>
+  <p>Press <b>Run</b> first. Then type your name in the box and click <b>Say hello</b>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="c-name" placeholder="Type your name" aria-label="Your name"><button id="c-hello">Say hello</button><p id="c-greet">…</p></div>
+    <textarea>nyx("#c-hello").on("click", () => {
+  const name = nyx("#c-name").value();
+  nyx("#c-greet").text("Hello, " + name + "!");
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>const name = nyx("#c-name").value();</code><span>Read what's typed in the box and keep it in a <b>variable</b> called <code>name</code>. A variable is a labelled box for a value, so you can use it on the next line.</span></li>
+    <li><code>"Hello, " + name + "!"</code><span>The <code>+</code> joins pieces of text together. If <code>name</code> is <code>Asha</code>, this becomes <code>Hello, Asha!</code>.</span></li>
+  </ol>
+  <p>To fill a field, put the value inside the brackets: <code>nyx("#c-name").value("Ravi")</code>. To empty it, give it empty quotes: <code>.value("")</code>. For a checkbox, use <code>.value(true)</code> to tick it and <code>.value(false)</code> to untick it.</p>
+
+  <h3 id="c-files">File boxes</h3>
+  <p>An <code>&lt;input type="file"&gt;</code> lets a visitor choose a file from their computer. <code>.value()</code> gives you the chosen <b>file</b> itself, with useful facts about it:</p>
+  <div class="group">
+    <div class="row"><code>file.name</code><span>The file's name: <code>"homework.pdf"</code>.</span></div>
+    <div class="row"><code>file.size</code><span>Its size in bytes. Divide by <code>1024</code> for kilobytes (KB).</span></div>
+    <div class="row"><code>file.type</code><span>What kind of file it is: <code>"image/png"</code>, <code>"application/pdf"</code>.</span></div>
+  </div>
+  <p>Press <b>Run</b>, choose any file, then click <b>Check file</b>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input type="file" id="c-upload" aria-label="Choose a file"><button id="c-check">Check file</button></div>
+    <textarea>nyx("#c-check").on("click", () => {
+  const file = nyx("#c-upload").value();
+
+  if (file === null) {
+    print("No file chosen yet.");
+    return;
+  }
+
+  print("Name:", file.name);
+  print("Size:", Math.round(file.size / 1024) + " KB");
+  print("Type:", file.type);
+});</textarea>
+  </div>
+  <p class="hint-line">Nothing is uploaded: the file stays on your computer. Sending it to a server is covered in <a href="#ajax">Servers and AJAX</a>.</p>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Code can't choose a file</b><p>For safety, browsers only let the visitor pick files. <code>.value("")</code> clears the choice, but you can't put a file in the box with code. If you try, Nyx explains why in the console. Add <code>multiple</code> to the tag to let visitors pick several files; <code>.value()</code> then gives you a list of them.</p></div></div>
+
+  <!-- ---------- Attr ---------- -->
+  <h2 id="c-attr">Attributes</h2>
+  <p>Attributes are the settings written inside a tag: the <code>src</code> of an image, the <code>href</code> of a link, the <code>placeholder</code> of a box. Read or change any of them with <code>.attr()</code>.</p>
+  <div class="syntax">
+    <span class="syn-part"><code>.attr(</code><small>Change an attribute</small></span>
+    <span class="syn-part"><code>"href"</code><small>Which one</small></span>
+    <span class="syn-part"><code>, "/home"</code><small>Its new value</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><a id="c-link" href="https://example.com">Open the class timetable</a><input id="c-search" placeholder="Search" aria-label="Search"></div>
+    <textarea>print(nyx("#c-link").attr("href"));
+
+nyx("#c-link").attr("href", "https://example.com/timetable");
+nyx("#c-search").attr("placeholder", "Search for a subject…");</textarea>
+  </div>
+  <h3>Changing several at once, and removing</h3>
+  <div class="code"><pre><code>// Several at once: put them in { } curly brackets
+nyx("#c-photo").attr({ src: "asha.jpg", alt: "Asha smiling" });
+
+// Remove an attribute
+nyx("#c-link").removeAttr("target");</code></pre></div>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Switching buttons on and off</b><p>To disable a button so it can't be clicked, use <code>.prop("disabled", true)</code>. Use <code>false</code> to switch it back on. You'll use this a lot with forms.</p></div></div>
+
+  <!-- ---------- Data ---------- -->
+  <h2 id="c-data">Storing data on an element</h2>
+  <p>You can make up your own attributes, as long as they start with <code>data-</code>. They're a handy place to keep extra facts about an element, like a price or an id, without showing them on the page.</p>
+  <div class="code" data-lang="html"><pre><code>&lt;li id="c-pen" data-price="20" data-stock="15"&gt;Gel pen&lt;/li&gt;</code></pre></div>
+  <p>Read them with <code>.data()</code>, using the name after <code>data-</code>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul><li id="c-pen" data-price="20" data-stock="15">Gel pen</li></ul></div>
+    <textarea>const price = nyx("#c-pen").data("price");
+
+print("Price:", price);
+print("Price of 3 pens:", price * 3);</textarea>
+  </div>
+  <p class="hint-line">Nyx turns <code>"20"</code> into the number <code>20</code> for you, so maths like <code>price * 3</code> just works. (<code>*</code> means multiply.)</p>
+
+  <!-- ---------- Add ---------- -->
+  <h2 id="c-add">Adding new elements</h2>
+  <p>Four methods add new content. The only difference is <b>where</b> it goes, compared with the element you found:</p>
+  <div class="code" data-lang="html"><pre><code>&lt;!-- .before() puts it here --&gt;
+&lt;ul id="list"&gt;
+  &lt;!-- .prepend() puts it here --&gt;
+  &lt;li&gt;Maths&lt;/li&gt;
+  &lt;li&gt;Science&lt;/li&gt;
+  &lt;!-- .append() puts it here --&gt;
+&lt;/ul&gt;
+&lt;!-- .after() puts it here --&gt;</code></pre></div>
+  <div class="group">
+    <div class="row"><code>.append(...)</code><span>Inside, at the <b>end</b>. The one you'll use most, for example to add an item to a list.</span></div>
+    <div class="row"><code>.prepend(...)</code><span>Inside, at the <b>start</b>. Good for "newest first" lists.</span></div>
+    <div class="row"><code>.before(...)</code><span>Outside, just before it.</span></div>
+    <div class="row"><code>.after(...)</code><span>Outside, just after it.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Subjects:</p><ul id="c-subjects"><li>Maths</li><li>Science</li></ul></div>
+    <textarea>nyx("#c-subjects").append("<li>English</li>");
+nyx("#c-subjects").prepend("<li>History</li>");</textarea>
+  </div>
+  <p class="hint-line">Try <code>.before("&lt;p&gt;New term!&lt;/p&gt;")</code> or <code>.after(...)</code> on <code>#c-subjects</code> too.</p>
+
+  <!-- ---------- Create ---------- -->
+  <h2 id="c-create">Building elements safely</h2>
+  <p>Writing HTML in a string, like <code>"&lt;li&gt;English&lt;/li&gt;"</code>, is fine when you typed it yourself. But when the text comes from a visitor, build the element with <code>nyx.create()</code> instead. It always treats the text as plain text, so it's always safe.</p>
+  <div class="code"><pre><code>nyx.create("li", { text: "English" })</code></pre></div>
+  <ol class="explain">
+    <li><code>nyx.create(</code><span>Make a brand-new element. It isn't on the page yet.</span></li>
+    <li><code>"li"</code><span>What kind of element: here, a list item.</span></li>
+    <li><code>{ text: "English" }</code><span>Its settings, in curly brackets. <code>text</code> is what goes inside it. Anything else, like <code>class: "done"</code>, becomes an attribute.</span></li>
+  </ol>
+  <p>Then add it to the page with <code>.append()</code> or any of the other three:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="c-chat"><li>Ravi: Is the test tomorrow?</li></ul></div>
+    <textarea>const message = "Asha: Yes! <b>Revise chapter 4</b>";
+
+nyx("#c-chat").append(nyx.create("li", { text: message, class: "new" }));</textarea>
+  </div>
+  <p class="hint-line">The <code>&lt;b&gt;</code> tags show up as plain characters, so a visitor can't sneak HTML onto your page.</p>
+
+  <!-- ---------- Remove ---------- -->
+  <h2 id="c-remove">Removing elements</h2>
+  <div class="group">
+    <div class="row"><code>.remove()</code><span>Take the element off the page completely.</span></div>
+    <div class="row"><code>.empty()</code><span>Keep the element but delete everything <b>inside</b> it.</span></div>
+    <div class="row"><code>.replaceWith(...)</code><span>Swap the element for something new.</span></div>
+    <div class="row"><code>.clone()</code><span>Make a copy, which you can then add somewhere with <code>.append()</code>.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="c-banner" class="demo-card">School closes early today!</div><ul id="c-tasks"><li>Read chapter 1</li><li>Read chapter 2</li><li>Read chapter 3</li></ul></div>
+    <textarea>nyx("#c-banner").remove();
+nyx("#c-tasks").empty();
+nyx("#c-tasks").append("<li>Read chapter 4</li>");</textarea>
+  </div>
+  <p class="hint-line">The banner is gone completely. The list was emptied but is still there, so we could add a new item to it.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="c-together">Putting it together</h2>
+  <p>Here's everything from this chapter working together: a small to-do list. Press <b>Run</b>, then type a task and click <b>Add</b>.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><input id="c-todo" value="Revise chapter 4" aria-label="New task" style="flex:1;width:auto"><button id="c-add-btn">Add</button></div><ul id="c-todos"><li>Buy a notebook</li></ul></div>
+    <textarea>nyx("#c-add-btn").on("click", () => {
+  const task = nyx("#c-todo").value();
   if (task === "") return;
 
-  nyx("#todos").append(nyx.create("li", { text: task }));
-  nyx("#todo").value("").focus();
+  nyx("#c-todos").append(nyx.create("li", { text: task }));
+  nyx("#c-todo").value("");
 });</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>const task = nyx("#c-todo").value();</code><span>Read what's typed in the box.</span></li>
+    <li><code>if (task === "") return;</code><span>If the box is empty, stop here. <code>===</code> means "is exactly equal to", and <code>return</code> means "stop".</span></li>
+    <li><code>nyx("#c-todos").append(nyx.create("li", { text: task }));</code><span>Build a new list item with the task as its text and add it to the end of the list.</span></li>
+    <li><code>nyx("#c-todo").value("");</code><span>Empty the box, ready for the next task.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="c-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><code>nyx("#name").text</code><span>Forgot the brackets, so nothing happens. Methods always need <code>()</code>: <code>.text()</code>.</span></div>
+    <div class="row"><code>nyx("#box").text()</code> on an input<span>Text boxes have no text inside them. Use <code>.value()</code> to read what's typed.</span></div>
+    <div class="row"><code>.html(whatTheyTyped)</code><span>Unsafe. Use <code>.text()</code>, or <code>nyx.create("li", { text: ... })</code>.</span></div>
+    <div class="row"><code>.attr("src")</code> expecting a change<span>With one value, <code>.attr()</code> only reads. Give it two: <code>.attr("src", "new.jpg")</code>.</span></div>
+    <div class="row"><code>.data("data-price")</code><span>Leave out <code>data-</code>. Write <code>.data("price")</code>.</span></div>
+  </div>
+
+  <h3>Good to know</h3>
+  <div class="group">
+    <div class="row"><code>.val()</code><span>The same as <code>.value()</code>. It's there for people coming from jQuery.</span></div>
+    <div class="row"><code>.text(old =&gt; old + "!")</code><span>Give <code>.text()</code> a function to change the existing text instead of replacing it.</span></div>
+    <div class="row"><code>nyx("&lt;li&gt;New&lt;/li&gt;")</code><span>Another way to make an element from HTML you wrote yourself.</span></div>
+    <div class="row"><code>nyx.escape(text)</code><span>Makes a visitor's text safe to put inside an HTML string.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="c-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Change the text of <code>#title</code> to <code>Results</code>.</p>
+      <pre class="ex-code">nyx("#title").<input aria-label="Answer 1" data-answer="text">("Results");</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Read what's typed in the box <code>#email</code>.</p>
+      <pre class="ex-code">const email = nyx("#email").<input aria-label="Answer 2" data-answer="value|val">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Change the <code>src</code> of the image <code>#photo</code> to <code>cat.jpg</code>.</p>
+      <pre class="ex-code">nyx("#photo").attr("<input aria-label="Answer 3" data-answer="src">", "cat.jpg");</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Add a new item to the <b>end</b> of the list <code>#menu</code>.</p>
+      <pre class="ex-code">nyx("#menu").<input aria-label="Answer 4" data-answer="append">("&lt;li&gt;Contact&lt;/li&gt;");</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Take <code>#popup</code> off the page.</p>
+      <pre class="ex-code">nyx("#popup").<input aria-label="Answer 5" data-answer="remove">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Safely build a list item whose text is what the visitor typed.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 6" data-answer="create">("li", { text: typed });</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Empty brackets <b>read</b>. A value inside the brackets <b>changes</b>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.text()</code> for words, <code>.html()</code> only for HTML you wrote yourself.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.value()</code> reads and fills form fields.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.attr("name", "value")</code> changes any attribute. <code>.data("name")</code> reads <code>data-</code> attributes.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.append()</code> adds inside at the end, <code>.prepend()</code> at the start, <code>.before()</code> and <code>.after()</code> outside.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Use <code>nyx.create()</code> for anything a visitor typed.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.remove()</code> deletes an element. <code>.empty()</code> deletes what's inside it.</span></div>
   </div>
 </article>
 
@@ -1672,8 +1942,9 @@ nyx(() => {
       };
       const attrs = (text) => paint(text, /([\w:-]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'>]+))?/g, (m, name, eq, value) =>
         `<span class="t-attr">${esc(name)}</span>` + (eq ? esc(eq) + `<span class="t-s">${esc(value)}</span>` : ""));
-      return paint(src, /<(\/|!)?([\w-]+)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g, (m, open, tag, rest, close) =>
-        esc("<" + (open || "")) + `<span class="t-tag">${esc(tag)}</span>` + attrs(rest) + esc(close + ">"));
+      return paint(src, /(<!--[\s\S]*?-->)|<(\/|!)?([\w-]+)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g, (m, comment, open, tag, rest, close) =>
+        comment ? `<span class="t-c">${esc(comment)}</span>`
+          : esc("<" + (open || "")) + `<span class="t-tag">${esc(tag)}</span>` + attrs(rest) + esc(close + ">"));
     }
     const kw = lang === "php"
       ? "function|return|if|else|array|echo|new|isset|true|false|null|add_action|add_filter"
