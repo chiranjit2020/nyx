@@ -2418,93 +2418,432 @@ nyx("#a-skip").on("click", () => {
 </article>
 
 <!-- =============================== AJAX =============================== -->
-<article class="page" data-page="ajax" data-title="Servers and AJAX" data-group="Core" data-icon="ajax" data-keys="fetch get post put patch delete request load json api server timeout retry cache latest busy send form error">
-  <p class="eyebrow">Core</p>
+<article class="page" data-page="ajax" data-title="Servers and AJAX" data-group="Core" data-icon="ajax" data-keys="ajax server fetch get post put patch delete request load json api await async try catch error timeout retry cache latest busy send form upload file formdata">
+  <p class="eyebrow">Chapter 8 · Core</p>
   <h1>Talking to servers</h1>
-  <p class="lede">Load data and send it without reloading the page. Nyx is built on the browser's <code>fetch</code>, gives you the data directly, and explains failed requests in plain English.</p>
+  <p class="lede">Most real websites load and save data while you use them: new messages appear, a "Like" is saved, search results show up as you type, all without the page reloading. In this chapter you'll learn how to load data from a server, send data to it, upload files, and handle things going wrong.</p>
 
-  <h2>Load data</h2>
-  <div class="code"><pre><code>const students = await nyx.get("/api/students");
-const page2    = await nyx.get("/api/students", { page: 2 });   // adds ?page=2</code></pre></div>
-  <p>JSON is turned into objects and arrays for you. Anything else comes back as text.</p>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="x-what">What is a server, and what is AJAX?</button></li>
+      <li><button type="button" data-goto="x-json">Data in JSON</button></li>
+      <li><button type="button" data-goto="x-await">Waiting for the answer: await</button></li>
+      <li><button type="button" data-goto="x-get">Loading data</button></li>
+      <li><button type="button" data-goto="x-practice">The practice server</button></li>
+      <li><button type="button" data-goto="x-send">Sending data</button></li>
+      <li><button type="button" data-goto="x-forms">Sending a form</button></li>
+      <li><button type="button" data-goto="x-upload">Uploading files</button></li>
+      <li><button type="button" data-goto="x-load">Loading HTML into the page</button></li>
+      <li><button type="button" data-goto="x-errors">When it goes wrong</button></li>
+      <li><button type="button" data-goto="x-busy">Showing that it's working</button></li>
+      <li><button type="button" data-goto="x-options">Options</button></li>
+      <li><button type="button" data-goto="x-together">Putting it together</button></li>
+      <li><button type="button" data-goto="x-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="x-exercise">Exercise</button></li>
+    </ol>
+  </nav>
 
-  <h2>Try it: load a class list</h2>
+  <!-- ---------- What ---------- -->
+  <h2 id="x-what">What is a server, and what is AJAX?</h2>
+  <p>A <b>server</b> is a computer somewhere on the internet that stores a website's data: the students, the messages, the marks. Your page runs in the visitor's browser, so it has to <b>ask</b> the server whenever it needs that data, a bit like a customer asking a waiter:</p>
+  <div class="group">
+    <div class="row"><b>1. Request</b><span>Your page asks: "Please give me the list of students." This is called a <b>request</b>.</span></div>
+    <div class="row"><b>2. Wait</b><span>The question travels over the internet, and the server looks up the answer. This takes a moment.</span></div>
+    <div class="row"><b>3. Response</b><span>The server sends the answer back. This is called a <b>response</b>.</span></div>
+  </div>
+  <p>Asking the server <b>without reloading the page</b> has a name: <b>AJAX</b>. With Nyx, each kind of request is one short line.</p>
+
+  <!-- ---------- JSON ---------- -->
+  <h2 id="x-json">Data in JSON</h2>
+  <p>Servers usually send data in a format called <b>JSON</b>. It looks like this:</p>
+  <div class="code" data-lang="text"><pre><code>[
+  { "name": "Ananya Ghosh", "city": "Howrah", "marks": 92 },
+  { "name": "Rahul Kumar", "city": "Kolkata", "marks": 81 }
+]</code></pre></div>
+  <p>Nyx turns JSON into normal JavaScript for you. Two shapes appear all the time:</p>
+  <div class="group">
+    <div class="row"><b>A list, in [ ]</b><span>Called an <b>array</b>. Each item is separated by a comma. <code>list.length</code> tells you how many items there are, and <code>list[0]</code> is the first one.</span></div>
+    <div class="row"><b>A record, in { }</b><span>Called an <b>object</b>. It has named values. <code>student.name</code> gives <code>"Ananya Ghosh"</code>, and <code>student.marks</code> gives <code>92</code>.</span></div>
+  </div>
+  <p>To do something with every item in a list, use <code>.forEach()</code>:</p>
   <div class="play" data-play>
-    <div class="play-stage"><ul id="roster"><li>Not loaded yet</li></ul></div>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>const students = [
+  { name: "Ananya Ghosh", city: "Howrah", marks: 92 },
+  { name: "Rahul Kumar", city: "Kolkata", marks: 81 }
+];
+
+print("How many?", students.length);
+print("First name:", students[0].name);
+
+students.forEach((student) => {
+  print(student.name + " lives in " + student.city);
+});</textarea>
+  </div>
+  <p class="hint-line"><code>.forEach()</code> runs the function once for each item, just like Nyx's <code>.each()</code> from <a href="#select">Finding elements</a>.</p>
+
+  <!-- ---------- Await ---------- -->
+  <h2 id="x-await">Waiting for the answer: await</h2>
+  <p>A server takes a moment to answer, but JavaScript doesn't stop and wait unless you tell it to. Without waiting, you'd get an empty promise instead of the data. The word <code>await</code> means "wait here until the answer arrives":</p>
+  <div class="compare-2">
+    <div><p class="mini-label bad">Without await</p>
+      <div class="code"><pre><code>const students = nyx.get("examples/students.json");
+print(students);</code></pre></div>
+      <p class="small-note">Prints "a Promise": the answer hasn't arrived yet.</p></div>
+    <div><p class="mini-label good">With await</p>
+      <div class="code"><pre><code>const students = await nyx.get("examples/students.json");
+print(students);</code></pre></div>
+      <p class="small-note">Waits, then prints the real list.</p></div>
+  </div>
+  <h3>On your own pages: async</h3>
+  <p>You can only use <code>await</code> inside a function marked <code>async</code>. The examples on this site take care of that for you, but on your own pages, add <code>async</code> in front of the function:</p>
+  <div class="code"><pre><code>// When the page is ready
+nyx(async () =&gt; {
+  const students = await nyx.get("/api/students");
+});
+
+// When a button is clicked
+nyx("#load").on("click", async (event, button) =&gt; {
+  const students = await nyx.get("/api/students");
+});</code></pre></div>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Open your page through a server</b><p>Browsers block these requests on pages opened by double-clicking the file (the address starts with <code>file://</code>). To try AJAX on your own computer, run a small local server: in VS Code, install the <b>Live Server</b> extension and click <b>Go Live</b>. Websites on the internet are already on a server, so they work as they are.</p></div></div>
+
+  <!-- ---------- Get ---------- -->
+  <h2 id="x-get">Loading data</h2>
+  <p><code>nyx.get()</code> asks a server, or a file, for data. This site has a real file of students at <code>examples/students.json</code>. Let's load it and show it on the page:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="x-roster"><li>Not loaded yet</li></ul></div>
     <textarea>const students = await nyx.get("examples/students.json");
 
-nyx("#roster").empty();
-students.forEach(s => {
-  nyx("#roster").append(nyx.create("li", { text: s.name + " · " + s.marks + "%" }));
+nyx("#x-roster").empty();
+students.forEach((student) => {
+  const text = student.name + " · " + student.marks + "%";
+  nyx("#x-roster").append(nyx.create("li", { text: text }));
 });
 
 print("Loaded " + students.length + " students");</textarea>
   </div>
+  <ol class="explain">
+    <li><code>await nyx.get("examples/students.json")</code><span>Ask for the file and wait for it. Nyx turns the JSON into a list.</span></li>
+    <li><code>nyx("#x-roster").empty();</code><span>Remove the "Not loaded yet" line.</span></li>
+    <li><code>students.forEach(...)</code><span>For each student, build a list item safely with <code>nyx.create()</code> and add it.</span></li>
+  </ol>
+  <h3>Asking a question: parameters</h3>
+  <p>Give <code>nyx.get()</code> a second value to add details to your request, like a search word. Nyx adds them to the address for you:</p>
+  <div class="code"><pre><code>nyx.get("/api/students", { city: "Kolkata", page: 2 });
+// asks for: /api/students?city=Kolkata&amp;page=2</code></pre></div>
 
-  <h2>Send data</h2>
-  <div class="code"><pre><code>await nyx.post("/api/messages", { text: "Hello", to: 12 });   // sent as JSON
-await nyx.put("/api/messages/5", { text: "Edited" });
-await nyx.patch("/api/messages/5", { read: true });
-await nyx.delete("/api/messages/5");
+  <!-- ---------- Practice ---------- -->
+  <h2 id="x-practice">The practice server</h2>
+  <p>Loading a file is easy, but <b>saving</b> data needs a real server program, which this website doesn't have. So, for practice, this page has a small <b>pretend server</b> built in. Any address that starts with <code>demo-api/</code> is answered by it, after a short pause, just like a real one:</p>
+  <div class="group">
+    <div class="row head"><b>Request</b><span>What the practice server does</span></div>
+    <div class="row"><code>GET demo-api/messages</code><span>Gives you the list of messages.</span></div>
+    <div class="row"><code>POST demo-api/messages</code><span>Saves a new message. Send <code>{ name, text }</code>. An empty <code>text</code> is refused.</span></div>
+    <div class="row"><code>PUT demo-api/messages/1</code><span>Changes message number 1.</span></div>
+    <div class="row"><code>DELETE demo-api/messages/1</code><span>Deletes message number 1.</span></div>
+    <div class="row"><code>GET demo-api/students</code><span>The students. Add <code>{ q: "kol" }</code> to search by name or city.</span></div>
+    <div class="row"><code>POST demo-api/upload</code><span>Pretends to save a file, and tells you its name and size.</span></div>
+    <div class="row"><code>GET demo-api/slow</code><span>Takes 3 seconds to answer.</span></div>
+    <div class="row"><code>GET demo-api/broken</code><span>Always fails, so you can practise handling errors.</span></div>
+  </div>
+  <p class="hint-line">The practice server only exists on this website, and it forgets everything when you reload the page. On your own site, the addresses will point to your real server, for example a PHP file or WordPress (see <a href="#wordpress">WordPress</a>). The Nyx code stays exactly the same.</p>
 
-// A whole form, to its own action="" and method="", without reloading
-await nyx("#contact").send();</code></pre></div>
-
-  <h2>Load HTML into the page</h2>
-  <div class="code"><pre><code>nyx("#news").load("news.html");             // the whole file
-nyx("#news").load("news.html #latest");     // only the #latest part</code></pre></div>
+  <!-- ---------- Send ---------- -->
+  <h2 id="x-send">Sending data</h2>
+  <p>Requests come in different kinds, called <b>methods</b>. Each one tells the server what you want to do:</p>
+  <div class="group">
+    <div class="row head"><b>Nyx</b><span>Means</span></div>
+    <div class="row"><code>nyx.get(url)</code><span>Give me something. Changes nothing on the server.</span></div>
+    <div class="row"><code>nyx.post(url, data)</code><span>Save something new, like a new message or a sign-up.</span></div>
+    <div class="row"><code>nyx.put(url, data)</code><span>Replace something that already exists.</span></div>
+    <div class="row"><code>nyx.patch(url, data)</code><span>Change part of something, like marking a message as read.</span></div>
+    <div class="row"><code>nyx.delete(url)</code><span>Delete something.</span></div>
+  </div>
+  <p>Give the data as an object in curly brackets. Nyx sends it as JSON and gives you the server's answer:</p>
   <div class="play" data-play>
-    <div class="play-stage"><div id="board" class="demo-card">Notice board is empty.</div></div>
-    <textarea>await nyx("#board").load("examples/notice.html #notice");
+    <div class="play-stage"><p id="x-sent">Nothing sent yet.</p></div>
+    <textarea>const saved = await nyx.post("demo-api/messages", {
+  name: "Asha",
+  text: "Yes, the test is on Monday."
+});
+
+print(saved);
+nyx("#x-sent").text("Saved as message number " + saved.id);</textarea>
+  </div>
+  <p class="hint-line">The server answers with the saved message, including the <code>id</code> number it gave it. Run it a few times and the number goes up.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>await nyx.patch("demo-api/messages/1", { text: "Is the test on Tuesday?" });
+await nyx.delete("demo-api/messages/2");
+
+const messages = await nyx.get("demo-api/messages");
+print(messages);</textarea>
+  </div>
+  <p class="hint-line">Message 1 is changed and message 2 is deleted. If message 2 doesn't exist yet, run the example above first, or read Nyx's explanation in the Output.</p>
+
+  <!-- ---------- Forms ---------- -->
+  <h2 id="x-forms">Sending a form</h2>
+  <p>A form already says where it should go (<code>action</code>) and how (<code>method</code>). <code>.send()</code> sends all its fields there, without reloading the page:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="x-chat" action="demo-api/messages" method="post" onsubmit="return false"><input name="name" value="Ravi" aria-label="Your name"><input name="text" placeholder="Your message" aria-label="Your message"><button type="submit">Send</button></form><p id="x-chat-status"></p></div>
+    <textarea>nyx("#x-chat").on("submit", async (event, form) => {
+  event.preventDefault();
+
+  const saved = await form.send();
+  nyx("#x-chat-status").text("Sent! Message number " + saved.id);
+  form.reset();
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>async (event, form) =&gt;</code><span><code>async</code>, because we use <code>await</code> inside.</span></li>
+    <li><code>await form.send()</code><span>Send every field (<code>name</code> and <code>text</code>) to the form's <code>action</code>, using its <code>method</code>, and wait for the answer.</span></li>
+    <li><code>form.reset();</code><span>Put the fields back to how they started.</span></li>
+  </ol>
+  <p class="hint-line">Press <b>Run</b>, type a message and press <b>Send</b>. Then try sending an empty message and read the Output.</p>
+  <p>To get a form's values as an object, without sending them, use <code>.formData()</code>: <code>form.formData()</code> gives <code>{ name: "Ravi", text: "..." }</code>.</p>
+
+  <!-- ---------- Upload ---------- -->
+  <h2 id="x-upload">Uploading files</h2>
+  <p>In <a href="#change">Changing content</a>, you read a file from a file box. To send it to a server, put it in a form and send the form. Nyx sends files the way servers expect them.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="x-upload-form" action="demo-api/upload" method="post" onsubmit="return false"><input type="file" name="homework" aria-label="Choose a file"><button type="submit">Upload</button></form><p id="x-upload-status"></p></div>
+    <textarea>nyx("#x-upload-form").on("submit", async (event, form) => {
+  event.preventDefault();
+
+  if (form.find("[name=homework]").value() === null) {
+    nyx("#x-upload-status").text("Choose a file first.");
+    return;
+  }
+
+  const result = await form.send();
+  nyx("#x-upload-status").text("Uploaded " + result.name + " (" + Math.round(result.size / 1024) + " KB)");
+});</textarea>
+  </div>
+  <p class="hint-line">Press <b>Run</b>, choose any file, then press <b>Upload</b>. The practice server doesn't keep the file; it only reports what it received.</p>
+  <p>You can also send a file without a form, using <code>FormData</code>, the browser's own "envelope" for files:</p>
+  <div class="code"><pre><code>const data = new FormData();
+data.append("homework", nyx("#file").value());   // the chosen file
+data.append("student", "Asha");
+
+await nyx.post("/api/upload", data);</code></pre></div>
+
+  <!-- ---------- Load ---------- -->
+  <h2 id="x-load">Loading HTML into the page</h2>
+  <p><code>.load()</code> fetches another HTML file and puts it inside an element. Add a selector after the address to take just one part of that file:</p>
+  <div class="code"><pre><code>nyx("#news").load("news.html");            // the whole file
+nyx("#news").load("news.html #latest");    // only the #latest part</code></pre></div>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="x-board" class="demo-card">The notice board is empty.</div></div>
+    <textarea>await nyx("#x-board").load("examples/notice.html #notice");
 print("Loaded only the #notice part of the file.");</textarea>
   </div>
+  <p class="hint-line">The file <code>examples/notice.html</code> also has a header and a footer, but only the <code>#notice</code> part was put on the page.</p>
 
-  <h2>When it goes wrong</h2>
-  <p>Wrap requests in <code>try</code> / <code>catch</code>. The error's <code>message</code> is written for people, so you can show it to visitors. Its <code>hint</code> is for you.</p>
+  <!-- ---------- Errors ---------- -->
+  <h2 id="x-errors">When it goes wrong</h2>
+  <p>Requests can fail: the internet drops, an address is misspelt, the server has a bug. When that happens, Nyx explains the problem in plain English in the console, and the line with <code>await</code> <b>throws an error</b>, which stops your code. To handle it yourself, use <code>try</code> and <code>catch</code>:</p>
   <div class="code"><pre><code>try {
-  const posts = await nyx.get("/api/posts");
+  // the code that might fail
 } catch (error) {
-  nyx.toast(error.message, "error");
-  // error.status  → 404, 500, ... (0 if the server couldn't be reached)
-  // error.hint    → how to fix it
+  // what to do if it fails
 }</code></pre></div>
   <div class="play" data-play>
-    <div class="play-stage"><p>This URL has a typo.</p></div>
+    <div class="play-stage"><p id="x-err-msg">…</p></div>
+    <textarea>try {
+  await nyx.get("demo-api/broken");
+  nyx("#x-err-msg").text("It worked!");
+} catch (error) {
+  nyx("#x-err-msg").text("Sorry: " + error.message);
+  print("Status:", error.status);
+}</textarea>
+  </div>
+  <p>The error Nyx gives you has these details:</p>
+  <div class="group">
+    <div class="row"><code>error.message</code><span>What went wrong, written for people. Safe to show to visitors.</span></div>
+    <div class="row"><code>error.hint</code><span>How to fix it. This one is for you, the developer.</span></div>
+    <div class="row"><code>error.status</code><span>The server's answer code, like <code>404</code>. It's <code>0</code> if the server couldn't be reached at all.</span></div>
+    <div class="row"><code>error.data</code><span>Whatever the server sent back with the error, if anything.</span></div>
+  </div>
+  <h3>Common status codes</h3>
+  <div class="group">
+    <div class="row head"><b>Code</b><span>Means</span></div>
+    <div class="row"><code>200</code><span>OK. Everything worked. (Nyx doesn't treat this as an error.)</span></div>
+    <div class="row"><code>201</code><span>Created. Something new was saved.</span></div>
+    <div class="row"><code>400</code><span>The server didn't accept what you sent.</span></div>
+    <div class="row"><code>401</code><span>You need to log in first.</span></div>
+    <div class="row"><code>403</code><span>You're not allowed to do this.</span></div>
+    <div class="row"><code>404</code><span>Nothing at that address. Check the spelling.</span></div>
+    <div class="row"><code>422</code><span>The data was the wrong shape, like an empty required field.</span></div>
+    <div class="row"><code>429</code><span>Too many requests too quickly.</span></div>
+    <div class="row"><code>500</code><span>The server has a bug. It's not your JavaScript's fault.</span></div>
+  </div>
+  <p>Try a misspelt address and an empty message, and read what Nyx says in the Output:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
     <textarea>try {
   await nyx.get("examples/studnets.json");
 } catch (error) {
-  print("Status: " + error.status);
+  print("Status:", error.status);
+}
+
+try {
+  await nyx.post("demo-api/messages", { name: "Asha", text: "" });
+} catch (error) {
+  print("Status:", error.status);
 }</textarea>
   </div>
 
-  <h2>Show that it's working</h2>
-  <p><code>.busy()</code> disables a button and shows "Loading…" until the request finishes, so nobody clicks twice.</p>
-  <div class="code"><pre><code>nyx("#save").on("click", async (event, button) =&gt; {
-  await button.busy(nyx.post("/api/save", data), "Saving…");
-  nyx.toast("Saved", "success");
-});</code></pre></div>
-
-  <h2>Options</h2>
-  <p>Add an options object as the last argument: <code>nyx.get(url, params, { ... })</code> or <code>nyx.post(url, data, { ... })</code>.</p>
-  <div class="group">
-    <div class="row"><code>timeout: "10 seconds"</code><span>Give up after this long. Default: 30 seconds.</span></div>
-    <div class="row"><code>retry: 2</code><span>Try again if the connection drops or the server fails.</span></div>
-    <div class="row"><code>cache: "5 minutes"</code><span>Reuse the answer instead of asking again (GET only).</span></div>
-    <div class="row"><code>latest: "search"</code><span>Ignore older requests with the same name. Fixes search-as-you-type showing old results.</span></div>
-    <div class="row"><code>headers: { ... }</code><span>Extra headers, like an API key.</span></div>
-    <div class="row"><code>as: "text"</code><span>Get raw text. <code>as: "form"</code> sends form-encoded data instead of JSON.</span></div>
-    <div class="row"><code>quiet: true</code><span>Don't write the error to the console.</span></div>
-    <div class="row"><code>full: true</code><span>Get <code>{ data, status, headers }</code> instead of just the data.</span></div>
+  <!-- ---------- Busy ---------- -->
+  <h2 id="x-busy">Showing that it's working</h2>
+  <p>If nothing happens after a click, visitors click again. <code>.busy()</code> switches a button off and shows "Loading…" until the request has finished, then puts it back:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><button id="x-slow-btn">Load results</button><p id="x-slow-out"></p></div>
+    <textarea>nyx("#x-slow-btn").on("click", async (event, button) => {
+  await button.busy(nyx.get("demo-api/slow"), "Loading results…");
+  nyx("#x-slow-out").text("Results are ready!");
+});</textarea>
   </div>
-  <p>To set an option for every request, change <code>nyx.defaults</code>: <code>nyx.defaults.headers["X-Api-Key"] = "…"</code>.</p>
+  <ol class="explain">
+    <li><code>button.busy(request, "Loading results…")</code><span>Give it the request and, if you like, your own text. Without text, it shows "Loading…".</span></li>
+    <li><code>await</code><span>Waits for the request, just as before, and gives you its answer.</span></li>
+  </ol>
+
+  <!-- ---------- Options ---------- -->
+  <h2 id="x-options">Options</h2>
+  <p>Every request can take one more value: an object of options. For <code>nyx.get()</code> it comes after the parameters; use <code>null</code> if you have no parameters.</p>
+  <div class="code"><pre><code>nyx.get("/api/students", null, { timeout: "10 seconds", retry: 2 });
+nyx.post("/api/messages", data, { timeout: "10 seconds" });</code></pre></div>
+  <div class="group">
+    <div class="row head"><b>Option</b><span>What it does</span></div>
+    <div class="row"><code>timeout: "10 seconds"</code><span>Give up if there's no answer in this time. Normally 30 seconds.</span></div>
+    <div class="row"><code>retry: 2</code><span>If the connection drops or the server fails, try again up to 2 more times.</span></div>
+    <div class="row"><code>cache: "5 minutes"</code><span>Remember the answer and reuse it for this long instead of asking again. Only for <code>nyx.get()</code>.</span></div>
+    <div class="row"><code>latest: "search"</code><span>Ignore older requests with the same name when a newer one starts. See the search example below.</span></div>
+    <div class="row"><code>headers: { ... }</code><span>Extra information sent with the request, like an API key.</span></div>
+    <div class="row"><code>as: "text"</code><span>Give back plain text instead of turning JSON into objects.</span></div>
+    <div class="row"><code>as: "form"</code><span>Send the data the way an HTML form would, instead of as JSON. Some older servers need this.</span></div>
+    <div class="row"><code>quiet: true</code><span>Don't write the error in the console. Useful when you handle it yourself.</span></div>
+    <div class="row"><code>full: true</code><span>Give back <code>{ data, status, headers }</code> instead of just the data.</span></div>
+  </div>
+  <p class="hint-line">To set an option for every request at once, change <code>nyx.defaults</code>, for example <code>nyx.defaults.timeout = "10 seconds";</code>. To forget everything remembered with <code>cache</code>, call <code>nyx.clearCache()</code>.</p>
 
   <h3>Search as you type</h3>
-  <div class="code"><pre><code>nyx("#q").on("input", nyx.debounce("300ms", async (event, box) =&gt; {
-  const results = await nyx.get("/api/search", { q: box.value() }, { latest: "search" });
-  showResults(results);
-}));</code></pre></div>
+  <p>Searching on every key press sends lots of requests, and a slow, older answer can arrive after a newer one and show the wrong results. Two tools fix this together: <code>nyx.debounce()</code> waits until the visitor stops typing, and <code>latest</code> ignores any older answer.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="x-q" placeholder="Search students or cities" aria-label="Search"><ul id="x-found"></ul></div>
+    <textarea>nyx("#x-q").on("input", nyx.debounce("300ms", async (event, box) => {
+  const found = await nyx.get("demo-api/students", { q: box.value() }, { latest: "search" });
 
-  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Opening the file directly?</b><p>Browsers block requests from pages opened as <code>file://</code>. Run a small local server, such as the VS Code Live Server extension, or <code>npx serve</code>.</p></div></div>
+  nyx("#x-found").empty();
+  found.forEach((student) => {
+    nyx("#x-found").append(nyx.create("li", { text: student.name + " · " + student.city }));
+  });
+}));</textarea>
+  </div>
+  <p class="hint-line">Press <b>Run</b>, then type <code>kol</code> or <code>priya</code>. You'll learn more about <code>nyx.debounce()</code> in <a href="#time">Time</a>.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="x-together">Putting it together</h2>
+  <p>A small class message board. It loads the messages, sends new ones, shows that it's busy, and explains problems kindly.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="x-board-list"></ul><form id="x-post" onsubmit="return false"><input name="text" placeholder="Write a message" aria-label="Your message"><button type="submit">Post</button></form><p id="x-board-note"></p></div>
+    <textarea>async function showMessages() {
+  const messages = await nyx.get("demo-api/messages");
+  nyx("#x-board-list").empty();
+  messages.forEach((m) => {
+    nyx("#x-board-list").append(nyx.create("li", { text: m.name + ": " + m.text }));
+  });
+}
+
+nyx("#x-post").on("submit", async (event, form) => {
+  event.preventDefault();
+  const box = form.find("[name=text]");
+
+  try {
+    await form.find("button").busy(
+      nyx.post("demo-api/messages", { name: "You", text: box.value() }, { quiet: true })
+    );
+    box.value("");
+    nyx("#x-board-note").text("");
+    await showMessages();
+  } catch (error) {
+    nyx("#x-board-note").text(error.message);
+    box.focus();
+  }
+});
+
+await showMessages();</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>async function showMessages() { ... }</code><span>A named function that loads the messages and draws the list. We use it at the start and after every post.</span></li>
+    <li><code>.busy(nyx.post(...))</code><span>Send the message while the Post button shows "Loading…".</span></li>
+    <li><code>{ quiet: true }</code><span>We show the problem on the page ourselves, so Nyx doesn't need to write it in the console too.</span></li>
+    <li><code>catch (error) { ... }</code><span>If posting fails, for example an empty message, show the reason and put the cursor back in the box.</span></li>
+    <li><code>await showMessages();</code><span>Load the messages once, as soon as the code runs.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="x-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><b>Getting "a Promise" instead of data</b><span>You forgot <code>await</code>: <code>const data = await nyx.get(url);</code></span></div>
+    <div class="row"><b>"await is only valid in async functions"</b><span>Add <code>async</code> to the function around it: <code>async () =&gt; { ... }</code>.</span></div>
+    <div class="row"><b>Nothing loads on your computer</b><span>The page was opened as <code>file://</code>. Use a local server, like VS Code's Live Server.</span></div>
+    <div class="row"><b>Another website refuses (CORS)</b><span>Many websites don't allow other sites to ask them for data. That's their rule, not a bug in your code. Use a service that allows it, or ask through your own server.</span></div>
+    <div class="row"><b>One error stops everything</b><span>Wrap the request in <code>try { ... } catch (error) { ... }</code> and show <code>error.message</code>.</span></div>
+    <div class="row"><b>Using nyx.post to load data</b><span>Use <code>nyx.get()</code> to load and <code>nyx.post()</code> to save. If a server says 405, you used the wrong one.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="x-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Load the posts and wait for them.</p>
+      <pre class="ex-code">const posts = <input aria-label="Answer 1" data-answer="await"> nyx.get("/api/posts");</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Save a new message on the server.</p>
+      <pre class="ex-code">await nyx.<input aria-label="Answer 2" data-answer="post">("/api/messages", { text: "Hi" });</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Delete message number 5.</p>
+      <pre class="ex-code">await nyx.<input aria-label="Answer 3" data-answer="delete">("/api/messages/5");</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Send the form <code>#signup</code> to its own <code>action</code>.</p>
+      <pre class="ex-code">await nyx("#signup").<input aria-label="Answer 4" data-answer="send">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Handle a failed request.</p>
+      <pre class="ex-code">try {
+  await nyx.get("/api/posts");
+} <input aria-label="Answer 5" data-answer="catch"> (error) {
+  nyx.toast(error.message);
+}</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. A click listener that uses <code>await</code> inside.</p>
+      <pre class="ex-code">nyx("#load").on("click", <input aria-label="Answer 6" data-answer="async"> () => {
+  await nyx.get("/api/posts");
+});</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>AJAX means asking a server without reloading the page.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>await</code> waits for the answer. It only works inside an <code>async</code> function.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.get()</code> loads. <code>nyx.post()</code>, <code>put()</code>, <code>patch()</code> and <code>delete()</code> change things.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>form.send()</code> sends a whole form, files included. <code>.load()</code> puts HTML from another file on the page.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Wrap requests in <code>try</code> / <code>catch</code> and show <code>error.message</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.busy()</code> stops double clicks. <code>latest</code> and <code>nyx.debounce()</code> make search-as-you-type reliable.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Try AJAX on your computer through a local server, not <code>file://</code>.</span></div>
+  </div>
 </article>
 
 <!-- =============================== WORDPRESS =============================== -->
@@ -3046,6 +3385,7 @@ nyx(() => {
       return "nyx(" + v.elements.length + (v.elements.length === 1 ? " element" : " elements") + ")" +
         (v.elements.length ? ": " + v.elements.slice(0, 5).map(describeEl).join(", ") + (v.elements.length > 5 ? ", …" : "") : "");
     }
+    if (v instanceof Promise) return "a Promise: the answer hasn't arrived yet. Did you forget await?";
     if (typeof v === "function") return "a function";
     if (v === undefined) return "undefined";
     try { return JSON.stringify(v); } catch (e) { return String(v); }
@@ -3077,6 +3417,70 @@ ${code}
       else if (!box.started) { delete window[id]; reject(Object.assign(new Error("blocked"), { blocked: true })); }
     });
   }
+
+  /* ---------- A pretend server for the Chapter 8 examples ----------
+     Addresses that start with "demo-api/" are answered right here in the page, so students can
+     practise sending data without a real server. Everything else goes to the real network. */
+  const realFetch = window.fetch.bind(window);
+  const demo = { messages: [{ id: 1, name: "Ravi", text: "Is the test on Monday?" }], nextId: 2 };
+  const demoStudents = [
+    { name: "Ananya Ghosh", city: "Howrah", marks: 92 }, { name: "Rahul Kumar", city: "Kolkata", marks: 81 },
+    { name: "Priya Sharma", city: "Delhi", marks: 88 }, { name: "Mohammed Irfan", city: "Hyderabad", marks: 76 },
+    { name: "Meera Iyer", city: "Chennai", marks: 95 },
+  ];
+  const reply = (status, body, ms = 600) => new Promise((resolve) => setTimeout(() => resolve(
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })), ms));
+  const readBody = (body) => {
+    if (!body) return {};
+    if (typeof body === "string") { try { return JSON.parse(body); } catch (e) { return Object.fromEntries(new URLSearchParams(body)); } }
+    if (body instanceof FormData) {
+      const out = {};
+      body.forEach((v, k) => { out[k] = v instanceof File ? { name: v.name, size: v.size, type: v.type } : v; });
+      return out;
+    }
+    if (body instanceof URLSearchParams) return Object.fromEntries(body);
+    return {};
+  };
+  window.fetch = (input, init = {}) => {
+    const raw = typeof input === "string" ? input : input.url;
+    const path = raw.replace(/^\.?\//, "");
+    if (!path.startsWith("demo-api/")) return realFetch(input, init);
+    const url = new URL(path, "https://demo.invalid/");
+    const route = url.pathname.replace(/^\/demo-api\//, "");
+    const method = (init.method || "GET").toUpperCase();
+    const data = readBody(init.body);
+    if (route === "messages" && method === "GET") return reply(200, demo.messages);
+    if (route === "messages" && method === "POST") {
+      if (!data.text || !String(data.text).trim()) return reply(422, { message: "The message can't be empty." });
+      const msg = { id: demo.nextId++, name: data.name || "Guest", text: String(data.text).trim() };
+      demo.messages.push(msg);
+      return reply(201, msg);
+    }
+    const one = route.match(/^messages\/(\d+)$/);
+    if (one && (method === "PUT" || method === "PATCH")) {
+      const msg = demo.messages.find((m) => m.id === Number(one[1]));
+      if (!msg) return reply(404, { message: "There's no message " + one[1] + "." });
+      Object.assign(msg, data);
+      return reply(200, msg);
+    }
+    if (one && method === "DELETE") {
+      const before = demo.messages.length;
+      demo.messages = demo.messages.filter((m) => m.id !== Number(one[1]));
+      return before === demo.messages.length ? reply(404, { message: "There's no message " + one[1] + "." }) : reply(200, { deleted: Number(one[1]) });
+    }
+    if (route === "students" && method === "GET") {
+      const q = (url.searchParams.get("q") || "").toLowerCase();
+      return reply(200, demoStudents.filter((s) => s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q)), 350);
+    }
+    if (route === "upload" && method === "POST") {
+      const file = Object.values(data).find((v) => v && typeof v === "object" && "size" in v);
+      if (!file || !file.size) return reply(400, { message: "No file was sent." });
+      return reply(200, { saved: true, name: file.name, size: file.size, type: file.type || "unknown" }, 900);
+    }
+    if (route === "slow") return reply(200, { done: true }, 3000);
+    if (route === "broken") return reply(500, { message: "Something broke on the server." });
+    return reply(404, { message: "Not found" });
+  };
 
   // Code boxes size themselves to their code. Hidden chapters measure as 0, so refit when a chapter opens.
   const codeFitters = [];
