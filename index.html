@@ -2618,7 +2618,8 @@ nyx("#x-sent").text("Saved as message number " + saved.id);</textarea>
   <p class="hint-line">The server answers with the saved message, including the <code>id</code> number it gave it. Run it a few times and the number goes up.</p>
   <div class="play" data-play>
     <div class="play-stage"><p>Watch the Output below.</p></div>
-    <textarea>await nyx.patch("demo-api/messages/1", { text: "Is the test on Tuesday?" });
+    <textarea>const change = { text: "Is the test on Tuesday?" };
+await nyx.patch("demo-api/messages/1", change);
 await nyx.delete("demo-api/messages/2");
 
 const messages = await nyx.get("demo-api/messages");
@@ -2635,7 +2636,7 @@ print(messages);</textarea>
   event.preventDefault();
 
   const saved = await form.send();
-  nyx("#x-chat-status").text("Sent! Message number " + saved.id);
+  nyx("#x-chat-status").text("Sent! It's number " + saved.id);
   form.reset();
 });</textarea>
   </div>
@@ -2661,7 +2662,9 @@ print(messages);</textarea>
   }
 
   const result = await form.send();
-  nyx("#x-upload-status").text("Uploaded " + result.name + " (" + Math.round(result.size / 1024) + " KB)");
+  const kb = Math.round(result.size / 1024);
+  const info = result.name + " (" + kb + " KB)";
+  nyx("#x-upload-status").text("Uploaded " + info);
 });</textarea>
   </div>
   <p class="hint-line">Press <b>Run</b>, choose any file, then press <b>Upload</b>. The practice server doesn't keep the file; it only reports what it received.</p>
@@ -2732,7 +2735,8 @@ print("Loaded only the #notice part of the file.");</textarea>
 }
 
 try {
-  await nyx.post("demo-api/messages", { name: "Asha", text: "" });
+  const empty = { name: "Asha", text: "" };
+  await nyx.post("demo-api/messages", empty);
 } catch (error) {
   print("Status:", error.status);
 }</textarea>
@@ -2744,7 +2748,10 @@ try {
   <div class="play" data-play>
     <div class="play-stage"><button id="x-slow-btn">Load results</button><p id="x-slow-out"></p></div>
     <textarea>nyx("#x-slow-btn").on("click", async (event, button) => {
-  await button.busy(nyx.get("demo-api/slow"), "Loading results…");
+  await button.busy(
+    nyx.get("demo-api/slow"),
+    "Loading results…"
+  );
   nyx("#x-slow-out").text("Results are ready!");
 });</textarea>
   </div>
@@ -2776,14 +2783,21 @@ nyx.post("/api/messages", data, { timeout: "10 seconds" });</code></pre></div>
   <p>Searching on every key press sends lots of requests, and a slow, older answer can arrive after a newer one and show the wrong results. Two tools fix this together: <code>nyx.debounce()</code> waits until the visitor stops typing, and <code>latest</code> ignores any older answer.</p>
   <div class="play" data-play>
     <div class="play-stage"><input id="x-q" placeholder="Search students or cities" aria-label="Search"><ul id="x-found"></ul></div>
-    <textarea>nyx("#x-q").on("input", nyx.debounce("300ms", async (event, box) => {
-  const found = await nyx.get("demo-api/students", { q: box.value() }, { latest: "search" });
+    <textarea>const search = nyx.debounce("300ms", async (event, box) => {
+  const found = await nyx.get(
+    "demo-api/students",
+    { q: box.value() },
+    { latest: "search" }
+  );
 
   nyx("#x-found").empty();
   found.forEach((student) => {
-    nyx("#x-found").append(nyx.create("li", { text: student.name + " · " + student.city }));
+    const line = student.name + " · " + student.city;
+    nyx("#x-found").append(nyx.create("li", { text: line }));
   });
-}));</textarea>
+});
+
+nyx("#x-q").on("input", search);</textarea>
   </div>
   <p class="hint-line">Press <b>Run</b>, then type <code>kol</code> or <code>priya</code>. You'll learn more about <code>nyx.debounce()</code> in <a href="#time">Time</a>.</p>
 
@@ -2796,17 +2810,20 @@ nyx.post("/api/messages", data, { timeout: "10 seconds" });</code></pre></div>
   const messages = await nyx.get("demo-api/messages");
   nyx("#x-board-list").empty();
   messages.forEach((m) => {
-    nyx("#x-board-list").append(nyx.create("li", { text: m.name + ": " + m.text }));
+    const line = m.name + ": " + m.text;
+    const item = nyx.create("li", { text: line });
+    nyx("#x-board-list").append(item);
   });
 }
 
 nyx("#x-post").on("submit", async (event, form) => {
   event.preventDefault();
   const box = form.find("[name=text]");
+  const message = { name: "You", text: box.value() };
 
   try {
     await form.find("button").busy(
-      nyx.post("demo-api/messages", { name: "You", text: box.value() }, { quiet: true })
+      nyx.post("demo-api/messages", message, { quiet: true })
     );
     box.value("");
     nyx("#x-board-note").text("");
@@ -3215,7 +3232,8 @@ function my_pin_notice() {
     <textarea>const posts = await nyx.wp.posts({ per_page: 3 });
 
 posts.forEach((post) => {
-  nyx("#w-posts").append(nyx.create("li", { html: post.title.rendered }));
+  const item = nyx.create("li", { html: post.title.rendered });
+  nyx("#w-posts").append(item);
 });
 
 print(posts[0]);</textarea>
@@ -3264,7 +3282,11 @@ print(posts[0]);</textarea>
   </div>
   <div class="play" data-play>
     <div class="play-stage"><p>Watch the Output below.</p></div>
-    <textarea>const sorted = await nyx.wp.posts({ orderby: "title", order: "asc", _fields: "id,title" });
+    <textarea>const sorted = await nyx.wp.posts({
+  orderby: "title",
+  order: "asc",
+  _fields: "id,title"
+});
 print(sorted);
 
 const found = await nyx.wp.search("exam");
@@ -3284,7 +3306,7 @@ const draft = await nyx.wp.post("wp/v2/posts", {
   content: "Saturday at 10 am in the hall.",
   status: "draft"
 });
-print("Saved draft number", draft.id, "with status", draft.status);</textarea>
+print("Saved draft", draft.id, "as", draft.status);</textarea>
   </div>
   <p class="hint-line">Change <code>"draft"</code> to <code>"later"</code> and run it again to see how Nyx explains WordPress's <code>rest_invalid_param</code> error.</p>
   <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Only for logged-in users</b><p>On a real site, this only works for a visitor who is logged in and whose role allows it: authors can create posts, but subscribers can't. For everyone else WordPress answers <code>401</code> or <code>403</code>, and Nyx tells you why.</p></div></div>
@@ -3319,8 +3341,10 @@ nyx("#notice").text(notice.text);</code></pre></div>
   <p>WordPress's own error messages are short and puzzling: a single <code>0</code>, a <code>-1</code>, or a code like <code>rest_no_route</code>. Nyx translates them into plain English, with a hint on how to fix them. Run this to see one:</p>
   <div class="play" data-play>
     <div class="play-stage"><p>Watch the Output below.</p></div>
-    <textarea>try {
-  await nyx.wp.ajax("dislike_post", { post_id: 101 }, { quiet: true });
+    <textarea>const data = { post_id: 101 };
+
+try {
+  await nyx.wp.ajax("dislike_post", data, { quiet: true });
 } catch (error) {
   print(error.message);
   print(error.hint);
@@ -3378,19 +3402,25 @@ define( 'WP_DEBUG_DISPLAY', false );</code></pre></div>
   <div class="play" data-play>
     <div class="play-stage"><h3>Latest news</h3><ul id="w-news-list"></ul></div>
     <textarea>const list = nyx("#w-news-list");
-const posts = await nyx.wp.posts({ per_page: 3, _fields: "id,title" });
+const posts = await nyx.wp.posts({
+  per_page: 3,
+  _fields: "id,title"
+});
 
 posts.forEach((post) => {
-  const item = nyx.create("li", { html: post.title.rendered + " " });
-  const like = nyx.create("button", { text: "Like", "data-post": post.id });
+  const title = post.title.rendered + " ";
+  const item = nyx.create("li", { html: title });
+  const like = nyx.create("button", { text: "Like" });
+  like.data("post", post.id);
   item.append(like);
   list.append(item);
 });
 
 list.on("click", "button", async (event, button) => {
+  const data = { post_id: button.data("post") };
   try {
     const result = await button.busy(
-      nyx.wp.ajax("like_post", { post_id: button.data("post") }, { quiet: true })
+      nyx.wp.ajax("like_post", data, { quiet: true })
     );
     button.text("Liked · " + result.likes);
   } catch (error) {
@@ -3400,7 +3430,7 @@ list.on("click", "button", async (event, button) => {
   </div>
   <ol class="explain">
     <li><code>nyx.wp.posts({ per_page: 3, _fields: "id,title" })</code><span>Get the three newest posts, with only the two properties we need.</span></li>
-    <li><code>nyx.create("button", { text: "Like", "data-post": post.id })</code><span>Make a Like button that remembers which post it belongs to.</span></li>
+    <li><code>like.data("post", post.id)</code><span>Make a Like button that remembers which post it belongs to.</span></li>
     <li><code>list.on("click", "button", ...)</code><span>One listener on the list handles every button, even ones added later, as you learned in <a href="#events">Events</a>.</span></li>
     <li><code>nyx.wp.ajax("like_post", ...)</code><span>Save the like with the PHP function from earlier, and show the new total.</span></li>
     <li><code>catch (error) { nyx.toast(...) }</code><span>If WordPress says no, show the reason in a small message.</span></li>
