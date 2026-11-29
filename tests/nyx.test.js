@@ -60,6 +60,7 @@ server.listen(0, async () => {
     ok(nyx(".b").closest("ul").is("#list"), "closest");
     ok(nyx("#list").children(".a").count() === 2, "children filter");
     ok(nyx("li").filter(".a").count() === 2 && nyx("li").not(".a").count() === 1, "filter/not");
+    ok(nyx("li").not((item, i) => i === 0).text() === "23" && nyx("li").not(".nothing").count() === 3, "not with a function and no matches");
     ok(nyx("li").eq(-1).text() === "3" && nyx(".b").index() === 1, "eq/index");
     ok(nyx("li").parents("body").count() === 1, "parents");
 
@@ -101,6 +102,9 @@ server.listen(0, async () => {
     ok(!nyx("#box").visible() && order[0] === "faded", "fadeOut hides");
     await nyx("#box").fadeIn().wait("50ms").animate({ width: 120, opacity: 0.5 }).done();
     ok(nyx("#box").get().style.width === "120px" && nyx("#box").get().style.opacity === "0.5", "animate commits");
+    await nyx("#box").animate({ borderRadius: 10, fontWeight: 600 }).done();
+    ok(nyx("#box").get().style.borderRadius === "10px" && nyx("#box").get().style.fontWeight === "600", "animate units");
+    nyx("#box").css({ borderRadius: "", fontWeight: "" });
     await nyx("#box").slideUp().done(); ok(!nyx("#box").visible(), "slideUp");
     await nyx("#box").slideToggle().done(); ok(nyx("#box").visible(), "slideToggle");
     // separate nyx() calls still queue on the same element

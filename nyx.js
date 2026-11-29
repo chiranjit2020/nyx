@@ -172,6 +172,8 @@
   const queues = new WeakMap();        // element -> animation queue (a Promise)
 
   const toKebab = (prop) => prop.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+  // Numbers mean pixels, except for properties that have no unit. Match whole names, so "borderRadius" isn't mistaken for "order".
+  const isUnitless = (prop) => /^(opacity|z-index|flex|flex-grow|flex-shrink|order|font-weight|line-height|scale|zoom|fill-opacity|stroke-opacity)$/.test(toKebab(prop));
 
   // .hide(400, fn) is jQuery style. In Nyx, hide/show/toggle are instant and animations have their own names.
   function instantOnly(name, fade, slide) {
@@ -265,14 +267,16 @@
     prev(selector) { return this._pick((el) => el.previousElementSibling, selector); }
     filter(test) {
       const fn = typeof test === "function" ? (el, i) => test.call(el, nyx(el), i) : (el) => el.matches(test);
-      return nyx(this.elements.filter(fn));
+      // A list's elements are already unique, so a filtered copy skips the duplicate check
+      return new NyxList(this.elements.filter(fn), "");
     }
+    // The opposite of filter, in a single pass: keep the elements that don't match
     not(test) {
-      const keep = new Set(this.filter(test).elements);
-      return nyx(this.elements.filter((el) => !keep.has(el)));
+      const drop = typeof test === "function" ? (el, i) => test.call(el, nyx(el), i) : (el) => el.matches(test);
+      return new NyxList(this.elements.filter((el, i) => !drop(el, i)), "");
     }
     is(selector) { return this.elements.some((el) => el.matches && el.matches(selector)); }
-    has(selector) { return nyx(this.elements.filter((el) => el.querySelector(selector))); }
+    has(selector) { return new NyxList(this.elements.filter((el) => el.querySelector(selector)), ""); }
     _pick(step, selector) {
       const out = this.elements.map(step).filter((el) => el && (!selector || el.matches(selector)));
       return nyx(unique(out));
@@ -341,8 +345,7 @@
     css(prop, value) {
       if (typeof prop === "object") { Object.entries(prop).forEach(([k, v]) => this.css(k, v)); return this; }
       if (value === undefined) return this.length ? getComputedStyle(this.elements[0]).getPropertyValue(toKebab(prop)) : "";
-      // Numbers mean pixels, except for properties that have no unit. Match whole names, so "borderRadius" isn't mistaken for "order".
-      if (typeof value === "number" && !/^(opacity|z-index|flex|flex-grow|flex-shrink|order|font-weight|line-height|scale|zoom|fill-opacity|stroke-opacity)$/.test(toKebab(prop))) value += "px";
+      if (typeof value === "number" && !isUnitless(prop)) value += "px";
       return this.each(function () { this.style.setProperty(toKebab(prop), value); });
     }
     addClass(name) { return this.each(function () { this.classList.add(...name.split(/\s+/).filter(Boolean)); }); }
@@ -691,8 +694,6 @@
     });
   }
 
-  const UNITLESS = /opacity|z-?index|scale|flex|order|weight|line-?height/i;
-
   Object.assign(NyxList.prototype, {
     fadeIn(time = "300ms") {
       return queue(this, (el) => {
@@ -725,7 +726,7 @@
         Object.entries(props).forEach(([k, v]) => {
           const key = k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
           from[key] = cs[key];
-          to[key] = typeof v === "number" && !UNITLESS.test(key) ? v + "px" : String(v);
+          to[key] = typeof v === "number" && !isUnitless(key) ? v + "px" : String(v);
         });
         return play(el, [from, to], time, easing).then(() => Object.assign(el.style, to));
       });

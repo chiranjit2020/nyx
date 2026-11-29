@@ -212,6 +212,8 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .v-selected { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
 .v-q { cursor: pointer; font-weight: 600; }
 .v-q.v-open { color: var(--accent); }
+/* Chapter 7 examples */
+.a-question { cursor: pointer; font-weight: 600; }
 /* Menus used by the Chapter 5 examples */
 .play-stage ul.e-menu { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .e-menu li { padding: 4px 12px; border-radius: 6px; background: var(--fill-2); cursor: pointer; }
@@ -2146,48 +2148,258 @@ nyx("#m-basket").on("click", "button", (event, button) => {
 </article>
 
 <!-- =============================== ANIMATE =============================== -->
-<article class="page" data-page="animate" data-title="Animation" data-group="Core" data-icon="animate" data-keys="fade fadeIn fadeOut slide slideUp slideDown animate move shake pulse bounce wait done stop queue motion">
-  <p class="eyebrow">Core</p>
+<article class="page" data-page="animate" data-title="Animation" data-group="Core" data-icon="animate" data-keys="animation fade fadein fadeout fadetoggle slide slideup slidedown slidetoggle animate move shake pulse bounce wait done stop queue motion easing time">
+  <p class="eyebrow">Chapter 7 · Core</p>
   <h1>Animation</h1>
-  <p class="lede">Smooth movement in one word. Times are written in plain English, and animations on the same element wait their turn.</p>
+  <p class="lede">A little movement helps visitors notice what changed: a message fading in, a menu sliding open, a wrong answer shaking. In this chapter you'll learn Nyx's ready-made animations, how to make your own, and how to run several in a row.</p>
 
-  <h2>Ready-made animations</h2>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="a-time">Time in plain English</button></li>
+      <li><button type="button" data-goto="a-fade">Fading</button></li>
+      <li><button type="button" data-goto="a-slide">Sliding</button></li>
+      <li><button type="button" data-goto="a-move">Moving</button></li>
+      <li><button type="button" data-goto="a-attention">Getting attention</button></li>
+      <li><button type="button" data-goto="a-own">Your own animation</button></li>
+      <li><button type="button" data-goto="a-chain">One after another</button></li>
+      <li><button type="button" data-goto="a-done">Running code when it finishes</button></li>
+      <li><button type="button" data-goto="a-stop">Stopping an animation</button></li>
+      <li><button type="button" data-goto="a-together">Putting it together</button></li>
+      <li><button type="button" data-goto="a-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="a-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- Time ---------- -->
+  <h2 id="a-time">Time in plain English</h2>
+  <p>Every animation takes an optional time: how long it should last. You write it the way you'd say it, as text:</p>
   <div class="group">
-    <div class="row"><code>.fadeIn()</code> <code>.fadeOut()</code> <code>.fadeToggle()</code><span>Fade into or out of view.</span></div>
-    <div class="row"><code>.slideDown()</code> <code>.slideUp()</code> <code>.slideToggle()</code><span>Fold open or closed. Good for menus and FAQs.</span></div>
-    <div class="row"><code>.move(100, 0)</code><span>Slide 100px right of where it started. Negative numbers go left or up.</span></div>
-    <div class="row"><code>.shake()</code><span>Wiggle side to side. Use for a wrong answer.</span></div>
-    <div class="row"><code>.pulse()</code><span>Grow a little and back. Use for "updated".</span></div>
-    <div class="row"><code>.bounce()</code><span>Hop up. Use for success.</span></div>
+    <div class="row head"><b>You write</b><span>How long</span></div>
+    <div class="row"><code>"300ms"</code><span>300 milliseconds, about a third of a second. This is what Nyx uses if you don't give a time.</span></div>
+    <div class="row"><code>"500ms"</code><span>Half a second. A good speed for most things.</span></div>
+    <div class="row"><code>"1 second"</code><span>One second. <code>"1s"</code> and <code>"1 sec"</code> work too.</span></div>
+    <div class="row"><code>"1.5 seconds"</code><span>One and a half seconds.</span></div>
+    <div class="row"><code>"a second"</code><span>Also one second.</span></div>
+    <div class="row"><code>800</code><span>A plain number means milliseconds: 800 milliseconds.</span></div>
   </div>
-  <p>Each takes an optional time: <code>.fadeOut("2 seconds")</code>, <code>.slideDown("500ms")</code>.</p>
+  <p class="hint-line">A millisecond is a thousandth of a second, so <code>"1000ms"</code> is the same as <code>"1 second"</code>. Most animations feel best between <code>"200ms"</code> and <code>"600ms"</code>. Anything slower starts to feel like waiting.</p>
 
-  <h2>Your own animation</h2>
-  <div class="code"><pre><code>nyx("#bar").animate({ width: 300, opacity: 0.5 }, "1 second");</code></pre></div>
-
-  <h2>Chains run in order</h2>
-  <p>Each animation waits for the one before it on the same element. Use <code>.wait()</code> for a pause and <code>.done()</code> to run code at the end.</p>
-  <div class="code"><pre><code>nyx("#toast")
-  .fadeIn()
-  .wait("3 seconds")
-  .fadeOut()
-  .done(() =&gt; console.log("Gone"));
-
-// Or with await:
-await nyx("#toast").fadeOut().done();</code></pre></div>
-  <div class="callout good"><svg><use href="#i-check"/></svg><div><b>Kind to everyone</b><p>If someone has asked their computer for reduced motion, Nyx finishes animations instantly. Nothing extra to write.</p></div></div>
-
-  <h2>Try it</h2>
+  <!-- ---------- Fade ---------- -->
+  <h2 id="a-fade">Fading</h2>
+  <div class="group">
+    <div class="row"><code>.fadeIn()</code><span>Show a hidden element by slowly making it appear.</span></div>
+    <div class="row"><code>.fadeOut()</code><span>Slowly make it disappear, then hide it.</span></div>
+    <div class="row"><code>.fadeToggle()</code><span>Fade out if it's showing, fade in if it's hidden.</span></div>
+  </div>
   <div class="play" data-play>
-    <div class="play-stage" style="min-height:120px"><div id="ball" class="ball"></div></div>
-    <textarea>nyx("#ball")
-  .move(150, 0, "800ms")
-  .wait("300ms")
-  .bounce()
-  .animate({ opacity: 0.3 }, "400ms")
-  .move(0, 0)
-  .animate({ opacity: 1 })
-  .done(() => print("Finished!"));</textarea>
+    <div class="play-stage"><button id="a-fade-btn">Show or hide the notice</button><div id="a-notice" class="demo-card">School trip forms are due on Friday.</div></div>
+    <textarea>nyx("#a-fade-btn").on("click", () => {
+  nyx("#a-notice").fadeToggle("500ms");
+});</textarea>
+  </div>
+  <p class="hint-line">Press <b>Run</b>, then click the button a few times. Try <code>"2 seconds"</code> to see it slowly.</p>
+
+  <!-- ---------- Slide ---------- -->
+  <h2 id="a-slide">Sliding</h2>
+  <p>Sliding folds an element open or closed, like a blind. It's perfect for menus and question-and-answer lists, because the content below moves smoothly instead of jumping.</p>
+  <div class="group">
+    <div class="row"><code>.slideDown()</code><span>Unfold a hidden element.</span></div>
+    <div class="row"><code>.slideUp()</code><span>Fold it closed, then hide it.</span></div>
+    <div class="row"><code>.slideToggle()</code><span>Fold it open or closed, whichever it isn't.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><p class="a-question">How do I join the science club?</p><p class="a-answer" hidden>Fill in the form at the school office and bring it on Monday.</p><p class="a-question">Is there a fee?</p><p class="a-answer" hidden>No, the club is free for all students.</p></div>
+    <textarea>nyx(".a-question").on("click", (event, question) => {
+  question.next().slideToggle();
+});</textarea>
+  </div>
+  <p class="hint-line">Each answer starts with the <code>hidden</code> attribute. <code>.next()</code> (from <a href="#traverse">Moving around</a>) finds the answer right after the clicked question.</p>
+
+  <!-- ---------- Move ---------- -->
+  <h2 id="a-move">Moving</h2>
+  <p><code>.move(x, y)</code> slides an element away from where it normally sits:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>.move(</code><small>Move it</small></span>
+    <span class="syn-part"><code>150,</code><small>right (pixels)</small></span>
+    <span class="syn-part"><code>0,</code><small>down (pixels)</small></span>
+    <span class="syn-part"><code>"1 second"</code><small>how long</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
+  <div class="group">
+    <div class="row"><b>First number</b><span>Left and right. Positive goes right, negative goes left.</span></div>
+    <div class="row"><b>Second number</b><span>Up and down. Positive goes <b>down</b>, negative goes up. (On web pages, numbers grow downwards.)</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage" style="min-height: 150px"><div id="a-ball" class="ball"></div></div>
+    <textarea>nyx("#a-ball")
+  .move(150, 0, "1 second")
+  .move(150, 60)
+  .move(0, 0);</textarea>
+  </div>
+  <p class="hint-line">The numbers always count from the element's <b>starting place</b>, not from where it was a moment ago. So <code>.move(0, 0)</code> always takes it home, and doing <code>.move(150, 0)</code> twice leaves it in the same spot.</p>
+
+  <!-- ---------- Attention ---------- -->
+  <h2 id="a-attention">Getting attention</h2>
+  <p>Three short animations that say something without words:</p>
+  <div class="group">
+    <div class="row"><code>.shake()</code><span>Wiggle side to side, like shaking your head: "no". Use for a wrong answer or a mistake in a form.</span></div>
+    <div class="row"><code>.pulse()</code><span>Grow a little and back: "look here". Use when something has just updated.</span></div>
+    <div class="row"><code>.bounce()</code><span>Hop up: "yes!". Use for success.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><button id="a-no">Wrong answer</button><button id="a-new">New message</button><button id="a-yes">Correct answer</button></div><div id="a-target" class="demo-card">Watch me</div></div>
+    <textarea>nyx("#a-no").on("click", () => nyx("#a-target").shake());
+nyx("#a-new").on("click", () => nyx("#a-target").pulse());
+nyx("#a-yes").on("click", () => nyx("#a-target").bounce());</textarea>
+  </div>
+  <p class="hint-line">Keep these for moments that matter. If everything wiggles, nothing stands out.</p>
+
+  <!-- ---------- Own ---------- -->
+  <h2 id="a-own">Your own animation</h2>
+  <p><code>.animate()</code> smoothly changes any styles you choose, from what they are now to new values. You give it the styles in curly brackets, the same way as <code>.css()</code> in <a href="#style">Styles and visibility</a>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="a-bar" class="demo-card" style="width: 60px">Loading…</div></div>
+    <textarea>nyx("#a-bar").animate({
+  width: 300,
+  backgroundColor: "#b8f0c8",
+  borderRadius: 20
+}, "1.5 seconds");</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>{ width: 300, ... }</code><span>The styles to change, and their new values. Plain numbers mean pixels, just like <code>.css()</code>.</span></li>
+    <li><code>"1.5 seconds"</code><span>How long the change takes.</span></li>
+  </ol>
+  <p>When it finishes, the new styles stay. Styles with numbers or colours can be animated: sizes, spacing, <code>opacity</code>, <code>fontSize</code>, <code>borderRadius</code>, colours and more. Styles that only switch between words, like <code>display</code>, jump at the end instead of changing smoothly.</p>
+
+  <h3>Changing the speed curve</h3>
+  <p>An optional third value says how the speed changes along the way. This is called the <b>easing</b>:</p>
+  <div class="group">
+    <div class="row"><code>"ease"</code><span>Starts gently, speeds up, slows at the end. Nyx uses this if you don't choose.</span></div>
+    <div class="row"><code>"linear"</code><span>The same speed the whole way, like a machine.</span></div>
+    <div class="row"><code>"ease-in"</code><span>Starts slowly and speeds up. Good for things leaving the screen.</span></div>
+    <div class="row"><code>"ease-out"</code><span>Starts fast and slows down. Good for things arriving.</span></div>
+    <div class="row"><code>"ease-in-out"</code><span>Slow at both ends, faster in the middle.</span></div>
+  </div>
+  <div class="code"><pre><code>nyx("#a-bar").animate({ width: 300 }, "2 seconds", "linear");</code></pre></div>
+
+  <!-- ---------- Chain ---------- -->
+  <h2 id="a-chain">One after another</h2>
+  <p>When you chain animations on the same element, Nyx runs them <b>in order</b>: each one waits for the one before it to finish. Use <code>.wait()</code> to add a pause in between.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="a-toast" class="demo-card" hidden>Your homework was saved.</div></div>
+    <textarea>nyx("#a-toast")
+  .fadeIn()
+  .wait("2 seconds")
+  .fadeOut();</textarea>
+  </div>
+  <p class="hint-line">This reads like a recipe: fade in, wait two seconds, fade out. It's the usual way to show a short message.</p>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Different elements move at the same time</b><p>The waiting only happens <b>on the same element</b>. If you animate two different elements, they move together. That's useful: <code>nyx("#a-old").fadeOut(); nyx("#a-new").fadeIn();</code> swaps two boxes at once.</p></div></div>
+
+  <!-- ---------- Done ---------- -->
+  <h2 id="a-done">Running code when it finishes</h2>
+  <p>Code on the next line runs straight away, without waiting for the animation. To run code <b>after</b> it finishes, put it in <code>.done()</code> at the end of the chain:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="a-popup" class="demo-card">Welcome back, Asha!</div><p id="a-status">Popup open</p></div>
+    <textarea>nyx("#a-popup").fadeOut("1 second").done(() => {
+  nyx("#a-status").text("Popup closed");
+});
+
+print("This line runs straight away.");</textarea>
+  </div>
+  <p class="hint-line">Notice the order: the Output shows the <code>print()</code> line immediately, but the status only changes a second later, when the fade has finished.</p>
+  <p><code>.done()</code> always goes <b>last</b>, because it waits for everything before it. If you know <code>async</code> functions, you can also write <code>await nyx("#a-popup").fadeOut().done();</code>. You'll meet <code>await</code> properly in <a href="#ajax">Servers and AJAX</a>.</p>
+
+  <!-- ---------- Stop ---------- -->
+  <h2 id="a-stop">Stopping an animation</h2>
+  <p><code>.stop()</code> makes the animation that's playing jump straight to its end. It's handy when a visitor clicks quickly and you don't want them to wait.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><button id="a-go">Start slowly</button><button id="a-skip">Skip</button></div><div id="a-slow" class="demo-card" style="width: 60px">Slow</div></div>
+    <textarea>nyx("#a-go").on("click", () => {
+  nyx("#a-slow").animate({ width: 300 }, "5 seconds");
+});
+
+nyx("#a-skip").on("click", () => {
+  nyx("#a-slow").stop();
+});</textarea>
+  </div>
+
+  <div class="callout good"><svg><use href="#i-check"/></svg><div><b>Kind to everyone, automatically</b><p>Some people feel dizzy or unwell when things move on screen, so they ask their computer for <b>reduced motion</b>. Nyx notices this setting and finishes animations instantly for them. Your page still works the same; it just doesn't move. You don't need to write anything.</p></div></div>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="a-together">Putting it together</h2>
+  <p>A "Save" button that shows a message, waits, then hides it again, and only lets you save once the message is gone. Press <b>Run</b>, then click <b>Save</b>.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><button id="a-save">Save</button><div id="a-saved" class="demo-card" hidden>Saved! Your marks are safe.</div></div>
+    <textarea>nyx("#a-save").on("click", (event, button) => {
+  button.prop("disabled", true);
+
+  nyx("#a-saved")
+    .slideDown()
+    .wait("1.5 seconds")
+    .fadeOut()
+    .done(() => {
+      button.prop("disabled", false);
+    });
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>button.prop("disabled", true);</code><span>Switch the button off, so it can't be clicked twice.</span></li>
+    <li><code>.slideDown().wait("1.5 seconds").fadeOut()</code><span>Unfold the message, keep it for a moment, then fade it away. Each step waits for the one before.</span></li>
+    <li><code>.done(() =&gt; { ... })</code><span>Once all of that has finished, switch the button back on.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="a-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><code>.fadeOut("slow")</code><span>Nyx doesn't understand words like <code>"slow"</code> or <code>"fast"</code>. Write a time: <code>"600ms"</code>. Nyx tells you in the console if it can't read a time.</span></div>
+    <div class="row"><code>.hide("500ms")</code><span><code>.hide()</code> is always instant. Use <code>.fadeOut("500ms")</code> or <code>.slideUp("500ms")</code>.</span></div>
+    <div class="row"><b>Code after the animation runs too early</b><span>Put it inside <code>.done(() =&gt; { ... })</code>.</span></div>
+    <div class="row"><code>.done(fn).fadeIn()</code><span><code>.done()</code> must be the last thing in the chain. Put <code>.fadeIn()</code> before it.</span></div>
+    <div class="row"><b>Expecting .move() to add up</b><span>It counts from the starting place. To go further, use bigger numbers: <code>.move(300, 0)</code>.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="a-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Make <code>#banner</code> slowly disappear.</p>
+      <pre class="ex-code">nyx("#banner").<input aria-label="Answer 1" data-answer="fadeOut">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Unfold the hidden menu <code>#menu</code>.</p>
+      <pre class="ex-code">nyx("#menu").<input aria-label="Answer 2" data-answer="slideDown">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Shake <code>#password</code> after a wrong password.</p>
+      <pre class="ex-code">nyx("#password").<input aria-label="Answer 3" data-answer="shake">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Fade in, then pause for 3 seconds, then fade out.</p>
+      <pre class="ex-code">nyx("#tip").fadeIn().<input aria-label="Answer 4" data-answer="wait">("3 seconds").fadeOut();</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Run code once the fade has finished.</p>
+      <pre class="ex-code">nyx("#tip").fadeOut().<input aria-label="Answer 5" data-answer="done">(() => { ... });</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Smoothly grow <code>#bar</code> to 400 pixels wide.</p>
+      <pre class="ex-code">nyx("#bar").<input aria-label="Answer 6" data-answer="animate">({ width: 400 });</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Times are plain English: <code>"500ms"</code>, <code>"1 second"</code>. No time means <code>"300ms"</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.fadeIn()</code>, <code>.fadeOut()</code>, <code>.slideDown()</code>, <code>.slideUp()</code> and their <code>Toggle</code> versions show and hide smoothly.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.move(x, y)</code> counts from the starting place. <code>.move(0, 0)</code> goes home.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.shake()</code> says no, <code>.pulse()</code> says look, <code>.bounce()</code> says yes.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.animate({ ... }, time)</code> smoothly changes any styles you choose.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Chains on one element run in order. <code>.wait()</code> pauses, <code>.done()</code> runs code at the end.</span></div>
   </div>
 </article>
 
