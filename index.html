@@ -213,6 +213,11 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .v-selected { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
 .v-q { cursor: pointer; font-weight: 600; }
 .v-q.v-open { color: var(--accent); }
+/* Menus used by the Chapter 5 examples */
+.play-stage ul.e-menu { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.e-menu li { padding: 4px 12px; border-radius: 6px; background: var(--fill-2); cursor: pointer; }
+.e-menu li.active { color: #fff; background: var(--accent); }
+.e-menu a { color: inherit; text-decoration: none; }
 .ball { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); }
 .tree-figure { background: var(--group); border-radius: 10px; padding: 16px; overflow-x: auto; }
 .tree-figure svg { display: block; width: 100%; min-width: 460px; height: auto; }
@@ -1446,55 +1451,385 @@ print("Width after:", nyx("#v-bar").width());</textarea>
 </article>
 
 <!-- =============================== EVENTS =============================== -->
-<article class="page" data-page="events" data-title="Events" data-group="Basics" data-icon="events" data-keys="on click off once trigger hover key enter submit input change delegation custom ready">
-  <p class="eyebrow">Basics</p>
+<article class="page" data-page="events" data-title="Events" data-group="Basics" data-icon="events" data-keys="event on click off once trigger hover key enter submit input change delegation custom preventdefault active menu nav pick picker markcurrent current page tabs">
+  <p class="eyebrow">Chapter 5 · Basics</p>
   <h1>Events</h1>
-  <p class="lede">Events are things that happen: a click, a key press, typing in a box. Use <code>.on()</code> to run code when they happen.</p>
+  <p class="lede">An event is something that happens on the page: a click, a key press, typing in a box. In this chapter you'll learn how to run your code when events happen, how to work with forms and keys, and how to highlight the active item in a menu.</p>
 
-  <h2>Listening</h2>
-  <div class="code"><pre><code>nyx("#save").on("click", (event, button) =&gt; {
-  button.text("Saved");
-});</code></pre></div>
-  <p>Your function gets two things: the <code>event</code> (details about what happened) and the element that was used, already wrapped in Nyx, so you can call <code>.text()</code> and friends on it directly.</p>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="e-what">What is an event?</button></li>
+      <li><button type="button" data-goto="e-on">Listening with .on()</button></li>
+      <li><button type="button" data-goto="e-item">Which element was used?</button></li>
+      <li><button type="button" data-goto="e-typing">Typing and choosing</button></li>
+      <li><button type="button" data-goto="e-forms">Forms</button></li>
+      <li><button type="button" data-goto="e-keys">Keys</button></li>
+      <li><button type="button" data-goto="e-mouse">Mouse over and out</button></li>
+      <li><button type="button" data-goto="e-later">Items added later</button></li>
+      <li><button type="button" data-goto="e-active">The active item in a menu</button></li>
+      <li><button type="button" data-goto="e-control">Once, off and trigger</button></li>
+      <li><button type="button" data-goto="e-together">Putting it together</button></li>
+      <li><button type="button" data-goto="e-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="e-exercise">Exercise</button></li>
+    </ol>
+  </nav>
 
+  <!-- ---------- What ---------- -->
+  <h2 id="e-what">What is an event?</h2>
+  <p>Every time a visitor does something, the browser announces it: "this button was clicked", "a key was pressed in this box". Each announcement is an <b>event</b>, and it has a name. These are the ones you'll use most:</p>
   <div class="group">
     <div class="row head"><b>Event</b><span>Happens when</span></div>
-    <div class="row"><code>click</code><span>It's clicked or tapped.</span></div>
-    <div class="row"><code>input</code><span>The text in a field changes, on every key.</span></div>
-    <div class="row"><code>change</code><span>A select, checkbox or field is changed and left.</span></div>
-    <div class="row"><code>submit</code><span>A form is sent.</span></div>
-    <div class="row"><code>keydown</code><span>A key is pressed. Or use <code>.key("Enter", fn)</code>.</span></div>
-    <div class="row"><code>mouseenter</code> <code>mouseleave</code><span>The pointer moves over or off it. Or use <code>.hover(enter, leave)</code>.</span></div>
+    <div class="row"><code>click</code><span>The element is clicked, or tapped on a phone.</span></div>
+    <div class="row"><code>dblclick</code><span>It's double-clicked.</span></div>
+    <div class="row"><code>input</code><span>The text in a box changes. Happens on every key press.</span></div>
+    <div class="row"><code>change</code><span>A dropdown, checkbox or radio is changed, or a text box is changed and then left.</span></div>
+    <div class="row"><code>submit</code><span>A form is sent, by pressing its submit button or Enter.</span></div>
+    <div class="row"><code>keydown</code><span>A key is pressed down.</span></div>
+    <div class="row"><code>keyup</code><span>A key is let go.</span></div>
+    <div class="row"><code>focus</code><span>A box is clicked into, or reached with the Tab key.</span></div>
+    <div class="row"><code>blur</code><span>The visitor leaves a box.</span></div>
+    <div class="row"><code>mouseenter</code><span>The mouse pointer moves onto the element.</span></div>
+    <div class="row"><code>mouseleave</code><span>The mouse pointer moves off it.</span></div>
+    <div class="row"><code>scroll</code><span>The page, or a box, is scrolled.</span></div>
+    <div class="row"><code>resize</code><span>The browser window changes size. Listen on <code>nyx(window)</code>.</span></div>
+    <div class="row"><code>copy</code><span>The visitor copies something.</span></div>
+    <div class="row"><code>paste</code><span>The visitor pastes something.</span></div>
   </div>
+  <p class="hint-line">If you mistype an event name, like <code>"clik"</code>, Nyx notices and suggests the right one.</p>
 
-  <h2>Items added later</h2>
-  <p>A listener only sticks to elements that exist when you add it. For lists that grow, listen on the parent and name the child:</p>
-  <div class="code"><pre><code>// Works for every &lt;li&gt;, even ones added after this line runs
-nyx("#todos").on("click", "li", (event, item) =&gt; {
-  item.toggleClass("done");
-});</code></pre></div>
-
-  <h2>More control</h2>
-  <div class="group">
-    <div class="row"><code>.once("click", fn)</code><span>Run only the first time.</span></div>
-    <div class="row"><code>.off("click")</code><span>Stop listening. Pass the same function to remove just that one.</span></div>
-    <div class="row"><code>.trigger("click")</code><span>Act as if it happened.</span></div>
-    <div class="row"><code>.trigger("cart:updated", { count: 3 })</code><span>Send your own event with data. Read it as <code>event.detail</code>.</span></div>
-    <div class="row"><code>return false</code><span>Inside a handler: stop the browser's default action, like following a link.</span></div>
+  <!-- ---------- On ---------- -->
+  <h2 id="e-on">Listening with .on()</h2>
+  <p>You met <code>.on()</code> in Chapter 1. It tells Nyx: <i>when this event happens on these elements, run this code</i>. Running code in response to an event is called <b>listening</b> for it.</p>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx("#e-like")</code><small>On this element</small></span>
+    <span class="syn-part"><code>.on("click",</code><small>when this happens</small></span>
+    <span class="syn-part"><code>() =&gt; { ... }</code><small>run this code</small></span>
+    <span class="syn-part"><code>);</code><small>Done</small></span>
   </div>
-
-  <h2>Try it: a quiz</h2>
   <div class="play" data-play>
-    <div class="play-stage"><p id="answer"><b>Which city is in India?</b></p><ul id="quiz"><li>Paris</li><li>London</li><li>Kolkata</li></ul></div>
-    <textarea>nyx("#quiz").on("click", "li", (event, item) => {
-  if (item.text() === "Kolkata") {
-    nyx("#answer").text("Correct!");
-    item.bounce();
+    <div class="play-stage"><button id="e-like">Like</button><p>Likes: <b id="e-likes">0</b></p></div>
+    <textarea>let likes = 0;
+
+nyx("#e-like").on("click", () => {
+  likes = likes + 1;
+  nyx("#e-likes").text(likes);
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>let likes = 0;</code><span>A variable that starts at 0. We use <code>let</code> instead of <code>const</code> because its value will change.</span></li>
+    <li><code>likes = likes + 1;</code><span>On each click, add 1 to it.</span></li>
+    <li><code>nyx("#e-likes").text(likes);</code><span>Show the new number on the page.</span></li>
+  </ol>
+  <p class="hint-line">Press <b>Run</b>, then click <b>Like</b> a few times. The code inside <code>{ }</code> runs once for every click.</p>
+
+  <!-- ---------- Item ---------- -->
+  <h2 id="e-item">Which element was used?</h2>
+  <p>When you listen on many elements at once, like every button with a class, your code needs to know which one was clicked. Nyx hands your function two things:</p>
+  <div class="code"><pre><code>nyx(".e-size").on("click", (event, button) =&gt; {
+  nyx("#e-chosen").text("You chose " + button.text());
+});</code></pre></div>
+  <ol class="explain">
+    <li><code>event</code><span>Details about what happened, like which key was pressed. You'll use it in <button type="button" class="link" data-goto="e-keys">Keys</button>.</span></li>
+    <li><code>button</code><span>The element that was clicked, already wrapped in Nyx, so you can use <code>.text()</code>, <code>.addClass()</code> and every other method on it straight away.</span></li>
+  </ol>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><button class="e-size">Small</button><button class="e-size">Medium</button><button class="e-size">Large</button></div><p id="e-chosen">Choose a size.</p></div>
+    <textarea>nyx(".e-size").on("click", (event, button) => {
+  nyx("#e-chosen").text("You chose " + button.text());
+});</textarea>
+  </div>
+  <p class="hint-line">You can name the two values anything you like, as long as the order stays the same: the event first, then the element. If you don't need the event, you still have to write a name for it, so many people write <code>(e, button)</code>.</p>
+
+  <h3>What's inside event?</h3>
+  <p>Most of the time you only need the element. But <code>event</code> carries extra details about what happened. These are the ones beginners use:</p>
+  <div class="group">
+    <div class="row"><code>event.type</code><span>The event's name: <code>"click"</code>, <code>"input"</code>, <code>"keydown"</code>…</span></div>
+    <div class="row"><code>event.key</code><span>For key events: which key was pressed, like <code>"Enter"</code> or <code>"a"</code>.</span></div>
+    <div class="row"><code>event.data</code><span>For <code>input</code> events: the character just typed, like <code>"e"</code>.</span></div>
+    <div class="row"><code>event.target</code><span>The exact element the visitor touched. For a click on a <code>&lt;b&gt;</code> inside a button, this is the <code>&lt;b&gt;</code>, while the element Nyx gives you is the button.</span></div>
+    <div class="row"><code>event.preventDefault()</code><span>Stop the browser's normal action, like a form reloading the page. See <button type="button" class="link" data-goto="e-forms">Forms</button>.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="e-peek" placeholder="Type here" aria-label="Type here"></div>
+    <textarea>nyx("#e-peek").on("input", (event, box) => {
+  print(event);
+});</textarea>
+  </div>
+  <p class="hint-line">Press <b>Run</b>, then type a few letters. Each line in the Output is one event. Change <code>"input"</code> to <code>"keydown"</code> or <code>"click"</code> and see how the details change.</p>
+
+  <!-- ---------- Typing ---------- -->
+  <h2 id="e-typing">Typing and choosing</h2>
+  <p>The <code>input</code> event happens every time the text in a box changes, so it's perfect for updating the page while someone types:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><textarea id="e-msg" rows="3" aria-label="Your message" style="font: 14px var(--font); padding: 6px 8px; border: 1px solid var(--separator); border-radius: 6px; width: 100%">Hello</textarea><p id="e-count">5 / 100</p></div>
+    <textarea>nyx("#e-msg").on("input", (event, box) => {
+  const length = box.value().length;
+  nyx("#e-count").text(length + " / 100");
+});</textarea>
+  </div>
+  <p class="hint-line"><code>.length</code> gives the number of characters in a piece of text. Press <b>Run</b>, then type in the box. We don't use <code>event</code> here: it's only there because <code>box</code> always comes second.</p>
+  <p>For dropdowns and checkboxes, use the <code>change</code> event. It happens once the choice is made:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><select id="e-subject" aria-label="Subject" style="font: 14px var(--font); padding: 4px"><option value="Maths">Maths</option><option value="Science">Science</option><option value="History">History</option></select><p id="e-pick">Pick a subject.</p></div>
+    <textarea>nyx("#e-subject").on("change", (event, select) => {
+  nyx("#e-pick").text("Today's subject: " + select.value());
+});</textarea>
+  </div>
+
+  <!-- ---------- Forms ---------- -->
+  <h2 id="e-forms">Forms</h2>
+  <p>When a form is sent, the browser normally loads a new page. Most of the time you want to handle the form with your own code instead, without leaving the page. To stop the browser's normal action, call <code>event.preventDefault()</code>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="e-signup" onsubmit="return false" style="display: grid; gap: 8px"><input name="name" placeholder="Your name" aria-label="Your name" value="Asha"><button type="submit">Join the class</button></form><p id="e-thanks"></p></div>
+    <textarea>nyx("#e-signup").on("submit", (event, form) => {
+  event.preventDefault();
+
+  const name = form.find("[name=name]").value();
+  nyx("#e-thanks").text("Welcome to the class, " + name + "!");
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>.on("submit", ...)</code><span>Listen on the <b>form</b>, not the button. That way pressing Enter in a box works too.</span></li>
+    <li><code>event.preventDefault();</code><span>"Don't do what you'd normally do": the browser doesn't leave the page.</span></li>
+    <li><code>form.find("[name=name]")</code><span>Find the box inside this form. <code>.find()</code> searches inside an element.</span></li>
+  </ol>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Don't forget preventDefault on your own pages</b><p>Without it, the form sends and the page reloads, so your message flashes for a moment and disappears. (Examples on this site are protected from that, so you can't lose your place.)</p></div></div>
+  <p class="hint-line">Instead of <code>event.preventDefault()</code>, you can also <code>return false;</code> at the end of your function. It does the same thing. Later, <a href="#forms">Form rules</a> shows how to check fields, and <a href="#ajax">Servers and AJAX</a> shows how to send them.</p>
+
+  <!-- ---------- Keys ---------- -->
+  <h2 id="e-keys">Keys</h2>
+  <p>To react to one particular key, use <code>.key()</code> with the key's name:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="e-task" placeholder="Type a task and press Enter" aria-label="New task"><ul id="e-tasks"></ul></div>
+    <textarea>nyx("#e-task").key("Enter", (event, box) => {
+  if (box.value() === "") return;
+
+  nyx("#e-tasks").append(nyx.create("li", { text: box.value() }));
+  box.value("");
+});</textarea>
+  </div>
+  <p>Common key names:</p>
+  <div class="group">
+    <div class="row"><code>"Enter"</code><span>The Enter (Return) key.</span></div>
+    <div class="row"><code>"Escape"</code><span>The Esc key. Great for closing pop-ups.</span></div>
+    <div class="row"><code>"Space"</code><span>The space bar.</span></div>
+    <div class="row"><code>"Tab"</code><span>The Tab key.</span></div>
+    <div class="row"><code>"Backspace"</code><span>The key that deletes to the left.</span></div>
+    <div class="row"><code>"Delete"</code><span>The key that deletes to the right.</span></div>
+    <div class="row"><code>"ArrowUp"</code><span>The up arrow. Also <code>"ArrowDown"</code>, <code>"ArrowLeft"</code> and <code>"ArrowRight"</code>.</span></div>
+    <div class="row"><code>"a"</code><span>A letter or number key: just the character itself, like <code>"a"</code> or <code>"7"</code>.</span></div>
+  </div>
+  <p>To find out which key was pressed, listen for <code>keydown</code> and read <code>event.key</code>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="e-keybox" placeholder="Click here and press any key" aria-label="Press a key"><p id="e-pressed">…</p></div>
+    <textarea>nyx("#e-keybox").on("keydown", (event) => {
+  nyx("#e-pressed").text("You pressed: " + event.key);
+});</textarea>
+  </div>
+  <p class="hint-line">To listen for a key anywhere on the page, use <code>nyx(document).key("Escape", ...)</code>. For shortcuts like Ctrl + K, see <code>nyx.shortcut()</code> in <a href="#helpers">Helpers</a>.</p>
+
+  <!-- ---------- Mouse ---------- -->
+  <h2 id="e-mouse">Mouse over and out</h2>
+  <p><code>.hover()</code> takes two functions: one for when the pointer moves onto the element, and one for when it moves off.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="e-card" class="demo-card">Hover over me</div></div>
+    <textarea>nyx("#e-card").hover(
+  (event, card) => card.addClass("v-highlight").text("Hello!"),
+  (event, card) => card.removeClass("v-highlight").text("Hover over me")
+);</textarea>
+  </div>
+  <p class="hint-line">Phones and tablets have no mouse pointer, so don't hide anything important behind <code>.hover()</code>. Use <code>click</code> for things everyone needs.</p>
+
+  <!-- ---------- Later ---------- -->
+  <h2 id="e-later">Items added later</h2>
+  <p>Here's a surprise that catches everyone. A listener only sticks to the elements that exist <b>at the moment you add it</b>. Items you add to the page afterwards don't get it:</p>
+  <div class="compare-2">
+    <div><p class="mini-label bad">New items don't respond</p>
+      <div class="code"><pre><code>nyx("#e-list li").on("click", (e, item) =&gt; {
+  item.toggleClass("v-done");
+});</code></pre></div>
+      <p class="small-note">Only the items on the page right now get the listener.</p></div>
+    <div><p class="mini-label good">Every item responds</p>
+      <div class="code"><pre><code>nyx("#e-list").on("click", "li", (e, item) =&gt; {
+  item.toggleClass("v-done");
+});</code></pre></div>
+      <p class="small-note">Listen on the list, and name the children in the middle.</p></div>
+  </div>
+  <p>The second version listens on the list itself, which never changes. When a click happens inside it, Nyx checks whether it landed on an <code>li</code>, and hands you that <code>li</code>. This trick is called <b>event delegation</b>.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="e-list"><li>Revise maths</li><li>Write essay</li></ul><button id="e-add">Add a task</button></div>
+    <textarea>nyx("#e-list").on("click", "li", (event, item) => {
+  item.toggleClass("v-done");
+});
+
+nyx("#e-add").on("click", () => {
+  nyx("#e-list").append("<li>New task</li>");
+});</textarea>
+  </div>
+  <p class="hint-line">Press <b>Run</b>, add a few tasks, then click any of them. The new ones work too.</p>
+
+  <!-- ---------- Active ---------- -->
+  <h2 id="e-active">The active item in a menu</h2>
+  <p>Menus, tabs and lists often show one item as "active", with a different colour. When a new item is clicked, it becomes active and the old one stops being active. Nyx has three methods for this.</p>
+  <div class="group">
+    <div class="row"><code>.picker("li", "active")</code><span>Set up a whole menu: clicking any item makes it active. Items added later work too.</span></div>
+    <div class="row"><code>.pick("active")</code><span>Make one item active, and take the class off the items next to it.</span></div>
+    <div class="row"><code>.markCurrent("active")</code><span>When the page opens, mark the link to the page you're on.</span></div>
+  </div>
+  <p>In all three, the class name is optional. If you leave it out, Nyx uses <code>"active"</code>.</p>
+
+  <h3>A clickable menu: .picker()</h3>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="e-tabs" class="e-menu"><li class="active">Home</li><li>Courses</li><li>Results</li><li>Contact</li></ul><p id="e-tab-info">Showing: Home</p></div>
+    <textarea>nyx("#e-tabs").picker("li");
+
+nyx("#e-tabs").on("click", "li", (event, item) => {
+  nyx("#e-tab-info").text("Showing: " + item.text());
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>nyx("#e-tabs").picker("li");</code><span>Clicking any <code>li</code> inside <code>#e-tabs</code> gives it the class <code>active</code>, and takes it off the others.</span></li>
+    <li><code>.on("click", "li", ...)</code><span>Your own code for what else should happen, like showing the right content.</span></li>
+  </ol>
+  <p>The class does nothing until your CSS says how an active item looks:</p>
+  <div class="code" data-lang="css"><pre><code>.e-menu li.active {
+  color: white;
+  background: #007aff;
+}</code></pre></div>
+
+  <h3>One item at a time: .pick()</h3>
+  <p>Use <code>.pick()</code> inside your own code, when you decide which item to make active:</p>
+  <div class="code"><pre><code>// Make the third tab active when the page opens
+nyx("#e-tabs li").eq(2).pick("active");</code></pre></div>
+
+  <h3>The page you're on: .markCurrent()</h3>
+  <p>In a website's main menu, the link to the current page is usually highlighted, so visitors know where they are. <code>.markCurrent()</code> compares each link with the page's address and marks the one that matches:</p>
+  <div class="code" data-lang="html"><pre><code>&lt;nav id="main-menu"&gt;
+  &lt;a href="/"&gt;Home&lt;/a&gt;
+  &lt;a href="/courses.html"&gt;Courses&lt;/a&gt;
+  &lt;a href="/contact.html"&gt;Contact&lt;/a&gt;
+&lt;/nav&gt;</code></pre></div>
+  <div class="code"><pre><code>nyx("#main-menu a").markCurrent();</code></pre></div>
+  <p>On the Courses page, the Courses link gets the class <code>active</code>. Put this line on every page, and each page highlights its own link. Nyx takes care of the tricky details:</p>
+  <div class="group">
+    <div class="row"><b>Home page</b><span><code>/</code> and <code>/index.html</code> both count as Home.</span></div>
+    <div class="row"><b>Pages inside a section</b><span>On <code>/blog/my-first-post</code>, the <code>/blog</code> link stays marked.</span></div>
+    <div class="row"><b>Links to sections</b><span>A link like <code>#contact</code> is marked only when the address ends in <code>#contact</code>.</span></div>
+    <div class="row"><b>Other websites</b><span>Links to other websites are never marked.</span></div>
+  </div>
+  <p>Here's a real example. These links point to chapters of this guide, and you're on the Events chapter right now:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="e-chapters" class="e-menu"><li><a href="#start">Getting started</a></li><li><a href="#style">Styles</a></li><li><a href="#events">Events</a></li><li><a href="#animate">Animation</a></li></ul></div>
+    <textarea>nyx("#e-chapters li").markCurrent();</textarea>
+  </div>
+  <p class="hint-line">Here we selected the <code>li</code> items, so the class goes on the <code>li</code>. Select the links (<code>"#e-chapters a"</code>) to put it on the links instead.</p>
+  <div class="callout good"><svg><use href="#i-check"/></svg><div><b>Kind to screen readers</b><p>All three methods also set <code>aria-current</code>, a hidden label that tells screen readers which item is the active one. You get this for free.</p></div></div>
+
+  <!-- ---------- Control ---------- -->
+  <h2 id="e-control">Once, off and trigger</h2>
+  <div class="group">
+    <div class="row"><code>.once("click", fn)</code><span>Listen only for the first time. After that, the listener removes itself.</span></div>
+    <div class="row"><code>.off("click")</code><span>Stop listening: removes every <code>click</code> listener you added with Nyx.</span></div>
+    <div class="row"><code>.off("click", fn)</code><span>Remove just one listener. Pass the same function you gave to <code>.on()</code>.</span></div>
+    <div class="row"><code>.trigger("click")</code><span>Make the event happen from code, as if the visitor did it.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><button id="e-claim">Claim your free notebook</button><p id="e-claimed"></p></div>
+    <textarea>nyx("#e-claim").once("click", (event, button) => {
+  nyx("#e-claimed").text("Claimed! Collect it from the office.");
+  button.prop("disabled", true);
+});</textarea>
+  </div>
+  <p class="hint-line">Only the first click counts. To use <code>.off()</code> with one function, give the function a name first: <code>const sayHi = () =&gt; { ... };</code>, then <code>.on("click", sayHi)</code> and later <code>.off("click", sayHi)</code>.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="e-together">Putting it together</h2>
+  <p>A small quiz: click an answer to check it. It uses event delegation, the element Nyx hands you, and classes.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p><b>Which planet is closest to the Sun?</b></p><ul id="e-quiz" class="e-menu"><li>Venus</li><li>Mercury</li><li>Mars</li></ul><p id="e-result">Click an answer.</p></div>
+    <textarea>nyx("#e-quiz").on("click", "li", (event, answer) => {
+  answer.pick("active");
+
+  if (answer.text() === "Mercury") {
+    nyx("#e-result").text("Correct! Well done.");
+    answer.bounce();
   } else {
-    nyx("#answer").text("Not quite. Try again.");
-    item.shake();
+    nyx("#e-result").text("Not quite. Try again.");
+    answer.shake();
   }
 });</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>nyx("#e-quiz").on("click", "li", ...)</code><span>Listen on the list, and react to clicks on any answer.</span></li>
+    <li><code>answer.pick("active");</code><span>Highlight the chosen answer, and only that one.</span></li>
+    <li><code>if (answer.text() === "Mercury") { ... } else { ... }</code><span>If the text is exactly <code>Mercury</code>, run the first block. Otherwise run the second.</span></li>
+    <li><code>answer.bounce();</code> <span>A little animation. You'll meet more in <a href="#animate">Animation</a>.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="e-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><code>.on("click", sayHi())</code><span>The brackets run <code>sayHi</code> straight away, once. Pass the function itself: <code>.on("click", sayHi)</code>.</span></div>
+    <div class="row"><code>.on("clik", ...)</code><span>A typo in the event name. Nyx warns you and suggests <code>"click"</code>.</span></div>
+    <div class="row"><code>.on("click")</code><span>No function, so there's nothing to run. Nyx tells you to add one.</span></div>
+    <div class="row"><b>Listening before the element exists</b><span>Wrap your code in <code>nyx(() =&gt; { ... })</code> so it waits for the page, as in Chapter 1.</span></div>
+    <div class="row"><b>New items don't respond</b><span>Use event delegation: <code>nyx("#list").on("click", "li", fn)</code>.</span></div>
+    <div class="row"><b>The form reloads the page</b><span>Add <code>event.preventDefault();</code> as the first line inside your submit listener.</span></div>
+  </div>
+
+  <h3>Good to know</h3>
+  <div class="group">
+    <div class="row"><code>.on("input change", fn)</code><span>Listen for several events at once by separating their names with spaces.</span></div>
+    <div class="row"><code>.trigger("cart:updated", { count: 3 })</code><span>Make up your own event and send it with data. Read the data as <code>event.detail</code>.</span></div>
+    <div class="row"><code>.focus()</code><span>Put the typing cursor in a box, ready for the visitor to type.</span></div>
+    <div class="row"><code>.appear(fn)</code><span>Run code once an element scrolls into view. See <a href="#helpers">Helpers</a>.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="e-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Run code when <code>#save</code> is clicked.</p>
+      <pre class="ex-code">nyx("#save").<input aria-label="Answer 1" data-answer="on">("click", () => { ... });</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Update the page while someone types in <code>#search</code>.</p>
+      <pre class="ex-code">nyx("#search").on("<input aria-label="Answer 2" data-answer="input">", () => { ... });</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Stop a form from reloading the page.</p>
+      <pre class="ex-code">nyx("#form").on("submit", (event) => {
+  event.<input aria-label="Answer 3" data-answer="preventDefault">();
+});</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Run code when Enter is pressed in <code>#chat</code>.</p>
+      <pre class="ex-code">nyx("#chat").key("<input aria-label="Answer 4" data-answer="Enter">", () => { ... });</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. React to clicks on every <code>li</code> in <code>#list</code>, even ones added later.</p>
+      <pre class="ex-code">nyx("#list").on("click", "<input aria-label="Answer 5" data-answer="li">", (event, item) => { ... });</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Make clicked items in <code>#nav</code> active.</p>
+      <pre class="ex-code">nyx("#nav").<input aria-label="Answer 6" data-answer="picker">("li");</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.on("event", (event, item) =&gt; { ... })</code> runs code when an event happens.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>item</code> is the element that was used, ready for Nyx methods.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>input</code> for typing, <code>change</code> for choices, <code>submit</code> for forms.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Call <code>event.preventDefault()</code> to stop a form reloading the page.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.key("Enter", fn)</code> reacts to one key.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>For items added later, listen on the parent: <code>.on("click", "li", fn)</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.picker()</code>, <code>.pick()</code> and <code>.markCurrent()</code> handle the active item in a menu.</span></div>
   </div>
 </article>
 
@@ -2215,7 +2550,36 @@ nyx(() => {
 
   /* ---------- Playgrounds ---------- */
   let active = null;
-  const show = (v) => (typeof v === "string" ? v : (() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })());
+  // How print() shows a value. Events, elements and Nyx results get a readable summary,
+  // because JSON.stringify(event) only shows {"isTrusted":true}.
+  const describeEl = (el) => {
+    if (el === window) return "window";
+    if (el === document) return "document";
+    if (!el || !el.tagName) return String(el);
+    const cls = typeof el.className === "string" && el.className.trim() ? ' class="' + el.className.trim() + '"' : "";
+    return "<" + el.tagName.toLowerCase() + (el.id ? ' id="' + el.id + '"' : "") + cls + ">";
+  };
+  const show = (v) => {
+    if (typeof v === "string") return v;
+    if (v instanceof Event) {
+      const parts = ["type: " + JSON.stringify(v.type)];
+      ["key", "data", "inputType", "button", "clientX", "clientY", "detail"].forEach((k) => {
+        if (k in v && v[k] !== null && v[k] !== undefined && v[k] !== "" && !(k === "detail" && v[k] === 0)) {
+          parts.push(k + ": " + (typeof v[k] === "string" ? JSON.stringify(v[k]) : show(v[k])));
+        }
+      });
+      parts.push("target: " + describeEl(v.target));
+      return v.constructor.name + " { " + parts.join(", ") + " }";
+    }
+    if (v instanceof Element || v === window || v === document) return describeEl(v);
+    if (v && typeof v.count === "function" && Array.isArray(v.elements)) {
+      return "nyx(" + v.elements.length + (v.elements.length === 1 ? " element" : " elements") + ")" +
+        (v.elements.length ? ": " + v.elements.slice(0, 5).map(describeEl).join(", ") + (v.elements.length > 5 ? ", …" : "") : "");
+    }
+    if (typeof v === "function") return "a function";
+    if (v === undefined) return "undefined";
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  };
   nyx.listen((m) => {
     if (!active) return;
     active.out.append(`<li class="${m.level}">${esc(m.message)}${m.hint ? `<span class="hint">${esc(m.hint)}</span>` : ""}</li>`);
@@ -2246,7 +2610,7 @@ ${code}
 
   nyx("[data-play]").each((play, n) => {
     const stage = play.find(".play-stage");
-    const textarea = play.find("textarea");
+    const textarea = play.children("textarea"); // the code box itself, not a <textarea> used in the example
     const startHTML = stage.html();
     const startCode = textarea.value();
     const side = nyx.create("div", { class: "play-side" });
