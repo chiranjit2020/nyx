@@ -183,9 +183,15 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .play-head b { font-size: 13px; }
 .play-head .actions { display: flex; gap: 6px; }
 .play-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.play-left { display: grid; grid-template-rows: auto auto 1fr; grid-template-columns: minmax(0, 1fr); min-width: 0; border-right: 1px solid var(--separator); }
+.play-label { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px 0; font: 600 11px var(--font); color: var(--label-3); }
+.play-label span { font-weight: 400; }
+.play-html { background: var(--code); border-bottom: 1px solid var(--separator); }
+.play-html code { background: none; padding: 0; font-size: inherit; }
+.play-html pre { margin: 0; padding: 6px 14px 12px; max-height: 240px; overflow: auto; font: 13px/1.6 var(--mono); tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
 .play-code {
-  width: 100%; min-height: 200px; resize: vertical; border: 0; border-right: 1px solid var(--separator);
-  background: var(--window); color: var(--label); padding: 12px 14px; font: 13px/1.65 var(--mono); tab-size: 2; white-space: pre; overflow: auto;
+  width: 100%; min-height: 150px; resize: vertical; border: 0;
+  background: var(--window); color: var(--label); padding: 12px 14px; font: 13px/1.65 var(--mono); tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden;
 }
 .play-code:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 .play-side { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
@@ -204,6 +210,12 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .play-out .hint { display: block; color: var(--label); }
 .play-out .hint::before { content: "→ "; color: var(--accent); }
 .play-stage .nyx-error { color: var(--red); font-size: 12px; }
+.play-stage textarea { font: 14px var(--font); color: var(--label); background: var(--window); padding: 6px 8px; border: 1px solid var(--separator); border-radius: 6px; width: 100%; }
+.play-stage select { font: 14px var(--font); padding: 4px; justify-self: start; }
+.play-stage form { display: grid; gap: 8px; }
+.play-stage .row-btns input { flex: 1; width: auto; }
+.play-stage #v-bar { background: #cfe3ff; }
+.play-stage #m-basket { list-style: none; padding: 0; display: grid; gap: 6px; }
 .row-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .demo-card { padding: 12px; border-radius: 8px; background: var(--fill-2); transition: background .2s, color .2s; }
 /* Classes used by the Chapter 4 examples */
@@ -282,7 +294,8 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
   .sidebar.open { transform: none; }
   .scrim.open { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 15; }
   .play-body { grid-template-columns: minmax(0, 1fr); }
-  .play-code { border-right: 0; border-bottom: 1px solid var(--separator); min-height: 170px; }
+  .play-left { border-right: 0; border-bottom: 1px solid var(--separator); }
+  .play-code { min-height: 140px; }
   .group .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .group .row.head { display: none; }
   .page h1 { font-size: 28px; }
@@ -461,7 +474,8 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
   <h3 id="s-boxes">How the Try it Yourself boxes work</h3>
   <p>You'll find a box like this in every chapter. Here's everything it can do:</p>
   <div class="group">
-    <div class="row"><b>The code side</b><span>On the left. You can change any of it. It's your own copy, so you can't break anything.</span></div>
+    <div class="row"><b>HTML</b><span>At the top left: the HTML of the example's little page. Read it to see the ids and classes your selectors point to. You can't change it here.</span></div>
+    <div class="row"><b>JavaScript</b><span>Below the HTML: the code. You can change any of it. It's your own copy, so you can't break anything.</span></div>
     <div class="row"><b>Run</b><span>Runs your code. You can also press <kbd>Ctrl</kbd> <kbd>Enter</kbd> (<kbd>⌘</kbd> <kbd>Enter</kbd> on a Mac) while typing in the code.</span></div>
     <div class="row"><b>Reset</b><span>Puts the original code and example back, if you want to start again.</span></div>
     <div class="row"><b>The example</b><span>On the right, at the top: a small piece of page for your code to work on. It starts fresh every time you press Run.</span></div>
@@ -483,6 +497,7 @@ print("2 + 3 =", 2 + 3);</textarea>
   </ol>
   <p><code>print()</code> also understands things that are hard to show as text. A Nyx result shows as <code>nyx(2 elements): &lt;p&gt;, &lt;p&gt;</code>, and an event shows its useful details. You'll see this in later chapters.</p>
   <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>print() only works on this website</b><p><code>print()</code> isn't part of Nyx or JavaScript. It's a helper built into these boxes so you don't have to open the console. On your own pages, use <code>console.log()</code> instead. It takes the same values, like <code>console.log("The text is:", nyx("#title").text());</code>, and shows them in the browser's console. You'll learn how to open the console <button type="button" class="link" data-goto="s-errors">later in this chapter</button>.</p></div></div>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>What's aria-label?</b><p>In some examples' HTML you'll see <code>aria-label="..."</code>. It's a name for screen readers, the tools that read pages aloud for people who can't see the screen. It doesn't change how anything looks or works, so you can ignore it while learning. It's a good habit to keep it in your own pages, though.</p></div></div>
   <div class="callout"><svg><use href="#i-info"/></svg><div><b>Each box only looks inside itself</b><p>On a real page, <code>nyx("p")</code> finds every paragraph on the whole page. In these boxes, it only searches the example above the Output, so your code can't change the rest of this guide.</p></div></div>
 
   <!-- ---------- Syntax ---------- -->
@@ -1136,7 +1151,7 @@ nyx("#c-tasks").append("<li>Read chapter 4</li>");</textarea>
   <h2 id="c-together">Putting it together</h2>
   <p>Here's everything from this chapter working together: a small to-do list. Press <b>Run</b>, then type a task and click <b>Add</b>.</p>
   <div class="play" data-play>
-    <div class="play-stage"><div class="row-btns"><input id="c-todo" value="Revise chapter 4" aria-label="New task" style="flex:1;width:auto"><button id="c-add-btn">Add</button></div><ul id="c-todos"><li>Buy a notebook</li></ul></div>
+    <div class="play-stage"><div class="row-btns"><input id="c-todo" value="Revise chapter 4" aria-label="New task"><button id="c-add-btn">Add</button></div><ul id="c-todos"><li>Buy a notebook</li></ul></div>
     <textarea>nyx("#c-add-btn").on("click", () => {
   const task = nyx("#c-todo").value();
   if (task === "") return;
@@ -1386,7 +1401,7 @@ nyx("#v-score").toggleClass("v-highlight", score &gt;= 90);</code></pre></div>
     <div class="row"><code>.offset()</code><span>Where it is on the page: <code>{ top, left }</code>, in pixels from the top-left corner.</span></div>
   </div>
   <div class="play" data-play>
-    <div class="play-stage"><div id="v-bar" class="demo-card" style="width: 120px; background: #cfe3ff">Progress</div></div>
+    <div class="play-stage"><div id="v-bar" class="demo-card" style="width: 120px">Progress</div></div>
     <textarea>print("Width before:", nyx("#v-bar").width());
 
 nyx("#v-bar").width(240);
@@ -1593,7 +1608,7 @@ nyx("#e-like").on("click", () => {
   <h2 id="e-typing">Typing and choosing</h2>
   <p>The <code>input</code> event happens every time the text in a box changes, so it's perfect for updating the page while someone types:</p>
   <div class="play" data-play>
-    <div class="play-stage"><textarea id="e-msg" rows="3" aria-label="Your message" style="font: 14px var(--font); padding: 6px 8px; border: 1px solid var(--separator); border-radius: 6px; width: 100%">Hello</textarea><p id="e-count">5 / 100</p></div>
+    <div class="play-stage"><textarea id="e-msg" rows="3" aria-label="Your message">Hello</textarea><p id="e-count">5 / 100</p></div>
     <textarea>nyx("#e-msg").on("input", (event, box) => {
   const length = box.value().length;
   nyx("#e-count").text(length + " / 100");
@@ -1602,7 +1617,7 @@ nyx("#e-like").on("click", () => {
   <p class="hint-line"><code>.length</code> gives the number of characters in a piece of text. Press <b>Run</b>, then type in the box. We don't use <code>event</code> here: it's only there because <code>box</code> always comes second.</p>
   <p>For dropdowns and checkboxes, use the <code>change</code> event. It happens once the choice is made:</p>
   <div class="play" data-play>
-    <div class="play-stage"><select id="e-subject" aria-label="Subject" style="font: 14px var(--font); padding: 4px"><option value="Maths">Maths</option><option value="Science">Science</option><option value="History">History</option></select><p id="e-pick">Pick a subject.</p></div>
+    <div class="play-stage"><select id="e-subject" aria-label="Subject"><option value="Maths">Maths</option><option value="Science">Science</option><option value="History">History</option></select><p id="e-pick">Pick a subject.</p></div>
     <textarea>nyx("#e-subject").on("change", (event, select) => {
   nyx("#e-pick").text("Today's subject: " + select.value());
 });</textarea>
@@ -1612,7 +1627,7 @@ nyx("#e-like").on("click", () => {
   <h2 id="e-forms">Forms</h2>
   <p>When a form is sent, the browser normally loads a new page. Most of the time you want to handle the form with your own code instead, without leaving the page. To stop the browser's normal action, call <code>event.preventDefault()</code>:</p>
   <div class="play" data-play>
-    <div class="play-stage"><form id="e-signup" onsubmit="return false" style="display: grid; gap: 8px"><input name="name" placeholder="Your name" aria-label="Your name" value="Asha"><button type="submit">Join the class</button></form><p id="e-thanks"></p></div>
+    <div class="play-stage"><form id="e-signup" onsubmit="return false"><input name="name" placeholder="Your name" aria-label="Your name" value="Asha"><button type="submit">Join the class</button></form><p id="e-thanks"></p></div>
     <textarea>nyx("#e-signup").on("submit", (event, form) => {
   event.preventDefault();
 
@@ -2061,7 +2076,7 @@ nyx("#m-books li").filter((item) =&gt; item.text().length &gt; 5);</code></pre><
   <h2 id="m-together">Putting it together</h2>
   <p>A cart where every item has its own + and − buttons. Each button finds its own item with <code>.closest()</code>, then the number inside it with <code>.find()</code>.</p>
   <div class="play" data-play>
-    <div class="play-stage"><ul id="m-basket" style="list-style: none; padding: 0; display: grid; gap: 6px"><li data-price="20">Pen · ₹20 × <b class="m-qty">1</b> <button class="m-less">−</button> <button class="m-more">+</button></li><li data-price="45">Notebook · ₹45 × <b class="m-qty">2</b> <button class="m-less">−</button> <button class="m-more">+</button></li></ul><p>Total: <b id="m-total">₹110</b></p></div>
+    <div class="play-stage"><ul id="m-basket"><li data-price="20">Pen · ₹20 × <b class="m-qty">1</b> <button class="m-less">−</button> <button class="m-more">+</button></li><li data-price="45">Notebook · ₹45 × <b class="m-qty">2</b> <button class="m-less">−</button> <button class="m-more">+</button></li></ul><p>Total: <b id="m-total">₹110</b></p></div>
     <textarea>function updateTotal() {
   let total = 0;
   nyx("#m-basket li").each((item) => {
@@ -2509,7 +2524,7 @@ nyx("#undo").on("click", () => game.undo());</textarea>
 
   <h2>Try it</h2>
   <div class="play" data-play>
-    <div class="play-stage"><form id="join" novalidate style="display:grid;gap:8px"><label for="j-email">Email</label><input id="j-email" name="email" value="asha@"><label for="j-pass">Password</label><input id="j-pass" name="password" type="password" value="abc"><button type="submit">Join</button></form></div>
+    <div class="play-stage"><form id="join" novalidate><label for="j-email">Email</label><input id="j-email" name="email" value="asha@"><label for="j-pass">Password</label><input id="j-pass" name="password" type="password" value="abc"><button type="submit">Join</button></form></div>
     <textarea>nyx.check("#join", {
   email: "required, email",
   password: "required, min 8, has number",
@@ -2716,6 +2731,7 @@ nyx(() => {
     const page = current();
     const i = pages.indexOf(page);
     pages.forEach((p) => p.el.toggle(p === page));
+    refitCode();
     nyx("#crumb").html(`<span>${page.group} › </span>${page.title}`);
     document.title = page.title + " · Nyx Documentation";
     const prev = pages[i - 1];
@@ -2850,6 +2866,39 @@ ${code}
     });
   }
 
+  // Code boxes size themselves to their code. Hidden chapters measure as 0, so refit when a chapter opens.
+  const codeFitters = [];
+  const refitCode = () => requestAnimationFrame(() => codeFitters.forEach((fit) => fit()));
+  nyx(window).on("resize", nyx.debounce("150ms", refitCode));
+
+  // Turn an example's one-line HTML into tidy, indented lines for reading
+  // Text-level tags stay on the same line; everything else (including buttons and inputs) gets its own line
+  const INLINE = /^(a|b|i|em|strong|span|code|small|kbd|br)$/;
+  const VOID = /^(input|img|br)$/;
+  const HIDDEN_ATTRS = ["onsubmit"]; // safety attributes this site adds; students don't need them
+  function tidyHTML(src) {
+    const t = document.createElement("template");
+    t.innerHTML = src;
+    const text = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const attrs = (el) => Array.from(el.attributes).filter((a) => !HIDDEN_ATTRS.includes(a.name))
+      .map((a) => (a.value === "" ? " " + a.name : ` ${a.name}="${a.value.replace(/"/g, "&quot;")}"`)).join("");
+    const isBlank = (node) => node.nodeType === 3 && !node.textContent.trim();
+    const write = (node, depth) => {
+      if (node.nodeType === 3) return text(node.textContent.replace(/\s+/g, " "));
+      if (node.nodeType !== 1) return "";
+      const tag = node.tagName.toLowerCase();
+      const open = `<${tag}${attrs(node)}>`;
+      if (VOID.test(tag)) return open;
+      const kids = Array.from(node.childNodes);
+      const hasBlock = kids.some((k) => k.nodeType === 1 && !INLINE.test(k.tagName.toLowerCase()));
+      if (!hasBlock) return open + kids.map((k) => write(k, depth)).join("") + `</${tag}>`;
+      const pad = "  ".repeat(depth + 1);
+      return open + "\n" + kids.filter((k) => !isBlank(k)).map((k) => pad + write(k, depth + 1).trim()).join("\n") +
+        "\n" + "  ".repeat(depth) + `</${tag}>`;
+    };
+    return Array.from(t.content.childNodes).filter((k) => !isBlank(k)).map((k) => write(k, 0).trim()).join("\n");
+  }
+
   nyx("[data-play]").each((play, n) => {
     const stage = play.find(".play-stage");
     const textarea = play.children("textarea"); // the code box itself, not a <textarea> used in the example
@@ -2862,8 +2911,21 @@ ${code}
     stage.replaceWith(side.get());
     side.append(stage.get()).append(out.get());
     const body = nyx.create("div", { class: "play-body" });
+    const left = nyx.create("div", { class: "play-left" });
+    // Show the example's HTML, so students can see what each selector points to
+    const htmlView = nyx.create("div", { class: "play-html" });
+    htmlView.html(`<div class="play-label">HTML <span>the example's page</span></div><pre><code>${highlight(tidyHTML(startHTML), "html")}</code></pre>`);
     textarea.replaceWith(body.get());
-    body.append(textarea.get()).append(side.get());
+    left.append(htmlView.get()).append(`<div class="play-label">JavaScript <span>change me, then press Run</span></div>`).append(textarea.get());
+    body.append(left.get()).append(side.get());
+    // The code box grows with its code, so nothing is hidden behind a scroll bar
+    const fitCode = () => {
+      const box = textarea.get();
+      box.style.height = "auto";
+      box.style.height = box.scrollHeight + 2 + "px";
+    };
+    textarea.on("input", fitCode);
+    codeFitters.push(fitCode);
     play.prepend(`<div class="play-head"><b>Try it Yourself</b><div class="actions">
       <button class="btn" type="button" data-reset><svg aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
       <button class="btn primary" type="button" data-run><svg aria-hidden="true"><use href="#i-play"/></svg>Run</button></div></div>`);
@@ -2901,6 +2963,7 @@ ${code}
     play.find("[data-run]").on("click", run);
     play.find("[data-reset]").on("click", () => {
       textarea.value(startCode);
+      fitCode();
       stage.html(startHTML);
       out.html(`<li class="label">Output</li>`);
     });
