@@ -558,6 +558,10 @@
 
     // Run fn once each element scrolls into view
     appear(fn) {
+      if (typeof fn !== "function") {
+        tell("error", ".appear() needs a function to run when the element scrolls into view.", 'Example: nyx(".card").appear((card) => card.fadeIn())');
+        return this;
+      }
       const io = new IntersectionObserver((entries) => {
         entries.forEach((en) => {
           if (en.isIntersecting) { io.unobserve(en.target); fn.call(en.target, nyx(en.target)); }
@@ -1898,7 +1902,14 @@
       toastBox.setAttribute("role", "status");
       document.body.appendChild(toastBox);
     }
+    const TYPES = ["info", "success", "warn", "error"];
+    if (!TYPES.includes(type)) {
+      const guess = closest(String(type), TYPES);
+      tell("warn", `"${type}" is not a toast type.`, (guess ? `Did you mean "${guess}"? ` : "") + 'Types: "info", "success", "warn", "error".');
+      type = guess || "info";
+    }
     const t = nyx.create("div", { class: "nyx-toast " + type, text: message });
+    if (type === "error") t.attr("role", "alert");
     toastBox.appendChild(t.get());
     t.fadeIn("200ms").wait(time).fadeOut("300ms").done(() => t.remove());
     return t;
@@ -1906,6 +1917,12 @@
 
   // nyx.copy("text").then(ok => ...)
   nyx.copy = async function (text) {
+    if (text instanceof NyxList || isElement(text)) {
+      tell("error", "nyx.copy() copies text, not an element.", 'Copy the element\'s text instead: nyx.copy(nyx("#code").text())');
+      return false;
+    }
+    if (text && typeof text === "object") text = JSON.stringify(text, null, 2); // lists and objects: copy them as readable JSON
+    text = String(text == null ? "" : text);
     try {
       await navigator.clipboard.writeText(text);
       return true;
@@ -1921,35 +1938,70 @@
     }
   };
 
-  // nyx.say("Hello class") reads text aloud
+  // nyx.say("Hello class") reads text aloud. await it to wait until it's finished; .stop() stops it.
   nyx.say = function (text, { rate = 1, pitch = 1, lang } = {}) {
-    if (!("speechSynthesis" in global)) {
-      tell("warn", "This browser can't read text aloud.");
-      return false;
-    }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = rate; u.pitch = pitch;
-    if (lang) u.lang = lang;
-    speechSynthesis.speak(u);
-    return true;
+    let utterance = null;
+    const speech = new Promise((resolve) => {
+      if (!("speechSynthesis" in global)) {
+        tell("warn", "This browser can't read text aloud.");
+        return resolve(false);
+      }
+      speechSynthesis.cancel();
+      utterance = new SpeechSynthesisUtterance(String(text == null ? "" : text));
+      utterance.rate = rate; utterance.pitch = pitch;
+      if (lang) utterance.lang = lang;
+      utterance.onend = () => resolve(true);
+      utterance.onerror = () => resolve(false);
+      speechSynthesis.speak(utterance);
+    });
+    speech.stop = () => { if (utterance && "speechSynthesis" in global) speechSynthesis.cancel(); };
+    return speech;
   };
-  nyx.quiet = () => "speechSynthesis" in global && speechSynthesis.cancel();
+  nyx.quiet = () => "speechSynthesis" in global && speechSynthesis.cancel(); // stops any speech
 
   // nyx.shortcut("mod+k", fn)   "mod" means Ctrl on Windows, Cmd on Mac
+  const MODIFIERS = { ctrl: "ctrl", control: "ctrl", mod: "mod", cmd: "meta", command: "meta", meta: "meta",
+    shift: "shift", alt: "alt", option: "alt" };
+  const KEY_NAMES = { esc: "escape", escape: "escape", enter: "enter", return: "enter", space: " ", spacebar: " ",
+    up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright", tab: "tab", del: "delete", delete: "delete", backspace: "backspace" };
+  const typingIn = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   nyx.shortcut = function (combo, fn) {
+    const none = { stop() {} };
+    if (typeof combo !== "string" || !combo.trim()) {
+      tell("error", "nyx.shortcut() needs the keys, like \"mod+k\".", 'Example: nyx.shortcut("mod+k", () => nyx("#search").focus())');
+      return none;
+    }
+    if (typeof fn !== "function") {
+      tell("error", `nyx.shortcut("${combo}") needs a function to run.`, `Example: nyx.shortcut("${combo}", () => { ... })`);
+      return none;
+    }
     const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     const parts = combo.toLowerCase().split("+").map((p) => p.trim());
-    const key = parts.pop();
+    let key = parts.pop() || "+";
+    key = KEY_NAMES[key] || key;
+    const mods = [];
+    for (const p of parts) {
+      if (!MODIFIERS[p]) {
+        const guess = closest(p, Object.keys(MODIFIERS));
+        tell("error", `"${p}" in "${combo}" is not a key I know.`, (guess ? `Did you mean "${guess}"? ` : "") + "Use ctrl, cmd, mod, shift or alt, joined with +.");
+        return none;
+      }
+      mods.push(MODIFIERS[p]);
+    }
     const want = {
-      ctrl: parts.includes("ctrl") || (parts.includes("mod") && !isMac),
-      meta: parts.includes("cmd") || parts.includes("meta") || (parts.includes("mod") && isMac),
-      shift: parts.includes("shift"),
-      alt: parts.includes("alt") || parts.includes("option"),
+      ctrl: mods.includes("ctrl") || (mods.includes("mod") && !isMac),
+      meta: mods.includes("meta") || (mods.includes("mod") && isMac),
+      shift: mods.includes("shift"),
+      alt: mods.includes("alt"),
     };
+    // On a Mac, Alt+K types "˚", so letters and digits are also matched by the key's position
+    const code = /^[a-z]$/.test(key) ? "Key" + key.toUpperCase() : /^[0-9]$/.test(key) ? "Digit" + key : null;
     const handler = (e) => {
-      if (e.key && e.key.toLowerCase() === key && e.ctrlKey === want.ctrl && e.metaKey === want.meta &&
+      const pressed = (e.key || "").toLowerCase();
+      if ((pressed === key || (code && e.code === code)) && e.ctrlKey === want.ctrl && e.metaKey === want.meta &&
         e.shiftKey === want.shift && e.altKey === want.alt) {
+        // A single key like "/" shouldn't fire while someone is typing in a box (Esc still does: it means "cancel")
+        if (!want.ctrl && !want.meta && !want.alt && key !== "escape" && typingIn(document.activeElement)) return;
         e.preventDefault();
         fn(e);
       }
@@ -1960,30 +2012,50 @@
 
   // nyx.online(isOnline => ...) runs now and whenever the connection changes
   nyx.online = function (fn) {
+    if (typeof fn !== "function") {
+      tell("error", "nyx.online() needs a function to run when the connection changes.", "Example: nyx.online((online) => nyx(\"#offline\").toggle(!online))");
+      return { stop() {} };
+    }
+    const on = () => fn(true);
+    const off = () => fn(false);
     fn(navigator.onLine);
-    global.addEventListener("online", () => fn(true));
-    global.addEventListener("offline", () => fn(false));
+    global.addEventListener("online", on);
+    global.addEventListener("offline", off);
+    return { stop() { global.removeEventListener("online", on); global.removeEventListener("offline", off); } };
   };
 
   // nyx.chart("#box", { Food: 120, Travel: 60 }, { format: v => "$" + v })
   nyx.chart = function (selector, data, { format = (v) => nyx.number(v), color = "currentColor" } = {}) {
     const box = nyx(selector).get();
-    if (!box) return;
-    const rows = Array.isArray(data) ? data : Object.entries(data);
+    if (!box) return nyx(null);
+    if (!data || typeof data !== "object") {
+      tell("error", "nyx.chart() needs the data as an object: names and numbers.", 'Example: nyx.chart("#marks", { Maths: 92, Science: 85 })');
+      return nyx(box);
+    }
+    const rows = (Array.isArray(data) ? data : Object.entries(data)).map(([label, v]) => [String(label), v]);
+    const bad = rows.find(([, v]) => typeof v !== "number" || !Number.isFinite(v));
+    if (bad) {
+      tell("error", `nyx.chart(): the value for "${bad[0]}" is ${JSON.stringify(bad[1])}, not a number.`,
+        "Every value must be a number. Values from inputs are text: use Number(...) first.");
+      return nyx(box);
+    }
     const max = Math.max(1, ...rows.map(([, v]) => v));
     const rowH = 30;
-    const labelW = 96;
-    const width = 400;
+    const longest = Math.max(0, ...rows.map(([label]) => label.length));
+    const labelW = Math.min(180, Math.max(60, longest * 7.5 + 14)); // room for the longest label
+    const width = 400 + Math.max(0, labelW - 96);
     const barMax = width - labelW - 90;
     const esc = nyx.escape;
     const bars = rows.map(([label, v], i) => {
       const y = i * rowH;
-      const w = Math.max(2, (v / max) * barMax);
+      const w = Math.max(2, (Math.max(0, v) / max) * barMax);
       return `<text x="${labelW - 8}" y="${y + 19}" text-anchor="end" fill="currentColor" font-size="13">${esc(label)}</text>
-        <rect x="${labelW}" y="${y + 6}" width="${w.toFixed(1)}" height="18" rx="3" fill="${color}"/>
+        <rect x="${labelW}" y="${y + 6}" width="${w.toFixed(1)}" height="18" rx="3" fill="${esc(color)}"/>
         <text x="${labelW + w + 6}" y="${y + 19}" fill="currentColor" font-size="13" style="font-variant-numeric:tabular-nums">${esc(format(v))}</text>`;
     }).join("");
-    box.innerHTML = `<svg viewBox="0 0 ${width} ${Math.max(rowH, rows.length * rowH)}" width="100%" role="img" aria-label="Bar chart">${bars}</svg>`;
+    const summary = "Bar chart: " + rows.map(([label, v]) => label + " " + format(v)).join(", ");
+    box.innerHTML = `<svg viewBox="0 0 ${width} ${Math.max(rowH, rows.length * rowH)}" width="100%" role="img" aria-label="${esc(summary)}">${bars}</svg>`;
+    return nyx(box);
   };
 
   // Listen to Nyx's own messages (great for showing them on the page)

@@ -219,6 +219,13 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .v-q.v-open { color: var(--accent); }
 /* Chapter 7 examples */
 .a-question { cursor: pointer; font-weight: 600; }
+/* Chapter 15 examples */
+.he-banner { padding: 8px 12px; border-radius: 8px; background: #fff4e5; color: #8a4b00; font-weight: 600; margin: 0 0 8px; }
+.he-scroller { height: 170px; overflow-y: auto; border: 1px solid var(--separator); border-radius: 10px; padding: 10px 12px 60px; display: grid; gap: 70px; align-content: start; }
+.he-card { padding: 12px 14px; border-radius: 10px; background: var(--accent-tint); opacity: 0.15; transform: translateY(12px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.he-card.he-shown { opacity: 1; transform: none; }
+.he-word { border: 1px solid var(--separator); border-radius: 12px; padding: 14px 16px; background: var(--window); }
+.he-word h3 { margin: 0 0 4px; font-size: 22px; }
 /* Chapter 12 examples */
 .st-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; border-radius: 10px; background: var(--accent-tint); }
 .st-bar { height: 10px; border-radius: 5px; background: var(--group); overflow: hidden; margin: 6px 0; }
@@ -5228,33 +5235,298 @@ items.<input aria-label="Answer 4" data-answer="search">(box.value()).show();</p
 </article>
 
 <!-- =============================== HELPERS =============================== -->
-<article class="page" data-page="helpers" data-title="Helpers" data-group="Beyond the DOM" data-icon="helpers" data-keys="toast notification copy clipboard say speak read aloud shortcut keyboard online offline chart appear scroll">
-  <p class="eyebrow">Beyond the DOM</p>
+<article class="page" data-page="helpers" data-title="Helpers" data-group="Beyond the DOM" data-icon="helpers" data-keys="helpers toast notification message copy clipboard say speak read aloud voice speech shortcut keyboard hotkey online offline internet connection chart bar graph appear scroll view reveal">
+  <p class="eyebrow">Chapter 15 · Beyond the DOM</p>
   <h1>Everyday helpers</h1>
-  <p class="lede">Small tools that real apps need all the time.</p>
+  <p class="lede">Real websites keep needing the same small features: a "Saved!" message, a Copy button, keyboard shortcuts, a warning when the internet drops. Each one takes a page of plain JavaScript. In this chapter you'll learn Nyx's one-line versions of seven of them.</p>
 
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="he-toast">Small messages: nyx.toast</button></li>
+      <li><button type="button" data-goto="he-copy">Copy buttons: nyx.copy</button></li>
+      <li><button type="button" data-goto="he-say">Reading aloud: nyx.say</button></li>
+      <li><button type="button" data-goto="he-shortcut">Keyboard shortcuts: nyx.shortcut</button></li>
+      <li><button type="button" data-goto="he-online">Online or offline: nyx.online</button></li>
+      <li><button type="button" data-goto="he-chart">Bar charts: nyx.chart</button></li>
+      <li><button type="button" data-goto="he-appear">When something scrolls into view: .appear</button></li>
+      <li><button type="button" data-goto="he-together">Putting it together</button></li>
+      <li><button type="button" data-goto="he-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="he-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- Toast ---------- -->
+  <h2 id="he-toast">Small messages: nyx.toast</h2>
+  <p>A <b>toast</b> is a small message that pops up in the corner of the screen, then disappears by itself, like toast popping out of a toaster. It's perfect for "Saved!", "Copied!" or "Message sent". Click the buttons, and look at the bottom-right corner of your screen:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><button id="he-info">Info</button><button id="he-success">Success</button><button id="he-warn">Warning</button><button id="he-error">Error</button></div></div>
+    <textarea>nyx("#he-info").on("click", () => {
+  nyx.toast("Class starts at 9.");
+});
+nyx("#he-success").on("click", () => {
+  nyx.toast("Saved!", "success");
+});
+nyx("#he-warn").on("click", () => {
+  nyx.toast("Your session ends soon.", "warn");
+});
+nyx("#he-error").on("click", () => {
+  nyx.toast("Couldn't save. Try again.", "error", "6 seconds");
+});</textarea>
+  </div>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx.toast(</code><small>pop up</small></span>
+    <span class="syn-part"><code>"Saved!",</code><small>this message</small></span>
+    <span class="syn-part"><code>"success",</code><small>type (optional)</small></span>
+    <span class="syn-part"><code>"6 seconds"</code><small>how long (optional)</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
   <div class="group">
-    <div class="row"><code>nyx.toast("Saved", "success")</code><span>A small message in the corner. Types: <code>info</code>, <code>success</code>, <code>warn</code>, <code>error</code>.</span></div>
-    <div class="row"><code>await nyx.copy(text)</code><span>Copy to the clipboard. Gives <code>true</code> if it worked.</span></div>
-    <div class="row"><code>nyx.say("Hello class")</code><span>Read text aloud. <code>nyx.quiet()</code> stops it.</span></div>
-    <div class="row"><code>nyx.shortcut("mod+k", fn)</code><span>A keyboard shortcut. <code>mod</code> is Ctrl on Windows and ⌘ on Mac.</span></div>
-    <div class="row"><code>nyx.online((ok) =&gt; ...)</code><span>Know when the internet drops or returns.</span></div>
-    <div class="row"><code>nyx.chart("#box", { A: 3, B: 5 })</code><span>A bar chart from an object.</span></div>
-    <div class="row"><code>nyx(".photo").appear(fn)</code><span>Run code when it scrolls into view.</span></div>
+    <div class="row head"><b>Type</b><span>Use it for</span></div>
+    <div class="row"><code>"info"</code><span>Plain news. This is the type if you don't give one.</span></div>
+    <div class="row"><code>"success"</code><span>Something worked: saved, sent, copied.</span></div>
+    <div class="row"><code>"warn"</code><span>Something to be careful about.</span></div>
+    <div class="row"><code>"error"</code><span>Something failed. Screen readers announce error toasts straight away.</span></div>
+  </div>
+  <p class="hint-line">Toasts stay for 3 seconds unless you give a time, written as in <a href="#time">Timers and delays</a>. Use them for short news only: a problem that someone must fix, like a wrong email, belongs next to its field, as in <a href="#forms">Checking forms</a>.</p>
+
+  <!-- ---------- Copy ---------- -->
+  <h2 id="he-copy">Copy buttons: nyx.copy</h2>
+  <p><code>nyx.copy()</code> puts text on the clipboard, ready to paste. It gives back <code>true</code> if it worked, so use <code>await</code>, as in <a href="#ajax">Servers and AJAX</a>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Your coupon code: <b id="he-code">SCHOOL25</b></p><button id="he-copy-btn">Copy code</button></div>
+    <textarea>nyx("#he-copy-btn").on("click", async (event, button) => {
+  const ok = await nyx.copy(nyx("#he-code").text());
+
+  if (ok) {
+    button.text("Copied!");
+    nyx.after("2 seconds", () => button.text("Copy code"));
+  } else {
+    nyx.toast("Copying was blocked. Select the code.", "warn");
+  }
+});</textarea>
+  </div>
+  <ul class="plain">
+    <li><b>Copy after a click.</b> Browsers only allow copying when the visitor has just clicked or pressed a key, so people can't have their clipboard changed behind their back.</li>
+    <li><b>Lists and objects</b> are copied as neat JSON text, which is handy for sharing data.</li>
+    <li><b>Copying an element</b> doesn't work: copy its text, as above with <code>.text()</code>.</li>
+  </ul>
+
+  <!-- ---------- Say ---------- -->
+  <h2 id="he-say">Reading aloud: nyx.say</h2>
+  <p><code>nyx.say()</code> reads text aloud using the voice built into the visitor's device. It helps people who find reading hard, and it's great for spelling games and language lessons. Turn your sound on and click <b>Read</b>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="he-poem">Twinkle, twinkle, little star. How I wonder what you are.</p><label for="he-rate">Speed</label><input id="he-rate" type="range" min="0.5" max="2" step="0.25" value="1"><div class="row-btns"><button id="he-read">Read</button><button id="he-stop">Stop</button></div><p id="he-status"></p></div>
+    <textarea>let speech;
+
+nyx("#he-read").on("click", async () => {
+  const rate = Number(nyx("#he-rate").value());
+  speech = nyx.say(nyx("#he-poem").text(), { rate });
+  nyx("#he-status").text("Reading…");
+
+  await speech;
+  nyx("#he-status").text("Finished.");
+});
+
+nyx("#he-stop").on("click", () => {
+  if (speech) speech.stop();
+});</textarea>
+  </div>
+  <div class="group">
+    <div class="row head"><b>Option</b><span>What it does</span></div>
+    <div class="row"><code>rate: 1</code><span>Speed. <code>0.5</code> is half speed, <code>2</code> is double.</span></div>
+    <div class="row"><code>pitch: 1</code><span>How high the voice is, from <code>0</code> to <code>2</code>.</span></div>
+    <div class="row"><code>lang: "hi-IN"</code><span>The language, as a locale code from <a href="#format">Formatting</a>: <code>"en-IN"</code>, <code>"hi-IN"</code>, <code>"bn-IN"</code>... Which voices exist depends on the device.</span></div>
+  </div>
+  <ol class="explain">
+    <li><code>speech = nyx.say(...)</code><span>Start reading, and keep the speech in a variable.</span></li>
+    <li><code>await speech;</code><span>Wait until the reading has finished, then carry on.</span></li>
+    <li><code>speech.stop()</code><span>Stop reading early, like the timers' <code>.stop()</code>.</span></li>
+  </ol>
+  <p class="hint-line">Starting a new <code>nyx.say()</code> stops the one before, so voices never talk over each other.</p>
+
+  <!-- ---------- Shortcut ---------- -->
+  <h2 id="he-shortcut">Keyboard shortcuts: nyx.shortcut</h2>
+  <p>Shortcuts let people work without the mouse. This website has one: press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) and the sidebar search opens. It's made with <code>nyx.shortcut("mod+k", ...)</code>.</p>
+  <p>Write the keys joined with <code>+</code>, and the function to run. Click on the page outside the box, then press <kbd>/</kbd> or <kbd>Alt</kbd>+<kbd>S</kbd> to jump to the search box, and <kbd>Esc</kbd> to clear it:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="he-search" placeholder="Search (press / or Alt+S)" aria-label="Search"><p id="he-last"></p></div>
+    <textarea>const box = nyx("#he-search");
+
+nyx.shortcut("/", () => box.focus());
+nyx.shortcut("alt+s", () => box.focus());
+
+nyx.shortcut("esc", () => {
+  box.value("");
+  box.get().blur();
+  nyx("#he-last").text("Cleared.");
+});</textarea>
+  </div>
+  <div class="group">
+    <div class="row head"><b>Write</b><span>Means</span></div>
+    <div class="row"><code>"mod"</code><span><kbd>Ctrl</kbd> on Windows and Linux, <kbd>⌘</kbd> on a Mac. Use this, so your shortcut feels right on every computer.</span></div>
+    <div class="row"><b><code>"ctrl"</code>, <code>"cmd"</code></b><span>Exactly <kbd>Ctrl</kbd>, or exactly <kbd>⌘</kbd>. <code>"control"</code> and <code>"command"</code> work too.</span></div>
+    <div class="row"><b><code>"shift"</code>, <code>"alt"</code></b><span><kbd>Shift</kbd> and <kbd>Alt</kbd> (<code>"option"</code> on a Mac).</span></div>
+    <div class="row"><b>Letters and digits</b><span><code>"k"</code>, <code>"7"</code>: always small letters, even with Shift.</span></div>
+    <div class="row"><b>Named keys</b><span><code>"esc"</code>, <code>"enter"</code>, <code>"space"</code>, <code>"tab"</code>, <code>"up"</code>, <code>"down"</code>, <code>"left"</code>, <code>"right"</code>, <code>"delete"</code>, <code>"backspace"</code></span></div>
+    <div class="row"><b>Symbols</b><span><code>"/"</code>, <code>"?"</code>, <code>"."</code> and so on: the symbol itself.</span></div>
+  </div>
+  <ul class="plain">
+    <li><b>Single keys wait while people type.</b> A shortcut like <code>"/"</code> doesn't fire inside a text box, so people can still type a slash. <kbd>Esc</kbd> is the exception, because it means "cancel" everywhere. Shortcuts with Ctrl, ⌘ or Alt work everywhere too.</li>
+    <li><b>Some browser shortcuts can't be replaced</b>, like <kbd>Ctrl</kbd>+<kbd>W</kbd> (close tab) or <kbd>Ctrl</kbd>+<kbd>T</kbd> (new tab). Choose keys the browser doesn't use.</li>
+    <li><b>Tell people about your shortcuts</b>, for example in a placeholder or with <code>&lt;kbd&gt;</code> tags, or nobody will know they exist.</li>
+    <li><b><code>nyx.shortcut()</code> gives back an object with <code>.stop()</code></b>, to turn the shortcut off again.</li>
+  </ul>
+
+  <!-- ---------- Online ---------- -->
+  <h2 id="he-online">Online or offline: nyx.online</h2>
+  <p><code>nyx.online()</code> runs your function straight away with <code>true</code> or <code>false</code>, and again whenever the connection changes. Show a banner when it drops:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="he-banner" class="he-banner" hidden>You're offline. Changes will be saved when you're back.</p><p id="he-net"></p></div>
+    <textarea>nyx.online((online) => {
+  nyx("#he-banner").toggle(!online);
+  nyx("#he-net").text(online ? "Connected" : "No connection");
+});</textarea>
+  </div>
+  <p class="hint-line">To try it, open the developer tools (<kbd>F12</kbd>), choose the <b>Network</b> tab, and change <b>No throttling</b> to <b>Offline</b>. Then set it back. "Online" means the device is connected to a network; it can't promise that every website is reachable.</p>
+
+  <!-- ---------- Chart ---------- -->
+  <h2 id="he-chart">Bar charts: nyx.chart</h2>
+  <p><code>nyx.chart()</code> draws a bar chart inside an element, from an object of names and numbers:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="he-marks"></div></div>
+    <textarea>const marks = { Maths: 92, Science: 85, English: 78,
+  History: 88 };
+
+nyx.chart("#he-marks", marks, {
+  format: (value) => value + "%",
+  color: "#0a84ff"
+});</textarea>
+  </div>
+  <div class="group">
+    <div class="row head"><b>Option</b><span>What it does</span></div>
+    <div class="row"><code>format</code><span>A function that writes each number next to its bar. Use <code>(v) =&gt; nyx.money(v, "INR")</code> for money. Numbers get separators if you don't give one.</span></div>
+    <div class="row"><code>color</code><span>The bars' colour: any CSS colour. If you don't give one, bars are the colour of the text.</span></div>
+  </div>
+  <p>Draw the chart again whenever the data changes. With a smart state from <a href="#state">Saving data and smart state</a>, <code>.watch()</code> does that for you:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="he-votes"></div><div class="row-btns"><button data-vote="Football">Football</button><button data-vote="Cricket">Cricket</button><button data-vote="Chess">Chess</button></div></div>
+    <textarea>const votes = nyx.state({ Football: 4, Cricket: 6, Chess: 2 });
+
+votes.watch((v) => {
+  nyx.chart("#he-votes", v.toJSON(), { color: "#30a14e" });
+});
+
+nyx("[data-vote]").on("click", (event, button) => {
+  votes[button.data("vote")]++;
+});</textarea>
+  </div>
+  <p class="hint-line">The chart describes itself for screen readers too, like "Bar chart: Football 4, Cricket 6, Chess 2". Every value must be a number: text from an input needs <code>Number()</code> first.</p>
+
+  <!-- ---------- Appear ---------- -->
+  <h2 id="he-appear">When something scrolls into view: .appear</h2>
+  <p><code>.appear()</code> runs your function once, the first time an element scrolls into view. Use it to reveal cards as people reach them, or to start something only when it can be seen. Scroll down inside the box:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="he-scroller"><p>Scroll down ↓</p><div class="he-card">Maths club: Monday</div><div class="he-card">Art club: Tuesday</div><div class="he-card">Science club: Wednesday</div><div class="he-card">Music club: Thursday</div><div class="he-card">Drama club: Friday</div></div><p id="he-seen">Seen: 0</p></div>
+    <textarea>let seen = 0;
+
+nyx(".he-card").appear((card) => {
+  card.addClass("he-shown");
+  seen++;
+  nyx("#he-seen").text("Seen: " + seen);
+});</textarea>
+  </div>
+  <p class="hint-line">The function gets each element as it appears, ready for any Nyx method. Each element counts once: scrolling back up doesn't run it again.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="he-together">Putting it together</h2>
+  <p>A "Word of the day" card. Copy the word with a button or the <kbd>C</kbd> key, hear it with <b>Listen</b>, and see a warning if the internet drops:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="he-word"><p class="he-banner" id="he-off" hidden>You're offline.</p><h3 id="he-the-word">Serendipity</h3><p>Finding something good without looking for it.</p><div class="row-btns"><button id="he-copy-word">Copy (C)</button><button id="he-listen">Listen</button></div></div></div>
+    <textarea>const word = nyx("#he-the-word").text();
+
+async function copyWord() {
+  const ok = await nyx.copy(word);
+  if (ok) {
+    nyx.toast("Copied " + word, "success");
+  } else {
+    nyx.toast("Copying was blocked", "warn");
+  }
+}
+
+nyx("#he-copy-word").on("click", copyWord);
+nyx.shortcut("c", copyWord);
+
+nyx("#he-listen").on("click", () => {
+  const meaning = nyx(".he-word p").last().text();
+  nyx.say(word + ". " + meaning, { rate: 0.9 });
+});
+
+nyx.online((online) => nyx("#he-off").toggle(!online));</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>async function copyWord()</code><span>One function for both the button and the shortcut, so they always do the same thing.</span></li>
+    <li><code>nyx.shortcut("c", copyWord)</code><span>Pressing <kbd>C</kbd> copies too, except while someone is typing in a box.</span></li>
+    <li><code>nyx(".he-word p").last()</code><span>The meaning is the card's last paragraph, from <a href="#select">Finding elements</a>.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="he-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><b>Copying when the page loads</b><span>Browsers block it. Copy inside a click or key listener.</span></div>
+    <div class="row"><b>Forgetting <code>await</code> with nyx.copy()</b><span>Without it you get a promise, not <code>true</code> or <code>false</code>.</span></div>
+    <div class="row"><b>Silence from nyx.say()</b><span>Check the sound is on. Some browsers only speak after the visitor has clicked something.</span></div>
+    <div class="row"><b>A shortcut that never fires</b><span>The browser may own it (like <kbd>Ctrl</kbd>+<kbd>T</kbd>), or the focus is inside a text box for a single-key shortcut.</span></div>
+    <div class="row"><b>Toasts for problems that need fixing</b><span>They disappear. Show those messages next to the field instead.</span></div>
+    <div class="row"><b>A chart that doesn't update</b><span>Draw it again after every change, for example inside <code>.watch()</code>.</span></div>
+    <div class="row"><b>Text values in a chart</b><span>Turn them into numbers with <code>Number()</code> first.</span></div>
   </div>
 
-  <div class="play" data-play>
-    <div class="play-stage"><div id="chart"></div><div class="row-btns"><button id="hi">Show a toast</button><button id="copy">Copy marks</button></div></div>
-    <textarea>const marks = { Maths: 92, Science: 85, English: 78, History: 88 };
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="he-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Show a green "Saved!" message in the corner.</p>
+      <pre class="ex-code">nyx.toast("Saved!", "<input aria-label="Answer 1" data-answer="success">");</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Copy the text, and wait for the answer.</p>
+      <pre class="ex-code">const ok = <input aria-label="Answer 2" data-answer="await"> nyx.copy("SCHOOL25");</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Read a sentence aloud, slowly.</p>
+      <pre class="ex-code">nyx.say("Good morning", { <input aria-label="Answer 3" data-answer="rate">: 0.75 });</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Ctrl+S on Windows, ⌘+S on a Mac.</p>
+      <pre class="ex-code">nyx.shortcut("<input aria-label="Answer 4" data-answer="mod+s">", save);</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Know when the internet drops or returns.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 5" data-answer="online">((online) => nyx("#banner").toggle(!online));</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Draw a bar chart of the votes.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 6" data-answer="chart">("#votes", { Yes: 12, No: 5 });</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. Fade each photo in when it scrolls into view.</p>
+      <pre class="ex-code">nyx(".photo").<input aria-label="Answer 7" data-answer="appear">((photo) => photo.fadeIn());</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
 
-nyx.chart("#chart", marks, { format: v => v + "%" });
-
-nyx("#hi").on("click", () => nyx.toast("Hi from Nyx!", "success"));
-
-nyx("#copy").on("click", async () => {
-  const ok = await nyx.copy(JSON.stringify(marks));
-  print(ok ? "Copied" : "Copy was blocked by the browser");
-});</textarea>
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.toast(message, type)</code> shows short news in the corner: <code>info</code>, <code>success</code>, <code>warn</code> or <code>error</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>await nyx.copy(text)</code> copies, inside a click, and tells you if it worked.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.say(text)</code> reads aloud. <code>await</code> it to wait; <code>.stop()</code> stops it.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.shortcut("mod+k", fn)</code> adds a shortcut. <code>mod</code> is Ctrl or ⌘; single keys wait while people type.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.online(fn)</code> tells you when the connection drops or returns.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.chart(element, data)</code> draws bars from names and numbers. <code>.appear(fn)</code> runs once when something scrolls into view.</span></div>
   </div>
 </article>
 
@@ -5787,7 +6059,7 @@ ${code}
       const typo = (e) => out.append(`<li class="error">There's a typo in your code: ${esc(e.message)}<span class="hint">Look for a missing bracket, quote or comma.</span></li>`);
       // Searches only look inside this example's box, not the whole docs page
       // and timers are remembered so they can be stopped
-      const TIMERS = ["after", "every", "countdown"];
+      const TIMERS = ["after", "every", "countdown", "shortcut", "online"];
       const local = new Proxy(nyx, {
         apply: (t, self, [what, inside]) =>
           typeof what === "string" && inside === undefined && !what.trim().startsWith("<") ? nyx(what, stage) : nyx(what, inside),

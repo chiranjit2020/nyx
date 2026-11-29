@@ -229,6 +229,39 @@ server.listen(0, async () => {
       nyx("#sl").remove();
       ok(nyx.closest("mumbay", cities) === "Mumbai" && nyx.closest("zzz", cities) === null, "closest");
     }
+    { // helpers
+      nyx.toast("Hi", "sucess"); ok(/not a toast type/.test(last().message) && /"success"/.test(last().hint), "toast type typo");
+      ok(w.document.querySelector(".nyx-toast.success"), "toast falls back to the guess");
+      ok((await nyx.copy(nyx("#btn"))) === false && /not an element/.test(last().message), "copy element");
+      const key = (opts) => w.document.dispatchEvent(new w.KeyboardEvent("keydown", Object.assign({ bubbles: true }, opts)));
+      let hits = 0;
+      const sc = nyx.shortcut("control+k", () => hits++);
+      key({ key: "k", ctrlKey: true }); ok(hits === 1, "shortcut control alias");
+      sc.stop(); key({ key: "k", ctrlKey: true }); ok(hits === 1, "shortcut stop");
+      const slash = nyx.shortcut("/", () => hits++);
+      key({ key: "/" }); ok(hits === 2, "single key shortcut");
+      const box = w.document.createElement("input"); w.document.body.appendChild(box); box.focus();
+      key({ key: "/" }); ok(hits === 2, "single key ignored while typing");
+      const escWhileTyping = nyx.shortcut("esc", () => hits += 10); key({ key: "Escape" }); ok(hits === 12, "esc works while typing"); escWhileTyping.stop(); hits = 2;
+      box.remove(); slash.stop();
+      const alt = nyx.shortcut("alt+k", () => hits++);
+      key({ key: "˚", code: "KeyK", altKey: true }); ok(hits === 3, "alt shortcut by key position"); alt.stop();
+      const esc = nyx.shortcut("esc", () => hits++); key({ key: "Escape" }); ok(hits === 4, "esc name"); esc.stop();
+      nyx.shortcut("contrl+k", () => {}); ok(/not a key I know/.test(last().message) && /"control"|"ctrl"/.test(last().hint), "shortcut modifier typo " + last().hint);
+      nyx.shortcut("mod+k"); ok(/needs a function/.test(last().message), "shortcut no fn");
+      nyx("body").append('<div id="ch"></div>');
+      nyx.chart("#ch", { Maths: 92, "Environmental Studies": 70 });
+      const svg = w.document.querySelector("#ch svg");
+      ok(svg && /Maths 92, Environmental Studies 70/.test(svg.getAttribute("aria-label")), "chart summary label");
+      ok(+w.document.querySelector("#ch rect").getAttribute("x") > 96, "chart room for long labels");
+      nyx.chart("#ch", { Maths: "92" }); ok(/not a number/.test(last().message) && /Number\(/.test(last().hint), "chart text value");
+      nyx("#ch").remove();
+      const seen = [];
+      const net = nyx.online((on) => seen.push(on));
+      w.dispatchEvent(new w.Event("offline")); net.stop(); w.dispatchEvent(new w.Event("online"));
+      ok(seen.length === 2 && seen[1] === false, "online + stop " + seen);
+      nyx("#btn").appear(); ok(/needs a function/.test(last().message), "appear no fn");
+    }
     ok(nyx.time("2 seconds") === 2000, "time");
     ok(nyx.time("1 minute 30 seconds") === 90000 && nyx.time("1h 30m") === 5400000 && nyx.time("2 minutes and 5 seconds") === 125000, "time combos");
     ok(nyx.time("a week") === 604800000 && nyx.time("500") === 500 && nyx.time(".5s") === 500, "time week/plain/decimal");
