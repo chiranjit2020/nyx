@@ -20,8 +20,12 @@ const server = http.createServer((req, res) => {
       if (p.get("action") === "like") return send(200, "application/json", JSON.stringify({ success: true, data: { likes: 5, got: p.get("post_id"), nonce: p.get("nonce"), tags: p.getAll("tags[]") } }));
       if (p.get("action") === "bad") return send(200, "application/json", JSON.stringify({ success: false, data: { message: "Not allowed" } }));
       if (p.get("action") === "expired") return send(403, "text/html", "-1");
+      if (p.get("action") === "notice") return send(200, "text/html", '<br />\n<b>Warning</b>:  Undefined variable $post in <b>functions.php</b> on line <b>14</b><br />\n{"success":true,"data":1}');
+      if (p.get("action") === "nodie") return send(200, "text/html", '{"likes":3}0');
       return send(400, "text/html", "0");
     }
+    if (u.pathname === "/wp-json/wp/v2/nope") return send(404, "application/json", JSON.stringify({ code: "rest_no_route", message: "No route was found matching the URL and request method.", data: { status: 404 } }));
+    if (u.pathname === "/wp-json/wp/v2/old") return send(403, "application/json", JSON.stringify({ code: "rest_cookie_invalid_nonce", message: "Cookie check failed", data: { status: 403 } }));
     if (u.pathname.startsWith("/wp-json/wp/v2/posts")) return send(200, "application/json", JSON.stringify({ path: u.pathname, q: u.search, nonce: req.headers["x-wp-nonce"] }));
     send(404, "text/html", "not found");
   });
@@ -121,7 +125,7 @@ server.listen(0, async () => {
     const p = await nyx.post("/echo", { name: "A" }); ok(p.type.includes("json") && JSON.parse(p.body).name === "A", "post json");
     const sf = await nyx("#f").send(); ok(sf.method === "POST", "form send");
     try { await nyx.get("/studnets.json"); ok(false, "404 should throw"); } catch (e) { ok(e.status === 404 && /Nothing found/.test(e.message), "404 msg"); }
-    try { await nyx.get("/broken"); ok(false, "broken"); } catch (e) { ok(/isn't valid JSON/.test(e.message), "bad json: " + e.message); }
+    try { await nyx.get("/broken"); ok(false, "broken"); } catch (e) { ok(/web page instead of data/.test(e.message) && /PHP/.test(e.hint), "html before json: " + e.message); }
     try { await nyx.get("/html-instead", null, { as: "json" }); ok(false, "html"); } catch (e) { ok(/web page instead/.test(e.message), "html instead: " + e.message); }
     try { await nyx.get("/boom", null, { retry: 1 }); ok(false, "500"); } catch (e) { ok(e.status === 500 && /WP_DEBUG/.test(e.hint), "500 hint"); }
     try { await nyx.get("http://localhost:1/x", null, { quiet: true }); ok(false, "net"); } catch (e) { ok(/couldn't reach/.test(e.message), "network " + e.message); }
@@ -143,6 +147,17 @@ server.listen(0, async () => {
     try { await nyx.wp.ajax("bad"); ok(false, "bad"); } catch (e) { ok(e.message === "Not allowed", "wp error " + e.message); }
     try { await nyx.wp.ajax("expired"); ok(false, "expired"); } catch (e) { ok(e.status === 403, "wp -1 " + e.message); }
     const posts = await nyx.wp.posts({ per_page: 3 }); ok(posts.path === "/wp-json/wp/v2/posts" && posts.q === "?per_page=3" && posts.nonce === "R1", "wp rest " + JSON.stringify(posts));
+    try { await nyx.wp.ajax("notice", {}, { quiet: true }); ok(false, "notice"); } catch (e) { ok(/web page instead of data/.test(e.message) && /Undefined variable \$post in functions\.php on line 14/.test(e.message) && !/success/.test(e.message), "wp notice: " + e.message); }
+    try { await nyx.wp.ajax("nodie", {}, { quiet: true }); ok(false, "nodie"); } catch (e) { ok(/extra 0/.test(e.message) && /wp_send_json_success/.test(e.hint), "wp no die: " + e.message); }
+    { // a form goes out as FormData with action + nonce added (jsdom's FormData can't cross into Node's fetch, so look at it here)
+      const realFetch = w.fetch; let sent;
+      w.fetch = (u, i) => { sent = i.body; return Promise.resolve(new Response('{"success":true,"data":"ok"}', { headers: { "Content-Type": "application/json" } })); };
+      const up = await nyx.wp.ajax("upload", nyx("#f"));
+      w.fetch = realFetch;
+      ok(up === "ok" && sent instanceof w.FormData && sent.get("action") === "upload" && sent.get("nonce") === "N1" && sent.get("name") === "Asha", "wp.ajax form");
+    }
+    try { await nyx.wp.get("wp/v2/nope", null, { quiet: true }); ok(false, "nope"); } catch (e) { ok(/rest_no_route/.test(e.message) && /register_rest_route/.test(e.hint), "rest_no_route: " + e.message); }
+    try { await nyx.wp.get("wp/v2/old", null, { quiet: true }); ok(false, "old"); } catch (e) { ok(/rest_cookie_invalid_nonce/.test(e.message) && /Reload/.test(e.hint), "rest nonce: " + e.message); }
     w.nyxWP.restUrl = base + "/index.php?rest_route=/";
     try { await nyx.wp.posts({ per_page: 1 }, { quiet: true }); ok(false, "rest_route"); } catch (e) { ok(/rest_route=\/wp\/v2\/posts&per_page=1/.test(e.url), "rest_route url " + e.url); }
 

@@ -815,6 +815,22 @@
       422: ["The server couldn't use the data you sent (422)." + said, "Check required fields and their format."],
       429: ["Too many requests, too fast (429).", "Wait a little, or use nyx.debounce so you send fewer requests."],
     };
+    // WordPress REST API errors carry a code that says exactly what went wrong
+    const wpCode = data && typeof data === "object" && data.code;
+    const params = data && typeof data === "object" && data.data && data.data.params;
+    const wpParams = params && typeof params === "object" ? " " + Object.values(params).join(" ") : said;
+    const wpHints = {
+      rest_cookie_invalid_nonce: ["WordPress rejected the security check (rest_cookie_invalid_nonce).", "The page is old or cached, so its REST nonce expired. Reload the page."],
+      rest_no_route: [`WordPress has no REST route at ${url} for this kind of request (rest_no_route).`, "Check the spelling, e.g. \"wp/v2/posts\", and that it accepts GET or POST. Custom routes need register_rest_route() in PHP."],
+      rest_not_logged_in: ["You need to be logged in to do this (rest_not_logged_in).", "Log in to WordPress first. nyx.wp sends your login for you."],
+      rest_forbidden: ["You're logged in, but not allowed to do this (rest_forbidden).", "Your user role doesn't have permission. Try with an Administrator or Editor account."],
+      rest_cannot_create: ["You're not allowed to create this (rest_cannot_create)." + said, "Your user role doesn't have permission, or you're logged out."],
+      rest_cannot_edit: ["You're not allowed to edit this (rest_cannot_edit)." + said, "Your user role doesn't have permission, or you're logged out."],
+      rest_invalid_param: ["WordPress didn't accept some of the data you sent (rest_invalid_param)." + wpParams, "Fix that value. The details are also in error.data.data.params."],
+      rest_missing_callback_param: ["Some required data is missing (rest_missing_callback_param)." + said, "Check data.data.params on the error to see which field is missing."],
+      rest_post_invalid_id: ["There's no post with that ID (rest_post_invalid_id).", "Check the number in the address."],
+    };
+    if (wpHints[wpCode]) return wpHints[wpCode];
     if (table[status]) return table[status];
     if (status >= 500) {
       return [`The server had a problem (${status}).` + said,
@@ -829,7 +845,7 @@
     const looksJson = /json/i.test(type) || /^[[{]/.test(trimmed) || /^(true|false|null|-?\d+(\.\d+)?)$/.test(trimmed);
     if (looksJson && trimmed) {
       try { return JSON.parse(trimmed); } catch (e) {
-        if (/json/i.test(type) || as === "json") throw new Error("bad-json");
+        if (/json/i.test(type) || as === "json") throw new Error(trimmed.startsWith("<") ? "html" : "bad-json");
       }
     }
     if (as === "json") throw new Error(trimmed.startsWith("<") ? "html" : "bad-json");
@@ -998,9 +1014,36 @@
         return Promise.reject(new Error("Missing action"));
       }
       const c = wpConfig();
-      const payload = Object.assign({ action }, c.nonce ? { nonce: c.nonce } : {}, data);
+      // A form (or FormData) is sent as-is, so file fields work too
+      if (data instanceof NyxList) data = data.elements[0] || {};
+      let payload;
+      if (data instanceof FormData || (isElement(data) && data.tagName === "FORM")) {
+        payload = data instanceof FormData ? data : new FormData(data);
+        payload.set("action", action);
+        if (c.nonce && !payload.has("nonce")) payload.set("nonce", c.nonce);
+      } else {
+        payload = Object.assign({ action }, c.nonce ? { nonce: c.nonce } : {}, data);
+      }
       const settings = Object.assign({}, options, { as: "form", full: true, anyStatus: true });
       return request("POST", c.ajaxUrl, payload, settings).then(({ data: body, status }) => {
+        const fail = (message, hint, extra = body) => {
+          if (!options.quiet) tell("error", message, hint);
+          throw new NyxRequestError(message, hint, status, extra, c.ajaxUrl);
+        };
+        if (typeof body === "string") {
+          const text = body.trim();
+          // PHP printed a warning (or a whole error page) before, or instead of, the answer
+          if (text.startsWith("<")) {
+            const said = text.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().split(/(?=[{[])/)[0].trim().slice(0, 200);
+            fail(`WordPress sent a web page instead of data for "${action}". It said: "${said}"`,
+              "This is a PHP warning or error. Fix the line it names, or turn on WP_DEBUG and WP_DEBUG_LOG to see it in wp-content/debug.log.");
+          }
+          // echo json_encode(...) without wp_die(): WordPress adds a 0 at the end
+          if (/^[[{][\s\S]*[\]}]\s*0$/.test(text)) {
+            fail(`The answer for "${action}" has an extra 0 at the end.`,
+              "Your PHP printed the data but didn't stop. Use wp_send_json_success($data) instead of echo, or call wp_die() after echo.");
+          }
+        }
         if (body === 0 || body === "0") {
           const hint = `Add this in PHP: add_action("wp_ajax_${action}", "your_function"); and add_action("wp_ajax_nopriv_${action}", ...) for logged-out visitors.`;
           if (!options.quiet) tell("error", `WordPress has no handler for the action "${action}" (it answered 0).`, hint);

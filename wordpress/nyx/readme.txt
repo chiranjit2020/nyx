@@ -15,7 +15,8 @@ Nyx is a small JavaScript library inspired by jQuery and built for learners.
 * Works next to jQuery. Nyx never touches `$` or `jQuery`.
 * `nyx.wp.ajax("action", data)` talks to admin-ajax.php with the nonce added for you.
 * `nyx.wp.get("wp/v2/posts")` talks to the REST API with the REST nonce added for you.
-* When WordPress answers `0` or `-1`, Nyx tells you why and how to fix it.
+* When WordPress answers `0` or `-1`, a PHP warning breaks the answer, or the REST API returns an error code, Nyx tells you why and how to fix it.
+* `nyx.wp.ajax("action", form)` sends a whole form, files included.
 
 == Installation ==
 

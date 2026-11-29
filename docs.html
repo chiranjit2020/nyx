@@ -1160,9 +1160,9 @@ nyx("#c-tasks").append("<li>Read chapter 4</li>");</textarea>
   <div class="group">
     <div class="row head"><b>Mistake</b><span>Fix</span></div>
     <div class="row"><code>nyx("#name").text</code><span>Forgot the brackets, so nothing happens. Methods always need <code>()</code>: <code>.text()</code>.</span></div>
-    <div class="row"><code>nyx("#box").text()</code> on an input<span>Text boxes have no text inside them. Use <code>.value()</code> to read what's typed.</span></div>
+    <div class="row"><b><code>nyx("#box").text()</code> on an input</b><span>Text boxes have no text inside them. Use <code>.value()</code> to read what's typed.</span></div>
     <div class="row"><code>.html(whatTheyTyped)</code><span>Unsafe. Use <code>.text()</code>, or <code>nyx.create("li", { text: ... })</code>.</span></div>
-    <div class="row"><code>.attr("src")</code> expecting a change<span>With one value, <code>.attr()</code> only reads. Give it two: <code>.attr("src", "new.jpg")</code>.</span></div>
+    <div class="row"><b><code>.attr("src")</code> expecting a change</b><span>With one value, <code>.attr()</code> only reads. Give it two: <code>.attr("src", "new.jpg")</code>.</span></div>
     <div class="row"><code>.data("data-price")</code><span>Leave out <code>data-</code>. Write <code>.data("price")</code>.</span></div>
   </div>
 
@@ -1431,7 +1431,7 @@ print("Width after:", nyx("#v-bar").width());</textarea>
     <div class="row"><code>.css("color" "red")</code><span>Missing comma between the two values: <code>.css("color", "red")</code>.</span></div>
     <div class="row"><code>.css({ font-size: 18 })</code><span>Inside <code>{ }</code>, a name with a dash breaks the code. Write <code>fontSize: 18</code>, or put the name in quotes: <code>"font-size": 18</code>.</span></div>
     <div class="row"><code>.css("width", "50")</code><span>Text without a unit means nothing to CSS. Write <code>"50px"</code>, or the number <code>50</code>.</span></div>
-    <div class="row"><code>.addClass("done")</code> with no CSS<span>Adding a class does nothing on its own. Make sure your CSS has a <code>.done { ... }</code> rule.</span></div>
+    <div class="row"><b><code>.addClass("done")</code> with no CSS</b><span>Adding a class does nothing on its own. Make sure your CSS has a <code>.done { ... }</code> rule.</span></div>
   </div>
 
   <h3>Good to know</h3>
@@ -2833,41 +2833,194 @@ await showMessages();</textarea>
 </article>
 
 <!-- =============================== WORDPRESS =============================== -->
-<article class="page" data-page="wordpress" data-title="WordPress" data-group="Core" data-icon="wp" data-keys="wordpress wp plugin admin-ajax rest api nonce enqueue theme functions php jquery conflict">
-  <p class="eyebrow">Core</p>
-  <h1>WordPress</h1>
-  <p class="lede">Nyx works on any WordPress site, next to jQuery. The plugin loads it and sets up security nonces, so AJAX and REST calls are one line.</p>
+<article class="page" data-page="wordpress" data-title="WordPress" data-group="Core" data-icon="wp" data-keys="wordpress wp plugin admin-ajax ajax rest api nonce enqueue theme child functions php jquery conflict nopriv custom html block sanitize upload posts pages search rendered">
+  <p class="eyebrow">Chapter 9 · Core</p>
+  <h1>Using Nyx in WordPress</h1>
+  <p class="lede">WordPress runs a huge share of the world's websites, so sooner or later you'll want your JavaScript on one. In this chapter you'll install Nyx in WordPress, learn where your code goes, and make WordPress save and send data: a Like button, a newsletter form, a list of the latest posts and more.</p>
 
-  <h2>1. Install the plugin</h2>
-  <ol class="plain">
-    <li>Copy the <code>wordpress/nyx</code> folder into <code>wp-content/plugins/</code>.</li>
-    <li>In the dashboard, go to <b>Plugins</b> and activate <b>Nyx</b>.</li>
-    <li>Nyx now loads on every page. Try it in a <b>Custom HTML</b> block:</li>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="w-what">How WordPress makes a page</button></li>
+      <li><button type="button" data-goto="w-install">Installing Nyx</button></li>
+      <li><button type="button" data-goto="w-where">Where your JavaScript goes</button></li>
+      <li><button type="button" data-goto="w-jquery">Nyx next to jQuery</button></li>
+      <li><button type="button" data-goto="w-practice">The practice WordPress</button></li>
+      <li><button type="button" data-goto="w-nonce">Nonces: the security ticket</button></li>
+      <li><button type="button" data-goto="w-ajax">Saving data with admin-ajax</button></li>
+      <li><button type="button" data-goto="w-form">Sending a form to WordPress</button></li>
+      <li><button type="button" data-goto="w-safe">Keeping your PHP safe</button></li>
+      <li><button type="button" data-goto="w-rest">Reading content with the REST API</button></li>
+      <li><button type="button" data-goto="w-login">Doing things as the logged-in user</button></li>
+      <li><button type="button" data-goto="w-which">admin-ajax or REST?</button></li>
+      <li><button type="button" data-goto="w-errors">When WordPress says no</button></li>
+      <li><button type="button" data-goto="w-good">Good to know</button></li>
+      <li><button type="button" data-goto="w-together">Putting it together</button></li>
+      <li><button type="button" data-goto="w-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="w-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- What ---------- -->
+  <h2 id="w-what">How WordPress makes a page</h2>
+  <p>A plain HTML file is sent to the browser as it is. WordPress is different: every page is <b>built on the server</b> when someone asks for it. A program written in <b>PHP</b> takes your posts from a <b>database</b>, puts them into your <b>theme</b>'s layout, and sends the finished HTML to the browser.</p>
+  <div class="group">
+    <div class="row"><b>PHP</b><span>The language WordPress is written in. It runs on the server, never in the browser.</span></div>
+    <div class="row"><b>Database</b><span>Where WordPress keeps posts, pages, users and settings.</span></div>
+    <div class="row"><b>Theme</b><span>Decides how the site looks. It's a folder of PHP, CSS and JavaScript files.</span></div>
+    <div class="row"><b>Plugin</b><span>A folder of code that adds a feature, like a contact form. Nyx comes as a plugin.</span></div>
+  </div>
+  <p>Your JavaScript runs <b>in the browser</b>, after the page arrives. So when it needs to save or load something, it has to ask WordPress on the server, exactly like the AJAX in <a href="#ajax">Servers and AJAX</a>. Nyx's <code>nyx.wp</code> tools make that one line.</p>
+
+  <!-- ---------- Install ---------- -->
+  <h2 id="w-install">Installing Nyx</h2>
+  <p>Nyx comes with a small WordPress plugin in the <code>wordpress/nyx</code> folder. It loads Nyx on your site and tells it where WordPress listens for requests.</p>
+  <ol class="explain">
+    <li><b>Make a zip</b><span>Download Nyx and compress the <code>wordpress/nyx</code> folder into <code>nyx.zip</code>.</span></li>
+    <li><b>Upload it</b><span>In your WordPress dashboard, go to <b>Plugins → Add New Plugin → Upload Plugin</b>, choose <code>nyx.zip</code> and click <b>Install Now</b>.</span></li>
+    <li><b>Activate it</b><span>Click <b>Activate</b>. Nyx now loads on every page of your site.</span></li>
   </ol>
+  <p class="hint-line">If you can reach your site's files (for example with FTP, or a local WordPress), you can instead copy the <code>nyx</code> folder into <code>wp-content/plugins/</code> and activate it under <b>Plugins</b>.</p>
+
+  <!-- ---------- Where ---------- -->
+  <h2 id="w-where">Where your JavaScript goes</h2>
+  <p>There are three good places, depending on what you're making:</p>
+  <div class="group">
+    <div class="row head"><b>Place</b><span>When to use it</span></div>
+    <div class="row"><b>A Custom HTML block</b><span>Quick tests and small things on one page. Easiest, but only <b>Administrators</b> can add a <code>&lt;script&gt;</code>; for other users WordPress removes it.</span></div>
+    <div class="row"><b>Your theme's JavaScript file</b><span>Code for the whole site. Use a <b>child theme</b>, or your changes vanish when the theme updates.</span></div>
+    <div class="row"><b>Your own small plugin</b><span>Code that should keep working even if you change themes.</span></div>
+  </div>
+
+  <h3>A Custom HTML block</h3>
+  <p>Edit a page, add a <b>Custom HTML</b> block, and paste this. Then preview the page and click the button:</p>
   <div class="code" data-lang="html"><pre><code>&lt;button id="hi"&gt;Say hi&lt;/button&gt;
+
 &lt;script&gt;
   nyx(() =&gt; {
     nyx("#hi").on("click", () =&gt; nyx.toast("Hello from WordPress!"));
   });
 &lt;/script&gt;</code></pre></div>
+  <p class="hint-line"><code>nyx(() =&gt; { ... })</code> waits until the page is ready, as you learned in <a href="#start">Getting started</a>. The Nyx plugin loads at the bottom of the page, so this wrapper matters in WordPress.</p>
 
-  <h2>2. Use it from a theme or plugin</h2>
-  <p>List <code>'nyx'</code> as a dependency, and WordPress loads Nyx before your script.</p>
-  <div class="code" data-lang="php"><pre><code>// functions.php
-add_action( 'wp_enqueue_scripts', function () {
-  wp_enqueue_script( 'my-theme', get_theme_file_uri( 'js/site.js' ), array( 'nyx' ), '1.0', true );
-} );
+  <h3>A file in your theme</h3>
+  <p>For code used across the site, make a file such as <code>js/site.js</code> in your child theme, and tell WordPress about it in the theme's <code>functions.php</code>:</p>
+  <div class="code" data-lang="php"><pre><code>add_action( 'wp_enqueue_scripts', function () {
+  wp_enqueue_script( 'my-site', get_theme_file_uri( 'js/site.js' ), array( 'nyx' ), '1.0', true );
+} );</code></pre></div>
+  <p>"Enqueue" just means "add to the list of scripts on the page". Here's what each part does:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>'my-site',</code><small>a name you choose</small></span>
+    <span class="syn-part"><code>get_theme_file_uri( 'js/site.js' ),</code><small>where the file is</small></span>
+    <span class="syn-part"><code>array( 'nyx' ),</code><small>load Nyx first</small></span>
+    <span class="syn-part"><code>'1.0',</code><small>version</small></span>
+    <span class="syn-part"><code>true</code><small>at the bottom of the page</small></span>
+  </div>
+  <p>Then write your Nyx code in <code>site.js</code>, inside the ready wrapper:</p>
+  <div class="code"><pre><code>// js/site.js
+nyx(() =&gt; {
+  nyx(".menu li").picker();
+  nyx(".menu a").markCurrent();
+});</code></pre></div>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Two small details that matter</b><p><code>array( 'nyx' )</code> makes WordPress load Nyx <b>before</b> your file. Leave it out and you may see "nyx is not defined". And when you change <code>site.js</code>, raise the version (<code>'1.1'</code>, <code>'1.2'</code>, ...) so visitors' browsers fetch the new copy instead of an old saved one.</p></div></div>
+  <p class="hint-line">Want Nyx only on pages that need it? Add <code>add_filter( 'nyx_load_everywhere', '__return_false' );</code> to <code>functions.php</code>. Nyx then loads only where a script lists <code>'nyx'</code> in its <code>array( ... )</code>.</p>
 
-// Optional: only load Nyx where a script needs it
-add_filter( 'nyx_load_everywhere', '__return_false' );</code></pre></div>
+  <!-- ---------- jQuery ---------- -->
+  <h2 id="w-jquery">Nyx next to jQuery</h2>
+  <p>WordPress comes with jQuery, and many themes and plugins use it. Nyx never touches <code>$</code> or <code>jQuery</code>, so they keep working, and your code doesn't need the special wrapper that jQuery needs in WordPress:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery in WordPress</p>
+      <div class="code"><pre><code>jQuery(function ($) {
+  $("#hi").on("click", function () {
+    alert("Hello");
+  });
+});</code></pre></div>
+      <p class="small-note">In WordPress, <code>$</code> doesn't work on its own. You have to get it from this wrapper.</p></div>
+    <div><p class="mini-label good">Nyx in WordPress</p>
+      <div class="code"><pre><code>nyx(() =&gt; {
+  nyx("#hi").on("click", () =&gt; {
+    nyx.toast("Hello");
+  });
+});</code></pre></div>
+      <p class="small-note">Works the same everywhere: plain HTML pages and WordPress.</p></div>
+  </div>
 
-  <h2>3. AJAX with admin-ajax.php</h2>
-  <p>A like button that saves without reloading. First the PHP, which receives the request:</p>
-  <div class="code" data-lang="php"><pre><code>add_action( 'wp_ajax_my_like_post', 'my_like_post' );        // logged-in users
-add_action( 'wp_ajax_nopriv_my_like_post', 'my_like_post' ); // visitors
+  <!-- ---------- Practice ---------- -->
+  <h2 id="w-practice">The practice WordPress</h2>
+  <p>This website isn't a WordPress site, so, just like the practice server in <a href="#ajax">Servers and AJAX</a>, it has a small <b>pretend WordPress</b> built in for the examples. It has three school posts, two pages and a logged-in teacher called Asha. Your Nyx code is exactly what you'd write on a real site.</p>
+  <p>On a real site, the Nyx plugin writes a few settings into every page so that <code>nyx.wp</code> knows where to send requests. You can see them with <code>nyx.wp.config()</code>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>print(nyx.wp.config());</textarea>
+  </div>
+  <div class="group">
+    <div class="row head"><b>Setting</b><span>What it is</span></div>
+    <div class="row"><code>ajaxUrl</code><span>The address of <code>admin-ajax.php</code>, where your own actions go. On a real site: <code>https://yoursite.com/wp-admin/admin-ajax.php</code>.</span></div>
+    <div class="row"><code>restUrl</code><span>The start of the REST API addresses. On a real site: <code>https://yoursite.com/wp-json/</code>.</span></div>
+    <div class="row"><code>nonce</code><span>The security ticket for <code>nyx.wp.ajax()</code>.</span></div>
+    <div class="row"><code>restNonce</code><span>The security ticket for the REST API.</span></div>
+  </div>
+  <p class="hint-line">You never type these yourself. Nyx reads them every time you use <code>nyx.wp</code>.</p>
+
+  <!-- ---------- Nonce ---------- -->
+  <h2 id="w-nonce">Nonces: the security ticket</h2>
+  <p>Imagine a bad website that secretly makes your browser send "delete my posts" to your WordPress site while you're logged in. To stop that, WordPress puts a random code called a <b>nonce</b> into its own pages. A request must bring the nonce back, which proves it came from a page on your site, a bit like a cinema ticket that's only sold at the cinema.</p>
+  <ul class="plain">
+    <li><b>Nyx sends the nonce for you</b> with every <code>nyx.wp</code> request.</li>
+    <li><b>Your PHP checks it</b> with one line: <code>nyx_verify_request();</code></li>
+    <li><b>Nonces expire</b> after 12 to 24 hours. A page left open, or kept by a cache for too long, carries an old ticket, and WordPress refuses it.</li>
+  </ul>
+
+  <!-- ---------- AJAX ---------- -->
+  <h2 id="w-ajax">Saving data with admin-ajax</h2>
+  <p>Let's build a Like button that saves without reloading. WordPress has one address for this kind of job, <code>admin-ajax.php</code>. You give your job a name, called an <b>action</b>, and write a PHP function that does it. Here's the journey of one click:</p>
+  <figure class="tree-figure">
+    <svg viewBox="0 0 840 172" role="img" aria-label="Clicking Like: your page sends the action name, the nonce and the post ID to admin-ajax.php on the server. WordPress runs your PHP function my_like_post, which saves the new total in the database, then sends back a JSON answer with the likes, which your page shows.">
+      <defs>
+        <marker id="w-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="var(--accent)"/>
+        </marker>
+      </defs>
+      <g font-size="12" fill="var(--label-2)" text-anchor="middle">
+        <text x="95" y="30">In the browser</text>
+        <text x="580" y="30">On the server</text>
+      </g>
+      <path d="M255 18V56M255 156V170" stroke="var(--label-3)" stroke-width="1" stroke-dasharray="4 4"/>
+      <g text-anchor="middle">
+        <rect x="10" y="50" width="170" height="100" rx="10" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="95" y="88" font-size="14" font-weight="600" fill="var(--label)">Your page</text>
+        <text x="95" y="114" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="var(--label)">nyx.wp.ajax(…)</text>
+        <rect x="330" y="50" width="220" height="100" rx="10" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="440" y="80" font-size="14" font-weight="600" fill="var(--label)">WordPress</text>
+        <text x="440" y="104" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="var(--label)">admin-ajax.php</text>
+        <text x="440" y="128" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="var(--label)">→ my_like_post()</text>
+        <rect x="700" y="50" width="130" height="100" rx="10" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="765" y="96" font-size="14" font-weight="600" fill="var(--label)">Database</text>
+        <text x="765" y="118" font-size="12" fill="var(--label-2)">the post's likes</text>
+      </g>
+      <g stroke="var(--accent)" stroke-width="1.6" fill="none" marker-end="url(#w-arrow)">
+        <path d="M182 82H326"/>
+        <path d="M326 124H184"/>
+        <path d="M552 82H696"/>
+        <path d="M696 124H554"/>
+      </g>
+      <g font-size="12" fill="var(--label)" text-anchor="middle">
+        <text x="255" y="72">action, nonce, post_id</text>
+        <text x="255" y="144" font-family="ui-monospace, Menlo, monospace">{ likes: 13 }</text>
+        <text x="625" y="72">saves 13</text>
+        <text x="625" y="144">new total</text>
+      </g>
+    </svg>
+    <figcaption class="small-note">Your page sends the action name, the nonce and the post ID. WordPress runs your PHP function, which saves the new total and sends back the answer.</figcaption>
+  </figure>
+
+  <h3>The PHP side</h3>
+  <p>This goes in your child theme's <code>functions.php</code>, or in your own plugin:</p>
+  <div class="code" data-lang="php"><pre><code>add_action( 'wp_ajax_like_post', 'my_like_post' );        // logged-in users
+add_action( 'wp_ajax_nopriv_like_post', 'my_like_post' ); // visitors
 
 function my_like_post() {
-  nyx_verify_request();  // checks the nonce Nyx sends
+  nyx_verify_request();
 
   $post_id = absint( $_POST['post_id'] ?? 0 );
   $likes   = (int) get_post_meta( $post_id, 'likes', true ) + 1;
@@ -2875,46 +3028,386 @@ function my_like_post() {
 
   wp_send_json_success( array( 'likes' =&gt; $likes ) );
 }</code></pre></div>
-  <p>Then the JavaScript. <code>nyx.wp.ajax</code> adds the action name and nonce, and gives you what you passed to <code>wp_send_json_success</code>.</p>
-  <div class="code"><pre><code>nyx(".like").on("click", async (event, button) =&gt; {
+  <ol class="explain">
+    <li><code>add_action( 'wp_ajax_like_post', 'my_like_post' )</code><span>"When a <b>logged-in</b> user sends the action <code>like_post</code>, run <code>my_like_post</code>." The part after <code>wp_ajax_</code> is your action name.</span></li>
+    <li><code>wp_ajax_nopriv_like_post</code><span>The same, for <b>visitors who aren't logged in</b>. Without this line, the button works for you but not for your visitors.</span></li>
+    <li><code>nyx_verify_request();</code><span>Checks the nonce. If it's wrong or old, WordPress stops here and answers <code>-1</code>.</span></li>
+    <li><code>absint( $_POST['post_id'] ?? 0 )</code><span><code>$_POST['post_id']</code> is the <code>post_id</code> your JavaScript sent. <code>absint</code> turns it into a positive whole number, so nothing strange gets in.</span></li>
+    <li><code>get_post_meta / update_post_meta</code><span>Read and save a value stored with the post, here called <code>likes</code>.</span></li>
+    <li><code>wp_send_json_success( array( 'likes' =&gt; $likes ) )</code><span>Sends the answer back and stops. In JavaScript it arrives as <code>result.likes</code>.</span></li>
+  </ol>
+
+  <h3>The JavaScript side</h3>
+  <p><code>nyx.wp.ajax()</code> sends the action name, the nonce and your data, and gives you what PHP passed to <code>wp_send_json_success</code>. Click the buttons:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><button class="like" data-post="101">Like <span class="count">12</span></button> <button class="like" data-post="102">Like <span class="count">30</span></button></div>
+    <textarea>nyx(".like").on("click", async (event, button) => {
   const result = await button.busy(
-    nyx.wp.ajax("my_like_post", { post_id: button.data("post") })
+    nyx.wp.ajax("like_post", { post_id: button.data("post") })
   );
   button.find(".count").text(result.likes);
-});</code></pre></div>
+});</textarea>
+  </div>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx.wp.ajax(</code><small>ask admin-ajax.php</small></span>
+    <span class="syn-part"><code>"like_post",</code><small>the action name</small></span>
+    <span class="syn-part"><code>{ post_id: 101 }</code><small>your data</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
+  <p>The names on both sides must match. This table shows how they connect:</p>
+  <div class="group">
+    <div class="row head"><b>In JavaScript</b><span>In PHP</span></div>
+    <div class="row"><code>"like_post"</code><span><code>wp_ajax_like_post</code> and <code>wp_ajax_nopriv_like_post</code></span></div>
+    <div class="row"><code>{ post_id: 101 }</code><span><code>$_POST['post_id']</code></span></div>
+    <div class="row"><code>result.likes</code><span><code>wp_send_json_success( array( 'likes' =&gt; 13 ) )</code></span></div>
+    <div class="row"><code>error.message</code><span><code>wp_send_json_error( array( 'message' =&gt; '...' ) )</code></span></div>
+  </div>
+  <p>In your theme, the button gets the post's ID and current likes from PHP:</p>
   <div class="code" data-lang="html"><pre><code>&lt;button class="like" data-post="&lt;?php the_ID(); ?&gt;"&gt;
-  Like &lt;span class="count"&gt;0&lt;/span&gt;
+  Like &lt;span class="count"&gt;&lt;?php echo (int) get_post_meta( get_the_ID(), 'likes', true ); ?&gt;&lt;/span&gt;
 &lt;/button&gt;</code></pre></div>
 
-  <h2>4. The REST API</h2>
-  <div class="code"><pre><code>const posts   = await nyx.wp.posts({ per_page: 5 });
-const pages   = await nyx.wp.pages();
-const results = await nyx.wp.search("admission");
-const user    = await nyx.wp.get("wp/v2/users/me");          // logged-in user
+  <!-- ---------- Form ---------- -->
+  <h2 id="w-form">Sending a form to WordPress</h2>
+  <p>Give <code>nyx.wp.ajax()</code> a form instead of an object, and it sends every field. Here's a newsletter form. Try a wrong email first, then a correct one:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="w-news" novalidate onsubmit="return false"><input type="email" name="email" placeholder="you@example.com" aria-label="Your email"><button type="submit">Subscribe</button></form><p id="w-news-note"></p></div>
+    <textarea>nyx("#w-news").on("submit", async (event, form) => {
+  event.preventDefault();
 
-// Logged-in users with permission can create and edit
-await nyx.wp.post("wp/v2/posts", { title: "Exam timetable", status: "draft" });</code></pre></div>
-  <p>The REST nonce is sent for you, so requests run as the logged-in user.</p>
+  try {
+    const result = await form.find("button").busy(
+      nyx.wp.ajax("subscribe", form, { quiet: true })
+    );
+    nyx("#w-news-note").text(result.message);
+    form.reset();
+  } catch (error) {
+    nyx("#w-news-note").text(error.message);
+  }
+});</textarea>
+  </div>
+  <p class="hint-line"><code>novalidate</code> on the form turns off the browser's own email check, so you can see WordPress's answer. On your own site you can leave it out.</p>
+  <p>The PHP checks the email, and uses <code>wp_send_json_error()</code> when something is wrong. Its message becomes <code>error.message</code> in JavaScript:</p>
+  <div class="code" data-lang="php"><pre><code>add_action( 'wp_ajax_subscribe', 'my_subscribe' );
+add_action( 'wp_ajax_nopriv_subscribe', 'my_subscribe' );
 
-  <h2>When WordPress says no</h2>
-  <p>WordPress errors are short and cryptic. Nyx translates them.</p>
+function my_subscribe() {
+  nyx_verify_request();
+
+  $email = sanitize_email( $_POST['email'] ?? '' );
+  if ( ! is_email( $email ) ) {
+    wp_send_json_error( array( 'message' =&gt; 'Please enter a valid email address.' ), 400 );
+  }
+
+  // Save it here, for example in your newsletter plugin
+  wp_send_json_success( array( 'message' =&gt; "Thanks! The newsletter will go to $email." ) );
+}</code></pre></div>
+  <h3>Files too</h3>
+  <p>Because the whole form is sent, file fields work as well. In PHP, a field called <code>homework</code> arrives as <code>$_FILES['homework']</code>, and WordPress can save it to the Media Library:</p>
+  <div class="code" data-lang="php"><pre><code>function my_upload_homework() {
+  nyx_verify_request();
+  if ( ! current_user_can( 'upload_files' ) ) {
+    wp_send_json_error( array( 'message' =&gt; 'You are not allowed to upload files.' ), 403 );
+  }
+
+  require_once ABSPATH . 'wp-admin/includes/image.php';
+  require_once ABSPATH . 'wp-admin/includes/file.php';
+  require_once ABSPATH . 'wp-admin/includes/media.php';
+
+  $id = media_handle_upload( 'homework', 0 );
+  if ( is_wp_error( $id ) ) {
+    wp_send_json_error( array( 'message' =&gt; $id-&gt;get_error_message() ) );
+  }
+  wp_send_json_success( array( 'url' =&gt; wp_get_attachment_url( $id ) ) );
+}</code></pre></div>
+
+  <!-- ---------- Safe ---------- -->
+  <h2 id="w-safe">Keeping your PHP safe</h2>
+  <p>Anyone can send anything to <code>admin-ajax.php</code>, not just your page. So your PHP function should follow three rules:</p>
+  <ol class="explain">
+    <li><b>Check the nonce</b><span>Start every function with <code>nyx_verify_request();</code></span></li>
+    <li><b>Clean what arrives</b><span>Never use <code>$_POST</code> as it is. Pass each value through the right cleaning function from the table below.</span></li>
+    <li><b>Check permission</b><span>For anything only some people may do, check with <code>current_user_can()</code>, and don't add the <code>nopriv</code> line.</span></li>
+  </ol>
   <div class="group">
-    <div class="row head"><b>WordPress answers</b><span>What Nyx tells you</span></div>
-    <div class="row"><code>0</code><span>No PHP handler for that action. Add <code>add_action( 'wp_ajax_…' )</code>, plus <code>wp_ajax_nopriv_…</code> for visitors.</span></div>
-    <div class="row"><code>-1</code><span>The security check failed. The page is old or cached; reload it.</span></div>
-    <div class="row"><code>&lt;br&gt;&lt;b&gt;Warning&lt;/b&gt;…</code><span>A web page came back instead of data, usually a PHP error. Turn on <code>WP_DEBUG</code>.</span></div>
-    <div class="row"><code>wp_send_json_error()</code><span>Your own message, as <code>error.message</code>.</span></div>
-    <div class="row"><code>403 rest_cookie_invalid_nonce</code><span>The REST nonce expired. Reload the page.</span></div>
-    <div class="row"><code>404 rest_no_route</code><span>The REST route doesn't exist. Check the path.</span></div>
+    <div class="row head"><b>Function</b><span>Use it for</span></div>
+    <div class="row"><code>absint( $value )</code><span>IDs and counts: a whole number, 0 or more.</span></div>
+    <div class="row"><code>sanitize_text_field( $value )</code><span>One line of text, like a name. Removes HTML and line breaks.</span></div>
+    <div class="row"><code>sanitize_textarea_field( $value )</code><span>Longer text from a <code>&lt;textarea&gt;</code>. Keeps line breaks.</span></div>
+    <div class="row"><code>sanitize_email( $value )</code><span>Email addresses. Check the result with <code>is_email()</code>.</span></div>
+    <div class="row"><code>esc_url_raw( $value )</code><span>Web addresses you're going to save.</span></div>
+    <div class="row"><code>current_user_can( 'edit_posts' )</code><span>Is this user allowed to do this? Other common checks: <code>'manage_options'</code> (admins), <code>'upload_files'</code>.</span></div>
+  </div>
+  <div class="code" data-lang="php"><pre><code>// Only editors and admins may pin a notice, so there's no nopriv line
+add_action( 'wp_ajax_pin_notice', 'my_pin_notice' );
+
+function my_pin_notice() {
+  nyx_verify_request();
+  if ( ! current_user_can( 'edit_posts' ) ) {
+    wp_send_json_error( array( 'message' =&gt; 'You are not allowed to do this.' ), 403 );
+  }
+  update_option( 'pinned_notice', sanitize_text_field( $_POST['text'] ?? '' ) );
+  wp_send_json_success();
+}</code></pre></div>
+
+  <!-- ---------- REST ---------- -->
+  <h2 id="w-rest">Reading content with the REST API</h2>
+  <p>WordPress also gives out its content as JSON at ready-made addresses, called the <b>REST API</b>. Open <code>https://yoursite.com/wp-json/wp/v2/posts</code> in a browser and you'll see your posts as data. You don't need to write any PHP to read them. Here are the three latest posts:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="w-posts"></ul></div>
+    <textarea>const posts = await nyx.wp.posts({ per_page: 3 });
+
+posts.forEach((post) => {
+  nyx("#w-posts").append(nyx.create("li", { html: post.title.rendered }));
+});
+
+print(posts[0]);</textarea>
+  </div>
+  <p>Each post is an object. The ones you'll use most:</p>
+  <div class="group">
+    <div class="row head"><b>Property</b><span>What it holds</span></div>
+    <div class="row"><code>post.id</code><span>The post's number.</span></div>
+    <div class="row"><code>post.title.rendered</code><span>The title, ready to show as HTML.</span></div>
+    <div class="row"><code>post.excerpt.rendered</code><span>The short summary, as HTML.</span></div>
+    <div class="row"><code>post.link</code><span>The address of the post's page.</span></div>
+    <div class="row"><code>post.date</code><span>When it was published, like <code>"2026-11-27T09:00:00"</code>.</span></div>
+  </div>
+  <h3>Why <code>.html()</code> for titles?</h3>
+  <p>WordPress sends titles with special characters written as HTML codes, like <code>&amp;#8211;</code> for a dash. <code>.text()</code> would show those codes. WordPress has already made <code>rendered</code> safe, so it's fine to use it as HTML:</p>
+  <div class="compare-2">
+    <div><p class="mini-label bad">.text()</p>
+      <div class="code"><pre><code>li.text(post.title.rendered);</code></pre></div>
+      <p class="small-note">Shows: Sports Day &amp;#8211; Results</p></div>
+    <div><p class="mini-label good">.html()</p>
+      <div class="code"><pre><code>li.html(post.title.rendered);</code></pre></div>
+      <p class="small-note">Shows: Sports Day – Results</p></div>
+  </div>
+  <p class="hint-line">This is only for WordPress's <code>rendered</code> values. Text typed by your visitors still goes in with <code>.text()</code>, as you learned in <a href="#change">Changing content</a>.</p>
+
+  <h3>All the REST tools</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx</b><span>What it does</span></div>
+    <div class="row"><code>nyx.wp.posts({ ... })</code><span>Gets posts.</span></div>
+    <div class="row"><code>nyx.wp.pages({ ... })</code><span>Gets pages.</span></div>
+    <div class="row"><code>nyx.wp.search("exam")</code><span>Searches posts and pages. Each result has <code>title</code>, <code>url</code> and <code>subtype</code> (<code>"post"</code> or <code>"page"</code>).</span></div>
+    <div class="row"><code>nyx.wp.get("wp/v2/posts/101")</code><span>Gets any REST address. Here: post number 101.</span></div>
+    <div class="row"><code>nyx.wp.post(path, data)</code><span>Creates something, like a new post.</span></div>
+    <div class="row"><code>nyx.wp.put(path, data)</code><span>Changes something.</span></div>
+    <div class="row"><code>nyx.wp.delete(path)</code><span>Deletes something.</span></div>
+  </div>
+  <p>Add details in <code>{ }</code> to choose what you get back:</p>
+  <div class="group">
+    <div class="row head"><b>Detail</b><span>What it does</span></div>
+    <div class="row"><code>per_page: 5</code><span>How many to get. WordPress sends 10 if you don't say, and 100 at most.</span></div>
+    <div class="row"><code>page: 2</code><span>The next five, after the first five.</span></div>
+    <div class="row"><code>search: "exam"</code><span>Only the ones containing this word.</span></div>
+    <div class="row"><code>orderby: "title"</code><span>Sort by title. The default is <code>"date"</code>, newest first.</span></div>
+    <div class="row"><code>order: "asc"</code><span>Reverse the order: oldest first, or A to Z.</span></div>
+    <div class="row"><code>_fields: "id,title"</code><span>Only send these properties, which makes the answer smaller and faster.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>const sorted = await nyx.wp.posts({ orderby: "title", order: "asc", _fields: "id,title" });
+print(sorted);
+
+const found = await nyx.wp.search("exam");
+print(found);</textarea>
   </div>
 
-  <h2>Good to know</h2>
-  <ul class="plain">
-    <li><b>jQuery stays untouched.</b> Nyx never uses <code>$</code> or <code>jQuery</code>, so themes and plugins that need jQuery keep working.</li>
-    <li><b>Name clash?</b> If another script already uses <code>nyx</code>, call <code>const N = nyx.noConflict();</code> and use <code>N</code>.</li>
-    <li><b>Page caching.</b> Nonces expire after 12 to 24 hours. Keep pages with AJAX out of the page cache, or cache them for less than 12 hours.</li>
-    <li><b>Without the plugin</b>, Nyx falls back to <code>/wp-admin/admin-ajax.php</code> and <code>/wp-json/</code>, but you'll have to send nonces yourself.</li>
-  </ul>
+  <!-- ---------- Login ---------- -->
+  <h2 id="w-login">Doing things as the logged-in user</h2>
+  <p>Reading published posts works for everyone. Creating or editing content needs someone who is logged in and allowed to do it. Nyx sends the REST nonce with every request, so WordPress knows who's asking. In the practice WordPress, you're logged in as Asha, a teacher:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>const me = await nyx.wp.get("wp/v2/users/me");
+print("Hello, " + me.name);
+
+const draft = await nyx.wp.post("wp/v2/posts", {
+  title: "Parent-teacher meeting",
+  content: "Saturday at 10 am in the hall.",
+  status: "draft"
+});
+print("Saved draft number", draft.id, "with status", draft.status);</textarea>
+  </div>
+  <p class="hint-line">Change <code>"draft"</code> to <code>"later"</code> and run it again to see how Nyx explains WordPress's <code>rest_invalid_param</code> error.</p>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Only for logged-in users</b><p>On a real site, this only works for a visitor who is logged in and whose role allows it: authors can create posts, but subscribers can't. For everyone else WordPress answers <code>401</code> or <code>403</code>, and Nyx tells you why.</p></div></div>
+
+  <h3>Your own REST address</h3>
+  <p>You can add your own address in PHP with <code>register_rest_route()</code>. This one gives out the pinned notice from the earlier example:</p>
+  <div class="code" data-lang="php"><pre><code>add_action( 'rest_api_init', function () {
+  register_rest_route( 'school/v1', '/notice', array(
+    'methods'             =&gt; 'GET',
+    'callback'            =&gt; function () {
+      return array( 'text' =&gt; get_option( 'pinned_notice', '' ) );
+    },
+    'permission_callback' =&gt; '__return_true', // anyone may read it
+  ) );
+} );</code></pre></div>
+  <div class="code"><pre><code>const notice = await nyx.wp.get("school/v1/notice");
+nyx("#notice").text(notice.text);</code></pre></div>
+  <p class="hint-line"><code>permission_callback</code> decides who may use the address. <code>'__return_true'</code> means everyone; for something private, use a function that checks <code>current_user_can()</code>.</p>
+
+  <!-- ---------- Which ---------- -->
+  <h2 id="w-which">admin-ajax or REST?</h2>
+  <p>Both work well with Nyx. A simple rule:</p>
+  <div class="group">
+    <div class="row head"><b>You want to...</b><span>Use</span></div>
+    <div class="row"><b>Show posts, pages or search results</b><span>The REST API: <code>nyx.wp.posts()</code>, <code>nyx.wp.search()</code>. No PHP needed.</span></div>
+    <div class="row"><b>Create or edit posts as the logged-in user</b><span>The REST API: <code>nyx.wp.post()</code>, <code>nyx.wp.put()</code>.</span></div>
+    <div class="row"><b>Do your own job: a like, a form, a vote</b><span>admin-ajax: <code>nyx.wp.ajax()</code> with one PHP function. It's the easiest to start with.</span></div>
+  </div>
+
+  <!-- ---------- Errors ---------- -->
+  <h2 id="w-errors">When WordPress says no</h2>
+  <p>WordPress's own error messages are short and puzzling: a single <code>0</code>, a <code>-1</code>, or a code like <code>rest_no_route</code>. Nyx translates them into plain English, with a hint on how to fix them. Run this to see one:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>try {
+  await nyx.wp.ajax("dislike_post", { post_id: 101 }, { quiet: true });
+} catch (error) {
+  print(error.message);
+  print(error.hint);
+}</textarea>
+  </div>
+  <p>Now replace the <code>await</code> line with each of these, one at a time, and press <b>Run</b> again:</p>
+  <div class="code"><pre><code>// An old nonce, like a page left open overnight
+await nyx.wp.ajax("like_post", { post_id: 101, nonce: "old" }, { quiet: true });
+
+// Your PHP's own message from wp_send_json_error()
+await nyx.wp.ajax("like_post", { post_id: 999 }, { quiet: true });
+
+// A PHP warning that broke the answer
+await nyx.wp.ajax("broken_like", { post_id: 101 }, { quiet: true });
+
+// PHP that used echo and forgot to stop
+await nyx.wp.ajax("old_like", { post_id: 101 }, { quiet: true });
+
+// A typo in a REST address
+await nyx.wp.get("wp/v2/post", null, { quiet: true });</code></pre></div>
+  <p>Here's every case Nyx explains:</p>
+  <div class="group">
+    <div class="row head"><b>WordPress answers</b><span>What it means</span></div>
+    <div class="row"><code>0</code><span>There's no PHP function for that action. Check the name, and add <code>add_action( 'wp_ajax_…' )</code>, plus <code>wp_ajax_nopriv_…</code> for visitors.</span></div>
+    <div class="row"><code>-1</code><span>The security check failed. The page is old or cached; reload it.</span></div>
+    <div class="row"><code>&lt;b&gt;Warning&lt;/b&gt;: …</code><span>PHP printed a warning or error page instead of data. Nyx shows you its message, including the file and line.</span></div>
+    <div class="row"><code>{ ... }0</code><span>Your PHP used <code>echo</code> and didn't stop, so WordPress added a <code>0</code>. Use <code>wp_send_json_success()</code> instead.</span></div>
+    <div class="row"><code>wp_send_json_error()</code><span>Your own message, as <code>error.message</code>.</span></div>
+    <div class="row"><code>rest_no_route</code><span>That REST address doesn't exist, or doesn't accept this kind of request. Check the spelling.</span></div>
+    <div class="row"><code>rest_cookie_invalid_nonce</code><span>The REST nonce expired. Reload the page.</span></div>
+    <div class="row"><code>rest_not_logged_in</code><span>You need to log in first.</span></div>
+    <div class="row"><b><code>rest_forbidden</code>, <code>rest_cannot_create</code></b><span>You're logged in, but your role isn't allowed to do this.</span></div>
+    <div class="row"><code>rest_invalid_param</code><span>Some data you sent isn't allowed. <code>error.data.data.params</code> says which.</span></div>
+    <div class="row"><code>500</code><span>A PHP error crashed the request ("There has been a critical error"). Turn on <code>WP_DEBUG</code> to see it.</span></div>
+  </div>
+  <h3>Seeing PHP errors</h3>
+  <p>To see what PHP is complaining about, add these lines to <code>wp-config.php</code>, above the line that says "That's all, stop editing!". Errors are then written to <code>wp-content/debug.log</code>:</p>
+  <div class="code" data-lang="php"><pre><code>define( 'WP_DEBUG', true );
+define( 'WP_DEBUG_LOG', true );
+define( 'WP_DEBUG_DISPLAY', false );</code></pre></div>
+  <p class="hint-line">Turn <code>WP_DEBUG</code> back to <code>false</code> on a live site when you're done.</p>
+
+  <!-- ---------- Good to know ---------- -->
+  <h2 id="w-good">Good to know</h2>
+  <div class="group">
+    <div class="row"><b>Page caching</b><span>Caching plugins save copies of pages, nonces included. Since nonces expire after 12 to 24 hours, leave pages with AJAX out of the cache, or keep copies for less than 12 hours.</span></div>
+    <div class="row"><b>The dashboard</b><span>Nyx loads on admin pages too, so you can use it in your plugin's settings screens.</span></div>
+    <div class="row"><b>Without the plugin</b><span>If you load <code>nyx.js</code> yourself, <code>nyx.wp</code> uses the usual addresses (<code>/wp-admin/admin-ajax.php</code> and <code>/wp-json/</code>), but there are no nonces, so you'd have to send them yourself. Using the plugin is easier.</span></div>
+    <div class="row"><b>A name clash</b><span>If another script already uses the name <code>nyx</code>, write <code>const N = nyx.noConflict();</code> and use <code>N</code> instead.</span></div>
+  </div>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="w-together">Putting it together</h2>
+  <p>A "Latest news" box: it loads the three newest posts with the REST API, and gives each one a Like button that saves with admin-ajax:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><h3>Latest news</h3><ul id="w-news-list"></ul></div>
+    <textarea>const list = nyx("#w-news-list");
+const posts = await nyx.wp.posts({ per_page: 3, _fields: "id,title" });
+
+posts.forEach((post) => {
+  const item = nyx.create("li", { html: post.title.rendered + " " });
+  const like = nyx.create("button", { text: "Like", "data-post": post.id });
+  item.append(like);
+  list.append(item);
+});
+
+list.on("click", "button", async (event, button) => {
+  try {
+    const result = await button.busy(
+      nyx.wp.ajax("like_post", { post_id: button.data("post") }, { quiet: true })
+    );
+    button.text("Liked · " + result.likes);
+  } catch (error) {
+    nyx.toast(error.message, "error");
+  }
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>nyx.wp.posts({ per_page: 3, _fields: "id,title" })</code><span>Get the three newest posts, with only the two properties we need.</span></li>
+    <li><code>nyx.create("button", { text: "Like", "data-post": post.id })</code><span>Make a Like button that remembers which post it belongs to.</span></li>
+    <li><code>list.on("click", "button", ...)</code><span>One listener on the list handles every button, even ones added later, as you learned in <a href="#events">Events</a>.</span></li>
+    <li><code>nyx.wp.ajax("like_post", ...)</code><span>Save the like with the PHP function from earlier, and show the new total.</span></li>
+    <li><code>catch (error) { nyx.toast(...) }</code><span>If WordPress says no, show the reason in a small message.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="w-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><b>It works for you, but visitors get 0</b><span>You're logged in, they're not. Add the <code>wp_ajax_nopriv_…</code> line too.</span></div>
+    <div class="row"><b>"nyx is not defined"</b><span>Your script loaded before Nyx. Add <code>array( 'nyx' )</code> to <code>wp_enqueue_script</code>, and check the plugin is active.</span></div>
+    <div class="row"><b>Everything answers -1 after a day</b><span>A cache is serving an old page with an expired nonce. Leave that page out of the cache.</span></div>
+    <div class="row"><b>Your changes vanished after a theme update</b><span>You edited the theme itself. Put your code in a child theme or a small plugin.</span></div>
+    <div class="row"><b>Your &lt;script&gt; disappears from a block</b><span>Only Administrators may add scripts in a Custom HTML block. Use a theme file instead.</span></div>
+    <div class="row"><b>Your edits to site.js don't show up</b><span>The browser kept an old copy. Raise the version number in <code>wp_enqueue_script</code>.</span></div>
+    <div class="row"><b>Using $_POST without cleaning it</b><span>Always pass it through <code>absint()</code>, <code>sanitize_text_field()</code> or another cleaning function.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="w-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Make WordPress load Nyx before your script.</p>
+      <pre class="ex-code">wp_enqueue_script( 'my-site', get_theme_file_uri( 'js/site.js' ), array( '<input aria-label="Answer 1" data-answer="nyx">' ), '1.0', true );</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Send the action <code>like_post</code> to admin-ajax.</p>
+      <pre class="ex-code">const result = await nyx.wp.<input aria-label="Answer 2" data-answer="ajax">("like_post", { post_id: 5 });</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Let visitors who aren't logged in use the action too.</p>
+      <pre class="ex-code">add_action( 'wp_ajax_<input aria-label="Answer 3" data-answer="nopriv">_like_post', 'my_like_post' );</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Check the nonce in your PHP function.</p>
+      <pre class="ex-code"><input aria-label="Answer 4" data-answer="nyx_verify_request">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Send the answer back from PHP.</p>
+      <pre class="ex-code">wp_send_json_<input aria-label="Answer 5" data-answer="success">( array( 'likes' => $likes ) );</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Get the five newest posts.</p>
+      <pre class="ex-code">const posts = await nyx.wp.posts({ <input aria-label="Answer 6" data-answer="per_page">: 5 });</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. Show a post's title on the page.</p>
+      <pre class="ex-code">li.html(post.title.<input aria-label="Answer 7" data-answer="rendered">);</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>WordPress builds pages with PHP on the server. Your JavaScript asks it for data with <code>nyx.wp</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Put site-wide code in a child theme file, loaded with <code>wp_enqueue_script</code> and <code>array( 'nyx' )</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Nyx works next to jQuery and never touches <code>$</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.wp.ajax("action", data)</code> runs your PHP function. Add both <code>wp_ajax_</code> and <code>wp_ajax_nopriv_</code> lines.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>In PHP: check the nonce, clean every value, check permission, then <code>wp_send_json_success()</code> or <code>wp_send_json_error()</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.wp.posts()</code>, <code>pages()</code> and <code>search()</code> read content with no PHP. Show titles with <code>.html(post.title.rendered)</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Nonces expire, so keep AJAX pages out of long caches. Nyx explains <code>0</code>, <code>-1</code> and the rest in plain English.</span></div>
+  </div>
 </article>
 
 <!-- =============================== TIME =============================== -->
@@ -3427,9 +3920,115 @@ ${code}
     if (body instanceof URLSearchParams) return Object.fromEntries(body);
     return {};
   };
+  /* ---------- A pretend WordPress for the Chapter 9 examples ----------
+     The Nyx plugin prints window.nyxWP on real sites. Here it points at "demo-wp/", which is
+     answered in the page: admin-ajax.php actions and a few REST API routes. */
+  window.nyxWP = { ajaxUrl: "demo-wp/wp-admin/admin-ajax.php", restUrl: "demo-wp/wp-json/", nonce: "8f3a1c9e2b", restNonce: "d41e7b06c5" };
+  const wp = {
+    user: { id: 1, name: "Asha Roy", slug: "asha" },
+    nextId: 104,
+    posts: [
+      { id: 101, date: "2026-11-27T09:00:00", title: "Sports Day &#8211; Results", excerpt: "Well done to every house! Blue house won the relay.", likes: 12, status: "publish" },
+      { id: 102, date: "2026-11-20T10:30:00", title: "Exam timetable for December", excerpt: "The half-yearly exams start on 8 December.", likes: 30, status: "publish" },
+      { id: 103, date: "2026-11-12T08:15:00", title: "Science fair: call for projects", excerpt: "Groups of two or three. Send your idea by Friday.", likes: 7, status: "publish" },
+    ],
+    pages: [
+      { id: 2, date: "2026-01-05T12:00:00", title: "About our school", excerpt: "Founded in 1985 in Howrah." },
+      { id: 3, date: "2026-01-05T12:00:00", title: "Admissions", excerpt: "Admission for the next session opens in March." },
+    ],
+  };
+  const wpItem = (p, type) => ({ id: p.id, date: p.date, status: p.status || "publish", type, link: "#" + type + "-" + p.id,
+    title: { rendered: p.title }, excerpt: { rendered: "<p>" + p.excerpt + "</p>" } });
+  const wpError = (status, code, message, extra = {}) => reply(status, { code, message, data: Object.assign({ status }, extra) });
+  const replyText = (status, text, ms = 500) => new Promise((resolve) => setTimeout(() => resolve(
+    new Response(text, { status, headers: { "Content-Type": "text/html; charset=UTF-8" } })), ms));
+  const plain = (s) => String(s).replace(/<[^>]*>/g, "").replace(/&#8211;/g, "–");
+
+  function demoWordPress(url, method, data, headers) {
+    const route = url.pathname.replace(/^\/demo-wp\//, "");
+
+    // ----- admin-ajax.php: like WordPress, it answers 0 for unknown actions and -1 for a bad nonce
+    if (route === "wp-admin/admin-ajax.php") {
+      const actions = ["like_post", "subscribe", "broken_like", "old_like"];
+      if (!actions.includes(data.action)) return replyText(400, "0");
+      if (data.nonce !== window.nyxWP.nonce) return replyText(403, "-1");
+      if (data.action === "like_post" || data.action === "broken_like") {
+        const post = wp.posts.find((p) => p.id === Number(data.post_id));
+        if (!post) return reply(404, { success: false, data: { message: "That post does not exist." } });
+        post.likes++;
+        const json = JSON.stringify({ success: true, data: { likes: post.likes } });
+        if (data.action === "broken_like") {
+          return replyText(200, "<br />\n<b>Warning</b>:  Undefined variable $post in <b>/wp-content/themes/school-child/functions.php</b> on line <b>14</b><br />\n" + json);
+        }
+        return reply(200, { success: true, data: { likes: post.likes } });
+      }
+      if (data.action === "old_like") return replyText(200, JSON.stringify({ likes: 3 }) + "0");
+      if (data.action === "subscribe") {
+        const email = String(data.email || "").trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, { success: false, data: { message: "Please enter a valid email address." } });
+        return reply(200, { success: true, data: { message: "Thanks! The newsletter will go to " + email + "." } });
+      }
+    }
+
+    // ----- REST API
+    if (!route.startsWith("wp-json/")) return wpError(404, "rest_no_route", "No route was found matching the URL and request method.");
+    const rest = route.replace(/^wp-json\//, "").replace(/\/$/, "");
+    const nonce = headers["X-WP-Nonce"];
+    if (nonce && nonce !== window.nyxWP.restNonce) return wpError(403, "rest_cookie_invalid_nonce", "Cookie check failed");
+    const loggedIn = nonce === window.nyxWP.restNonce;
+    const q = url.searchParams;
+    const list = (items, type) => {
+      let out = items.slice();
+      const search = (q.get("search") || "").toLowerCase();
+      if (search) out = out.filter((p) => (p.title + " " + p.excerpt).toLowerCase().includes(search));
+      // Like WordPress: newest first (or Z to A) unless order is "asc"
+      if (q.get("orderby") === "title") out.sort((a, b) => plain(a.title).localeCompare(plain(b.title)));
+      else out.sort((a, b) => a.date.localeCompare(b.date));
+      if (q.get("order") !== "asc") out.reverse();
+      const per = Math.min(Math.max(Number(q.get("per_page")) || 10, 1), 100);
+      const page = Math.max(Number(q.get("page")) || 1, 1);
+      out = out.slice((page - 1) * per, page * per).map((p) => wpItem(p, type));
+      const fields = (q.get("_fields") || "").split(",").map((f) => f.trim()).filter(Boolean);
+      if (fields.length) out = out.map((p) => Object.fromEntries(fields.filter((f) => f in p).map((f) => [f, p[f]])));
+      return reply(200, out, 450);
+    };
+
+    if (rest === "wp/v2/posts" && method === "GET") return list(wp.posts.filter((p) => p.status === "publish"), "post");
+    if (rest === "wp/v2/pages" && method === "GET") return list(wp.pages, "page");
+    const one = rest.match(/^wp\/v2\/(posts|pages)\/(\d+)$/);
+    if (one && method === "GET") {
+      const found = wp[one[1]].find((p) => p.id === Number(one[2]));
+      return found ? reply(200, wpItem(found, one[1].slice(0, -1))) : wpError(404, "rest_post_invalid_id", "Invalid post ID.");
+    }
+    if (rest === "wp/v2/search" && method === "GET") {
+      const s = (q.get("search") || "").toLowerCase();
+      const hits = wp.posts.filter((p) => p.status === "publish").map((p) => [p, "post"]).concat(wp.pages.map((p) => [p, "page"]))
+        .filter(([p]) => (p.title + " " + p.excerpt).toLowerCase().includes(s))
+        .map(([p, type]) => ({ id: p.id, title: plain(p.title), url: "#" + type + "-" + p.id, type: "post", subtype: type }));
+      return reply(200, hits, 400);
+    }
+    if (rest === "wp/v2/users/me" && method === "GET") {
+      return loggedIn ? reply(200, wp.user) : wpError(401, "rest_not_logged_in", "You are not currently logged in.");
+    }
+    if (rest === "wp/v2/posts" && method === "POST") {
+      if (!loggedIn) return wpError(401, "rest_cannot_create", "Sorry, you are not allowed to create posts as this user.");
+      const status = data.status || "draft";
+      if (!["publish", "draft", "pending", "private", "future"].includes(status)) {
+        return wpError(400, "rest_invalid_param", "Invalid parameter(s): status", { params: { status: "status is not one of publish, future, draft, pending, private." } });
+      }
+      const post = { id: wp.nextId++, date: new Date().toISOString().slice(0, 19), title: nyx.escape(data.title || ""), excerpt: nyx.escape(data.content || ""), likes: 0, status };
+      wp.posts.push(post);
+      return reply(201, wpItem(post, "post"));
+    }
+    return wpError(404, "rest_no_route", "No route was found matching the URL and request method.");
+  }
+
   window.fetch = (input, init = {}) => {
     const raw = typeof input === "string" ? input : input.url;
     const path = raw.replace(/^\.?\//, "");
+    if (path.startsWith("demo-wp/")) {
+      return demoWordPress(new URL(path, "https://demo.invalid/"), (init.method || "GET").toUpperCase(), readBody(init.body), init.headers || {});
+    }
     if (!path.startsWith("demo-api/")) return realFetch(input, init);
     const url = new URL(path, "https://demo.invalid/");
     const route = url.pathname.replace(/^\/demo-api\//, "");
