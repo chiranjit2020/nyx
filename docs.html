@@ -214,6 +214,11 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .v-q.v-open { color: var(--accent); }
 /* Chapter 7 examples */
 .a-question { cursor: pointer; font-weight: 600; }
+/* Chapter 10 examples */
+.t-note { color: var(--green); font-weight: 600; }
+.t-big { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.t-question { font-weight: 600; }
+.t-pad { display: grid; place-items: center; height: 120px; border: 1.5px dashed var(--separator); border-radius: 10px; color: var(--label-2); touch-action: none; user-select: none; }
 /* Menus used by the Chapter 5 examples */
 .play-stage ul.e-menu { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .e-menu li { padding: 4px 12px; border-radius: 6px; background: var(--fill-2); cursor: pointer; }
@@ -2156,7 +2161,7 @@ nyx("#m-basket").on("click", "button", (event, button) => {
   <nav class="toc" aria-label="In this chapter">
     <p class="toc-title">In this chapter</p>
     <ol>
-      <li><button type="button" data-goto="a-time">Time in plain English</button></li>
+      <li><button type="button" data-goto="a-time">How long it takes</button></li>
       <li><button type="button" data-goto="a-fade">Fading</button></li>
       <li><button type="button" data-goto="a-slide">Sliding</button></li>
       <li><button type="button" data-goto="a-move">Moving</button></li>
@@ -2172,7 +2177,7 @@ nyx("#m-basket").on("click", "button", (event, button) => {
   </nav>
 
   <!-- ---------- Time ---------- -->
-  <h2 id="a-time">Time in plain English</h2>
+  <h2 id="a-time">How long it takes</h2>
   <p>Every animation takes an optional time: how long it should last. You write it the way you'd say it, as text:</p>
   <div class="group">
     <div class="row head"><b>You write</b><span>How long</span></div>
@@ -3411,38 +3416,416 @@ list.on("click", "button", async (event, button) => {
 </article>
 
 <!-- =============================== TIME =============================== -->
-<article class="page" data-page="time" data-title="Time" data-group="Beyond the DOM" data-icon="time" data-keys="after every wait countdown debounce throttle seconds minutes timer delay interval">
-  <p class="eyebrow">Beyond the DOM</p>
-  <h1>Time in plain English</h1>
-  <p class="lede">Delays, repeats and countdowns, written the way you'd say them. No millisecond maths.</p>
+<article class="page" data-page="time" data-title="Time" data-group="Beyond the DOM" data-icon="time" data-keys="time after every wait countdown debounce throttle seconds minutes hours timer delay interval clock stop settimeout setinterval later repeat pause">
+  <p class="eyebrow">Chapter 10 · Beyond the DOM</p>
+  <h1>Timers and delays</h1>
+  <p class="lede">Lots of things on a page happen <b>later</b>: a "Saved!" message that disappears after two seconds, a clock that ticks every second, an exam countdown, a search that waits until you stop typing. In this chapter you'll learn to make code wait, repeat, count down and calm down, with times written the way you'd say them.</p>
 
-  <div class="group">
-    <div class="row"><code>nyx.after("2 seconds", fn)</code><span>Run once, later. Returns <code>{ cancel }</code>.</span></div>
-    <div class="row"><code>nyx.every("5 minutes", fn)</code><span>Run again and again. Returns <code>{ stop }</code>.</span></div>
-    <div class="row"><code>await nyx.wait("1 second")</code><span>Pause inside an <code>async</code> function.</span></div>
-    <div class="row"><code>nyx.countdown(date, onTick, onDone)</code><span>Ticks every second with <code>{ days, hours, minutes, seconds, text }</code>.</span></div>
-    <div class="row"><code>nyx.debounce("300ms", fn)</code><span>Wait until things go quiet, then run. For typing.</span></div>
-    <div class="row"><code>nyx.throttle("100ms", fn)</code><span>Run at most this often. For scrolling.</span></div>
-    <div class="row"><code>nyx.time("1.5 hours")</code><span>Convert to milliseconds: <code>5400000</code>.</span></div>
-  </div>
-  <p>Nyx understands <code>"500ms"</code>, <code>"2 seconds"</code>, <code>"10s"</code>, <code>"5 minutes"</code>, <code>"1 hour"</code>, <code>"3 days"</code> and <code>"a minute"</code>. A plain number means milliseconds.</p>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="t-why">Why not milliseconds?</button></li>
+      <li><button type="button" data-goto="t-write">Writing a time</button></li>
+      <li><button type="button" data-goto="t-after">Later, once: nyx.after</button></li>
+      <li><button type="button" data-goto="t-fn">Give it a function, not a result</button></li>
+      <li><button type="button" data-goto="t-stop">Changing your mind: .stop()</button></li>
+      <li><button type="button" data-goto="t-every">Again and again: nyx.every</button></li>
+      <li><button type="button" data-goto="t-wait">Pausing: await nyx.wait</button></li>
+      <li><button type="button" data-goto="t-countdown">Counting down: nyx.countdown</button></li>
+      <li><button type="button" data-goto="t-debounce">Wait until they stop: nyx.debounce</button></li>
+      <li><button type="button" data-goto="t-throttle">Not too often: nyx.throttle</button></li>
+      <li><button type="button" data-goto="t-together">Putting it together</button></li>
+      <li><button type="button" data-goto="t-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="t-exercise">Exercise</button></li>
+    </ol>
+  </nav>
 
-  <h2>Exam countdown</h2>
-  <div class="code"><pre><code>nyx.countdown(new Date("2027-02-15T10:00"), (left) =&gt; {
-  nyx("#countdown").text(left.text);        // "77d 14h 3m 20s"
-}, () =&gt; {
-  nyx("#countdown").text("Good luck!");
+  <!-- ---------- Why ---------- -->
+  <h2 id="t-why">Why not milliseconds?</h2>
+  <p>JavaScript measures time in <b>milliseconds</b>: thousandths of a second. So plain JavaScript asks you to do maths, and to remember which comes first:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">Plain JavaScript</p>
+      <div class="code"><pre><code>setTimeout(() =&gt; {
+  print("Hello");
+}, 120000);</code></pre></div>
+      <p class="small-note">Is 120000 two minutes or twenty? You have to work it out.</p></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx.after("2 minutes", () =&gt; {
+  print("Hello");
 });</code></pre></div>
+      <p class="small-note">Reads like a sentence: after 2 minutes, do this.</p></div>
+  </div>
+  <p>Every Nyx tool that needs a time, including the animations from <a href="#animate">Animation</a> and the timeouts from <a href="#ajax">Servers and AJAX</a>, understands the same plain words.</p>
 
-  <h2>Try it</h2>
+  <!-- ---------- Write ---------- -->
+  <h2 id="t-write">Writing a time</h2>
+  <p>Write a number and a unit, in quotes. Short and long names both work, with or without a space:</p>
+  <div class="group">
+    <div class="row head"><b>Unit</b><span>You can write</span></div>
+    <div class="row"><b>Milliseconds</b><span><code>"500ms"</code>, <code>"500 milliseconds"</code></span></div>
+    <div class="row"><b>Seconds</b><span><code>"2s"</code>, <code>"2 sec"</code>, <code>"2 secs"</code>, <code>"2 seconds"</code>, <code>"1 second"</code></span></div>
+    <div class="row"><b>Minutes</b><span><code>"5m"</code>, <code>"5 min"</code>, <code>"5 mins"</code>, <code>"5 minutes"</code>, <code>"1 minute"</code></span></div>
+    <div class="row"><b>Hours</b><span><code>"1h"</code>, <code>"1 hr"</code>, <code>"2 hrs"</code>, <code>"2 hours"</code>, <code>"1 hour"</code></span></div>
+    <div class="row"><b>Days</b><span><code>"1d"</code>, <code>"3 days"</code>, <code>"1 day"</code></span></div>
+    <div class="row"><b>Weeks</b><span><code>"1w"</code>, <code>"2 weeks"</code>, <code>"1 week"</code></span></div>
+  </div>
+  <p>A few more ways that all work:</p>
+  <div class="group">
+    <div class="row head"><b>You write</b><span>It means</span></div>
+    <div class="row"><b><code>"a minute"</code>, <code>"an hour"</code></b><span>One minute, one hour.</span></div>
+    <div class="row"><code>"1.5 hours"</code><span>An hour and a half. Decimals are fine.</span></div>
+    <div class="row"><code>"1 minute 30 seconds"</code><span>Mix units, with or without "and": <code>"1h 30m"</code>, <code>"2 minutes and 5 seconds"</code>.</span></div>
+    <div class="row"><code>500</code><span>A plain number, without quotes, means milliseconds, like plain JavaScript.</span></div>
+  </div>
+  <p><code>nyx.time()</code> turns a time into milliseconds, which is handy for checking:</p>
   <div class="play" data-play>
-    <div class="play-stage"><p>Watch the output below.</p></div>
-    <textarea>print("Starting…");
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>print(nyx.time("2 seconds"));
+print(nyx.time("1 minute 30 seconds"));
+print(nyx.time("1.5 hours"));
+print(nyx.time("5 minuts"));</textarea>
+  </div>
+  <p class="hint-line">The last line has a typo, so Nyx tells you it can't read it, and suggests ways to write it.</p>
 
+  <!-- ---------- After ---------- -->
+  <h2 id="t-after">Later, once: nyx.after</h2>
+  <p><code>nyx.after()</code> runs some code once, after a while:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx.after(</code><small>after</small></span>
+    <span class="syn-part"><code>"2 seconds",</code><small>this long</small></span>
+    <span class="syn-part"><code>() =&gt; { ... }</code><small>run this</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
+  <p>A "Saved!" message that disappears by itself. Click <b>Save</b>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><button id="t-save">Save</button><p id="t-saved" class="t-note" hidden>Saved!</p></div>
+    <textarea>nyx("#t-save").on("click", () => {
+  nyx("#t-saved").show();
+
+  nyx.after("2 seconds", () => {
+    nyx("#t-saved").fadeOut();
+  });
+});</textarea>
+  </div>
+  <p class="hint-line">The rest of the page doesn't stop while Nyx waits. You can keep clicking and scrolling; the code inside simply runs when its time comes.</p>
+
+  <!-- ---------- Function ---------- -->
+  <h2 id="t-fn">Give it a function, not a result</h2>
+  <p>This is the most common timing mistake, so it gets its own section. <code>nyx.after()</code> needs <b>instructions to follow later</b>, which is what <code>() =&gt; { ... }</code> is. If you write the code on its own, it runs <b>straight away</b>:</p>
+  <div class="compare-2">
+    <div><p class="mini-label bad">Runs now</p>
+      <div class="code"><pre><code>nyx.after("2 seconds", print("Hi"));</code></pre></div>
+      <p class="small-note"><code>print("Hi")</code> runs immediately, and Nyx gets nothing to run later.</p></div>
+    <div><p class="mini-label good">Runs later</p>
+      <div class="code"><pre><code>nyx.after("2 seconds", () =&gt; print("Hi"));</code></pre></div>
+      <p class="small-note"><code>() =&gt;</code> wraps it up, to be opened in 2 seconds.</p></div>
+  </div>
+  <p>Try both. Nyx spots the first one and explains it:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>nyx.after("2 seconds", print("Hi"));
+
+nyx.after("2 seconds", () => print("Hi, later"));</textarea>
+  </div>
+  <p class="hint-line">The time comes first, then the function. If you swap them, as in plain JavaScript's <code>setTimeout</code>, Nyx tells you that too.</p>
+
+  <!-- ---------- Stop ---------- -->
+  <h2 id="t-stop">Changing your mind: .stop()</h2>
+  <p><code>nyx.after()</code> gives back a <b>timer</b>. Keep it in a variable, and you can call <code>.stop()</code> on it before the time runs out. That's how "Undo" buttons work: the message isn't really deleted until five seconds have passed. Click <b>Delete</b>, then <b>Undo</b>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="t-message">Message: Meeting at 5 pm</p><div class="row-btns"><button id="t-delete">Delete</button><button id="t-undo" hidden>Undo</button></div><p id="t-status"></p></div>
+    <textarea>let timer;
+
+nyx("#t-delete").on("click", () => {
+  nyx("#t-message").hide();
+  nyx("#t-undo").show();
+  nyx("#t-status").text("Undo within 5 seconds.");
+
+  timer = nyx.after("5 seconds", () => {
+    nyx("#t-undo").hide();
+    nyx("#t-status").text("Gone for good.");
+  });
+});
+
+nyx("#t-undo").on("click", () => {
+  timer.stop();
+  nyx("#t-message").show();
+  nyx("#t-undo").hide();
+  nyx("#t-status").text("Phew, it's back.");
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>let timer;</code><span>An empty box for the timer, made outside both listeners so both can use it.</span></li>
+    <li><code>timer = nyx.after(...)</code><span>Start the 5 seconds and keep the timer.</span></li>
+    <li><code>timer.stop();</code><span>Cancel it. The code inside never runs.</span></li>
+  </ol>
+
+  <!-- ---------- Every ---------- -->
+  <h2 id="t-every">Again and again: nyx.every</h2>
+  <p><code>nyx.every()</code> runs code over and over, with the same gap each time. It tells your function which time this is: 1, 2, 3 and so on. Here it stops itself after the fifth time:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>const timer = nyx.every("1 second", (count) => {
+  print("Tick number " + count);
+
+  if (count === 5) {
+    timer.stop();
+    print("Stopped.");
+  }
+});</textarea>
+  </div>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>It keeps going until you stop it</b><p><code>nyx.every()</code> runs forever, even if nothing on the page shows it. Always keep the timer and call <code>.stop()</code> when you're done.</p></div></div>
+  <h3>A clock with Start and Stop</h3>
+  <p>A clock that starts and stops with buttons. Press <b>Start</b> twice and see that it still ticks once a second:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="t-clock" class="t-big">--:--:--</p><div class="row-btns"><button id="t-start">Start</button><button id="t-stop-btn">Stop</button></div></div>
+    <textarea>let clock;
+
+function showTime() {
+  const now = new Date().toLocaleTimeString();
+  nyx("#t-clock").text(now);
+}
+
+nyx("#t-start").on("click", () => {
+  // never run two clocks at once
+  if (clock) clock.stop();
+  // show the time now, not in a second
+  showTime();
+  clock = nyx.every("1 second", showTime);
+});
+
+nyx("#t-stop-btn").on("click", () => {
+  if (clock) clock.stop();
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>const now = new Date().toLocaleTimeString();</code><span>Plain JavaScript for "the time right now", written the way the visitor's computer likes it.</span></li>
+    <li><code>if (clock) clock.stop();</code><span>Without this, every click on Start would add another clock, and the page would do the work twice, three times, and so on.</span></li>
+    <li><code>showTime();</code><span><code>nyx.every()</code> waits a whole second before its first run, so we show the time once straight away.</span></li>
+    <li><code>nyx.every("1 second", showTime)</code><span>You can pass a function's name instead of <code>() =&gt; { ... }</code>. Notice: no <code>()</code> after <code>showTime</code>, for the same reason as in <b>Give it a function, not a result</b> above.</span></li>
+  </ol>
+  <p class="hint-line">Browsers slow timers down in tabs you aren't looking at, to save battery. A clock catches up when you come back, because it reads the real time each tick.</p>
+
+  <!-- ---------- Wait ---------- -->
+  <h2 id="t-wait">Pausing: await nyx.wait</h2>
+  <p>To do several things one after another, with pauses in between, use <code>await nyx.wait()</code>. It reads from top to bottom, like a recipe:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="t-race" class="t-big">Ready?</p></div>
+    <textarea>const sign = nyx("#t-race");
+
+sign.text("Ready…");
 await nyx.wait("1 second");
-print("One second later");
 
-nyx.after("2 seconds", () => print("Two more seconds later"));</textarea>
+sign.text("Steady…");
+await nyx.wait("1 second");
+
+sign.text("Go!");
+print("Started after 2 seconds");</textarea>
+  </div>
+  <p><code>await</code> only pauses <b>this</b> piece of code. Buttons, scrolling and other code keep working. And, as you learned in <a href="#ajax">Servers and AJAX</a>, <code>await</code> only works inside an <code>async</code> function:</p>
+  <div class="code"><pre><code>nyx("#go").on("click", async () =&gt; {
+  nyx("#light").text("Red");
+  await nyx.wait("2 seconds");
+  nyx("#light").text("Green");
+});</code></pre></div>
+  <div class="group">
+    <div class="row head"><b>Which wait?</b><span>Use it for</span></div>
+    <div class="row"><code>await nyx.wait("1 second")</code><span>Pausing any code: messages, steps, requests.</span></div>
+    <div class="row"><code>nyx("#box").fadeOut().wait("1 second").fadeIn()</code><span>A pause <b>between animations</b> in a chain, from <a href="#animate">Animation</a>.</span></div>
+  </div>
+
+  <!-- ---------- Countdown ---------- -->
+  <h2 id="t-countdown">Counting down: nyx.countdown</h2>
+  <p><code>nyx.countdown()</code> counts down to a moment, and tells you every second how much time is left:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx.countdown(</code><small>count down</small></span>
+    <span class="syn-part"><code>"10 seconds",</code><small>to when</small></span>
+    <span class="syn-part"><code>(left) =&gt; { ... },</code><small>every second</small></span>
+    <span class="syn-part"><code>() =&gt; { ... }</code><small>at the end</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="t-left" class="t-big">10s</p></div>
+    <textarea>nyx.countdown("10 seconds", (left) => {
+  nyx("#t-left").text(left.text);
+}, () => {
+  nyx("#t-left").text("Time's up!");
+});</textarea>
+  </div>
+  <p>Every second, <code>left</code> holds:</p>
+  <div class="group">
+    <div class="row head"><b>Property</b><span>What it holds</span></div>
+    <div class="row"><code>left.text</code><span>Ready to show, like <code>"2d 4h 15m 9s"</code>. Bigger units only appear when they're needed, so the last few seconds read <code>"9s"</code>.</span></div>
+    <div class="row"><code>left.days</code><span>Whole days left.</span></div>
+    <div class="row"><code>left.hours</code><span>Hours left, after the days: 0 to 23.</span></div>
+    <div class="row"><code>left.minutes</code><span>Minutes left, after the hours: 0 to 59.</span></div>
+    <div class="row"><code>left.seconds</code><span>Seconds left, after the minutes: 0 to 59.</span></div>
+    <div class="row"><code>left.total</code><span>Everything left, in milliseconds.</span></div>
+  </div>
+  <h3>Counting down to a date</h3>
+  <p>Instead of a length of time, give it a date and time, written as <b>year-month-day</b>, a <code>T</code>, then the time in 24-hour format:</p>
+  <div class="code"><pre><code>nyx.countdown("2027-02-15T10:00", (left) =&gt; {
+  nyx("#exam").text(left.days + " days to the exam");
+}, () =&gt; {
+  nyx("#exam").text("Good luck!");
+});</code></pre></div>
+  <p>Like the other timers, it gives back a timer with <code>.stop()</code>. Make your own: change the date below to your birthday, or any moment in the future:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="t-days" class="t-big">…</p></div>
+    <textarea>nyx.countdown("2027-01-01T00:00", (left) => {
+  nyx("#t-days").text(left.text + " to the new year");
+}, () => {
+  nyx("#t-days").text("Happy new year!");
+});</textarea>
+  </div>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Dates must be year-month-day</b><p>Write <code>"2027-02-15"</code>, not <code>"15/02/2027"</code>. Different countries put the day and month in different orders, so computers only trust year-month-day. If Nyx can't read a date, it tells you.</p></div></div>
+
+  <!-- ---------- Debounce ---------- -->
+  <h2 id="t-debounce">Wait until they stop: nyx.debounce</h2>
+  <p>Some events fire very often. Typing "Kolkata" fires seven <code>input</code> events, but a search only needs to run once, when the typing stops. Think of a lift: the doors wait until people stop walking in, then close.</p>
+  <p><code>nyx.debounce()</code> wraps a function so it only runs after things have gone quiet for a while. Type in the box and compare the two counts:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="t-type" placeholder="Type a city" aria-label="Type a city"><p>Runs on every key: <b id="t-raw">0</b></p><p>Runs with debounce: <b id="t-calm">0</b></p></div>
+    <textarea>let raw = 0;
+let calm = 0;
+
+nyx("#t-type").on("input", () => {
+  raw++;
+  nyx("#t-raw").text(raw);
+});
+
+nyx("#t-type").on("input", nyx.debounce("400ms", () => {
+  calm++;
+  nyx("#t-calm").text(calm);
+}));</textarea>
+  </div>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx.debounce(</code><small>wait for quiet</small></span>
+    <span class="syn-part"><code>"400ms",</code><small>this long</small></span>
+    <span class="syn-part"><code>() =&gt; { ... }</code><small>then run this</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
+  <p class="hint-line">You used this in <a href="#ajax">Servers and AJAX</a> for search as you type. It's also good for saving a draft when someone stops writing, or redrawing after a window stops resizing.</p>
+
+  <!-- ---------- Throttle ---------- -->
+  <h2 id="t-throttle">Not too often: nyx.throttle</h2>
+  <p>Sometimes you want updates <b>while</b> something is happening, just not hundreds of them. Moving the mouse or scrolling fires dozens of events a second. <code>nyx.throttle()</code> lets the function run at most once in each period. Move your mouse (or finger) over the box:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="t-pad" class="t-pad">Move over me</div><p>Runs on every move: <b id="t-moves">0</b></p><p>Runs with throttle: <b id="t-steady">0</b></p></div>
+    <textarea>let moves = 0;
+let steady = 0;
+
+nyx("#t-pad").on("pointermove", () => {
+  moves++;
+  nyx("#t-moves").text(moves);
+});
+
+nyx("#t-pad").on("pointermove", nyx.throttle("250ms", () => {
+  steady++;
+  nyx("#t-steady").text(steady);
+}));</textarea>
+  </div>
+  <div class="group">
+    <div class="row head"><b>Tool</b><span>Runs</span></div>
+    <div class="row"><code>nyx.debounce("400ms", fn)</code><span><b>Once, after it stops.</b> For typing in a search box, saving drafts, resizing.</span></div>
+    <div class="row"><code>nyx.throttle("250ms", fn)</code><span><b>Regularly, while it goes on.</b> For scrolling, dragging, moving the mouse.</span></div>
+  </div>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="t-together">Putting it together</h2>
+  <p>A quick quiz with a 15-second limit. The countdown runs while you think; answering stops it, and running out of time locks the answers:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p class="t-question">What is the capital of India?</p><div class="row-btns"><button class="t-answer">Mumbai</button><button class="t-answer" data-right>New Delhi</button><button class="t-answer">Kolkata</button></div><p id="t-quiz-left" class="t-big">15s</p><p id="t-result"></p></div>
+    <textarea>const answers = nyx(".t-answer");
+
+const timer = nyx.countdown("15 seconds", (left) => {
+  nyx("#t-quiz-left").text(left.text);
+}, () => {
+  answers.prop("disabled", true);
+  nyx("#t-result").text("Time's up!");
+});
+
+answers.on("click", (event, button) => {
+  timer.stop();
+  answers.prop("disabled", true);
+
+  if (button.is("[data-right]")) {
+    nyx("#t-result").text("Correct!");
+  } else {
+    nyx("#t-result").text("No, it's New Delhi.");
+  }
+
+  nyx.after("3 seconds", () => {
+    nyx("#t-result").fadeOut();
+  });
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>const timer = nyx.countdown(...)</code><span>Start the 15 seconds and keep the timer, so we can stop it.</span></li>
+    <li><code>answers.prop("disabled", true)</code><span>When time runs out, nobody can click an answer any more.</span></li>
+    <li><code>timer.stop();</code><span>Clicking an answer stops the countdown where it is.</span></li>
+    <li><code>button.is("[data-right]")</code><span>Is the clicked button the right one? You met <code>.is()</code> in <a href="#traverse">Moving around</a>.</span></li>
+    <li><code>nyx.after("3 seconds", ...)</code><span>Let the result fade away after a moment.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="t-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><b>The code runs straight away</b><span>Wrap it: <code>nyx.after("2 seconds", () =&gt; print("Hi"))</code>, not <code>print("Hi")</code> on its own.</span></div>
+    <div class="row"><b>The time and the function swapped</b><span>The time comes first: <code>nyx.after("2 seconds", fn)</code>.</span></div>
+    <div class="row"><b>A clock that speeds up with every click</b><span>Each click started another timer. Stop the old one first: <code>if (clock) clock.stop();</code></span></div>
+    <div class="row"><b>A timer that never ends</b><span><code>nyx.every()</code> runs until <code>.stop()</code>. Keep the timer in a variable.</span></div>
+    <div class="row"><b><code>nyx.after(5, fn)</code> runs instantly</b><span>A plain number means milliseconds. Write <code>"5 seconds"</code>.</span></div>
+    <div class="row"><b>The countdown says it can't read the date</b><span>Use year-month-day: <code>"2027-02-15T10:00"</code>.</span></div>
+    <div class="row"><b>"await is only valid in async functions"</b><span>Add <code>async</code> to the function around <code>await nyx.wait()</code>.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="t-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Hide the notice once, after 3 seconds.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 1" data-answer="after">("3 seconds", () => nyx("#notice").hide());</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Check for new messages every 30 seconds.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 2" data-answer="every">("30 seconds", checkMessages);</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Cancel the timer.</p>
+      <pre class="ex-code">timer.<input aria-label="Answer 3" data-answer="stop">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Pause for one second inside an async function.</p>
+      <pre class="ex-code">await nyx.<input aria-label="Answer 4" data-answer="wait">("1 second");</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Search only after the typing stops.</p>
+      <pre class="ex-code">nyx("#q").on("input", nyx.<input aria-label="Answer 5" data-answer="debounce">("300ms", search));</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Update a progress bar at most every 100ms while scrolling.</p>
+      <pre class="ex-code">nyx(window).on("scroll", nyx.<input aria-label="Answer 6" data-answer="throttle">("100ms", update));</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. Count down to 15 February 2027 at 10 am.</p>
+      <pre class="ex-code">nyx.countdown("<input aria-label="Answer 7" data-answer="2027-02-15T10:00|2027-02-15T10:00:00">", showLeft);</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Write times in words: <code>"500ms"</code>, <code>"2 seconds"</code>, <code>"1 minute 30 seconds"</code>. A plain number means milliseconds.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.after()</code> runs once, later. <code>nyx.every()</code> runs again and again.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>The time comes first, then a function: <code>() =&gt; { ... }</code> or a function's name without <code>()</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Every timer has <code>.stop()</code>. Keep it in a variable, and stop old timers before starting new ones.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>await nyx.wait()</code> pauses steps, inside an <code>async</code> function.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.countdown()</code> counts to a length of time or a year-month-day date, and gives you <code>left.text</code> every second.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.debounce()</code> runs once things stop. <code>nyx.throttle()</code> runs regularly while they go on.</span></div>
   </div>
 </article>
 
@@ -4132,17 +4515,31 @@ ${code}
       <button class="btn primary" type="button" data-run><svg aria-hidden="true"><use href="#i-play"/></svg>Run</button></div></div>`);
     out.html(`<li class="label">Output</li><li class="label" style="font-weight:400">Press Run to try this code.</li>`);
 
-    const ctx = { out };
+    const ctx = { out, timers: [], runs: 0 };
+    // Stop the timers an earlier run started, so pressing Run again (or Reset) starts clean
+    const stopTimers = () => { ctx.timers.forEach((t) => t.stop()); ctx.timers = []; ctx.runs++; };
     async function run() {
+      stopTimers();
+      const thisRun = ctx.runs;
       stage.html(startHTML);
       out.html(`<li class="label">Output</li>`);
       active = ctx;
-      const print = (...v) => out.append(nyx.create("li", { text: v.map(show).join(" ") }));
+      const print = (...v) => {
+        if (thisRun !== ctx.runs) return; // an older run is still waiting: ignore it
+        out.append(nyx.create("li", { text: v.map(show).join(" ") }));
+      };
       const code = textarea.value();
       const typo = (e) => out.append(`<li class="error">There's a typo in your code: ${esc(e.message)}<span class="hint">Look for a missing bracket, quote or comma.</span></li>`);
       // Searches only look inside this example's box, not the whole docs page
-      const local = new Proxy(nyx, { apply: (t, self, [what, inside]) =>
-        typeof what === "string" && inside === undefined && !what.trim().startsWith("<") ? nyx(what, stage) : nyx(what, inside) });
+      // and timers are remembered so they can be stopped
+      const TIMERS = ["after", "every", "countdown"];
+      const local = new Proxy(nyx, {
+        apply: (t, self, [what, inside]) =>
+          typeof what === "string" && inside === undefined && !what.trim().startsWith("<") ? nyx(what, stage) : nyx(what, inside),
+        get: (t, key) => (TIMERS.includes(key)
+          ? (...args) => { const timer = nyx[key](...args); if (thisRun === ctx.runs) ctx.timers.push(timer); else timer.stop(); return timer; }
+          : t[key]),
+      });
       let fn = null;
       try {
         fn = new AsyncFunction("print", "nyx", code);
@@ -4163,6 +4560,7 @@ ${code}
     }
     play.find("[data-run]").on("click", run);
     play.find("[data-reset]").on("click", () => {
+      stopTimers();
       textarea.value(startCode);
       fitCode();
       stage.html(startHTML);

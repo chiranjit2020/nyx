@@ -162,6 +162,26 @@ server.listen(0, async () => {
     try { await nyx.wp.posts({ per_page: 1 }, { quiet: true }); ok(false, "rest_route"); } catch (e) { ok(/rest_route=\/wp\/v2\/posts&per_page=1/.test(e.url), "rest_route url " + e.url); }
 
     ok(nyx.time("2 seconds") === 2000, "time");
+    ok(nyx.time("1 minute 30 seconds") === 90000 && nyx.time("1h 30m") === 5400000 && nyx.time("2 minutes and 5 seconds") === 125000, "time combos");
+    ok(nyx.time("a week") === 604800000 && nyx.time("500") === 500 && nyx.time(".5s") === 500, "time week/plain/decimal");
+    nyx.time("5 minuts"); ok(/can't read the time "5 minuts"/.test(last().message), "time typo " + last().message);
+    { // timers: argument mistakes are explained and nothing runs
+      let ran = 0;
+      const h1 = nyx.every("5 minuts", () => ran++); ok(/can't read the time/.test(last().message) && typeof h1.stop === "function", "every bad time");
+      nyx.after(() => ran++, "1 second"); ok(/time first/.test(last().message), "after order " + last().message);
+      nyx.after("10ms", undefined); ok(/needs a function/.test(last().message) && /straight away/.test(last().hint), "after no fn " + last().message);
+      const h2 = nyx.after(5, () => ran++); ok(/5 milliseconds/.test(last().message) && /"5 seconds"/.test(last().hint), "after tiny number");
+      const counts = [];
+      const h3 = nyx.every("20ms", (n) => { counts.push(n); if (n === 3) h3.stop(); });
+      await nyx.wait("120ms");
+      ok(counts.join() === "1,2,3" && ran === 1, "every count + stop " + counts + " ran=" + ran);
+      let late = 0; const h4 = nyx.after("30ms", () => late++); h4.stop(); await nyx.wait("50ms"); ok(late === 0, "after stop");
+      h2.cancel();
+      nyx.countdown(new Date("15/02/2027"), () => {}); ok(/can't read the date/.test(last().message) && /2027-02-15/.test(last().hint), "countdown invalid date " + last().message);
+      let lastLeft; nyx.countdown("2099-01-01T00:00", (left) => { lastLeft = left; }).stop(); ok(lastLeft && lastLeft.days > 1000, "countdown date string");
+      let short; nyx.countdown("7 seconds", (left) => { short = short || left.text; }).stop(); ok(short === "7s" || short === "6s", "countdown short text " + short);
+      let done = false; nyx.countdown("10ms", () => {}, () => { done = true; }); await nyx.wait("1100ms"); ok(done, "countdown duration done");
+    }
     const chk = nyx.check("#f", { name: "required, min 2", email: "required, email", nmae: "required" });
     ok(/Did you mean "name"/.test(last().hint), "check field typo " + last().hint);
     ok(chk.ok(false) === false && /email address/.test(nyx("#f .nyx-error").text()), "check messages");

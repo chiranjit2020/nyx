@@ -14,7 +14,7 @@
  *    4. Animation:                   .fadeIn() .slideUp() .animate() .wait()
  *    5. Talking to servers (AJAX):   nyx.get() nyx.post() .load()
  *    6. WordPress:                   nyx.wp.ajax() nyx.wp.get()
- *    7. Time in plain English:       nyx.after("2 seconds", ...)
+ *    7. Timers and delays:       nyx.after("2 seconds", ...)
  *    8. Formatting:                  nyx.money() nyx.ago() nyx.number()
  *    9. Memory and smart state:      nyx.remember() nyx.state()
  *   10. Form checking:               nyx.check()
@@ -1083,25 +1083,43 @@
   };
 
   /* ================================================================== *
-   * 7. Time in plain English
+   * 7. Timers and delays
    * ================================================================== */
 
-  // "2 seconds" -> 2000, "1.5 hours" -> 5400000, "a minute" -> 60000
+  // "2 seconds" -> 2000, "1.5 hours" -> 5400000, "a minute" -> 60000, "1 minute 30 seconds" -> 90000
+  // Returns null when the text can't be read.
+  const TIME_PART = /^\s*(an?|\d*\.?\d+)\s*(ms|milliseconds?|s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?|d|days?|w|weeks?)\b/;
+  function parseTime(time) {
+    if (typeof time === "number") return Number.isFinite(time) && time >= 0 ? time : null;
+    let rest = String(time == null ? "" : time).trim().toLowerCase();
+    if (/^\d*\.?\d+$/.test(rest)) return parseFloat(rest); // "500" means milliseconds, like 500
+    rest = rest.replace(/,|\band\b/g, " ");
+    let total = 0;
+    let parts = 0;
+    while (rest.trim()) {
+      const m = rest.match(TIME_PART);
+      if (!m) return null;
+      const n = m[1].startsWith("a") ? 1 : parseFloat(m[1]);
+      const u = m[2];
+      const unit = u === "ms" || u.startsWith("milli") ? 1
+        : u[0] === "s" ? 1000
+          : u[0] === "m" ? 60000
+            : u[0] === "h" ? 3600000
+              : u[0] === "d" ? 86400000 : 604800000;
+      total += n * unit;
+      parts++;
+      rest = rest.slice(m[0].length);
+    }
+    return parts ? total : null;
+  }
+  const timeHint = 'Try "500ms", "2 seconds", "5 minutes", "1 hour" or "1 minute 30 seconds".';
   function toMs(time) {
-    if (typeof time === "number") return time;
-    const m = String(time).trim().toLowerCase()
-      .match(/^(an?|\d*\.?\d+)\s*(ms|milliseconds?|s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?|d|days?)$/);
-    if (!m) {
-      tell("error", `I can't read the time "${time}".`, 'Try "500ms", "2 seconds", "5 minutes" or "1 hour".');
+    const ms = parseTime(time);
+    if (ms === null) {
+      tell("error", `I can't read the time "${time}".`, timeHint);
       return 0;
     }
-    const n = m[1].startsWith("a") ? 1 : parseFloat(m[1]);
-    const u = m[2];
-    const unit = u === "ms" || u.startsWith("milli") ? 1
-      : u[0] === "s" ? 1000
-        : u[0] === "m" ? 60000
-          : u[0] === "h" ? 3600000 : 86400000;
-    return n * unit;
+    return ms;
   }
   nyx.time = toMs;
 
@@ -1109,14 +1127,47 @@
   // await nyx.wait("2 seconds")
   nyx.wait = wait;
 
+  // Shared checks for nyx.after and nyx.every. Returns the milliseconds, or null after explaining the problem.
+  function timerArgs(name, time, fn) {
+    const example = name === "after" ? 'nyx.after("2 seconds", () => {\n  // your code\n});' : 'nyx.every("5 seconds", () => {\n  // your code\n});';
+    if (typeof time === "function") {
+      tell("error", `nyx.${name}() takes the time first, then the function.`, "Example:\n" + example);
+      return null;
+    }
+    if (typeof fn !== "function") {
+      tell("error", `nyx.${name}() needs a function to run${name === "after" ? " later" : ""}.`,
+        "Wrap your code in () => { }. Writing print(\"hi\") on its own runs it straight away, instead of later.\nExample:\n" + example);
+      return null;
+    }
+    const ms = parseTime(time);
+    if (ms === null) {
+      tell("error", `I can't read the time "${time}".`, timeHint);
+      return null;
+    }
+    if (typeof time === "number" && time > 0 && time < 100) {
+      tell("warn", `nyx.${name}(${time}, ...) means ${time} milliseconds, which is almost no time at all.`, `Did you mean "${time} seconds"?`);
+    }
+    return ms;
+  }
+  const noTimer = { stop() {}, cancel() {} };
+
+  // nyx.after("2 seconds", () => ...)  ->  { stop }
   nyx.after = function (time, fn) {
-    const id = setTimeout(fn, toMs(time));
-    return { cancel: () => clearTimeout(id) };
+    const ms = timerArgs("after", time, fn);
+    if (ms === null) return noTimer;
+    const id = setTimeout(fn, ms);
+    const stop = () => clearTimeout(id);
+    return { stop, cancel: stop };
   };
 
+  // nyx.every("1 second", (count) => ...)  ->  { stop }. count is 1, 2, 3...
   nyx.every = function (time, fn) {
-    const id = setInterval(fn, toMs(time));
-    return { stop: () => clearInterval(id) };
+    const ms = timerArgs("every", time, fn);
+    if (ms === null) return noTimer;
+    let count = 0;
+    const id = setInterval(() => fn(++count), ms);
+    const stop = () => clearInterval(id);
+    return { stop, cancel: stop };
   };
 
   // Wait until typing stops: input.on("input", nyx.debounce("300ms", search))
@@ -1143,7 +1194,15 @@
 
   // nyx.countdown(new Date("2027-01-01"), left => ..., () => ...)
   nyx.countdown = function (until, onTick, onDone) {
-    const end = until instanceof Date ? until.getTime() : Date.now() + toMs(until);
+    let end;
+    if (until instanceof Date) end = until.getTime();
+    else if (parseTime(until) !== null) end = Date.now() + parseTime(until);       // "10 minutes"
+    else if (typeof until === "string" && !isNaN(Date.parse(until))) end = Date.parse(until); // "2027-02-15T10:00"
+    if (end === undefined || isNaN(end)) {
+      tell("error", `nyx.countdown() can't read the date or time "${until instanceof Date ? "Invalid Date" : until}".`,
+        'Count down to a date: nyx.countdown("2027-02-15T10:00", ...) (year-month-day, then the time).\nOr for a length of time: nyx.countdown("10 minutes", ...)');
+      return noTimer;
+    }
     let timer = null;
     function tick() {
       const ms = Math.max(0, end - Date.now());
@@ -1157,14 +1216,15 @@
       };
       left.text = [
         left.days && left.days + "d", (left.days || left.hours) && left.hours + "h",
-        left.minutes + "m", left.seconds + "s",
+        (left.days || left.hours || left.minutes) && left.minutes + "m", left.seconds + "s",
       ].filter(Boolean).join(" ");
       if (onTick) onTick(left);
       if (ms === 0) { if (timer) timer.stop(); if (onDone) onDone(); return true; }
       return false;
     }
     if (!tick()) timer = nyx.every("1 second", tick);
-    return { stop: () => timer && timer.stop() };
+    const stop = () => timer && timer.stop();
+    return { stop, cancel: stop };
   };
 
   /* ================================================================== *
