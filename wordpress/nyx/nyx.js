@@ -138,6 +138,23 @@
     return new NyxList([], "");
   }
 
+  // Attributes that would run text as code: on... handlers and javascript: links.
+  const URL_ATTRS = ["href", "src", "action", "formaction", "poster", "data", "xlink:href"];
+  function unsafeAttr(name, value) {
+    const n = String(name).toLowerCase();
+    if (/^on[a-z]/.test(n)) {
+      tell("error", `Nyx won't set "${name}" from text, because text in an ${n} attribute runs as code.`,
+        `Give a function instead: .on("${n.slice(2)}", () => { ... })`);
+      return true;
+    }
+    if (URL_ATTRS.includes(n) && /^javascript:/i.test(String(value).replace(/[\s\u0000-\u001f]+/g, ""))) {
+      tell("error", `Nyx won't put a "javascript:" address in ${name}, because opening it runs code.`,
+        'Use a real address like "https://..." or "page.html". For actions, use .on("click", ...).');
+      return true;
+    }
+    return false;
+  }
+
   function fromHTML(html) {
     const t = document.createElement("template");
     t.innerHTML = html;
@@ -343,6 +360,7 @@
     attr(name, value) {
       if (typeof name === "object") { Object.entries(name).forEach(([k, v]) => this.attr(k, v)); return this; }
       if (value === undefined) return this.length ? this.elements[0].getAttribute(name) : null;
+      if (value !== null && value !== false && unsafeAttr(name, value)) return this;
       return this.each(function () {
         if (value === null || value === false) this.removeAttribute(name);
         else this.setAttribute(name, value === true ? "" : value);
@@ -609,9 +627,10 @@
         return {};
       }
       const out = {};
+      // defineProperty + hasOwn: field names like "__proto__" or "toString" stay ordinary keys
       new FormData(form).forEach((v, k) => {
-        if (k in out) out[k] = [].concat(out[k], v);
-        else out[k] = v;
+        const value = Object.prototype.hasOwnProperty.call(out, k) ? [].concat(out[k], v) : v;
+        Object.defineProperty(out, k, { value, enumerable: true, writable: true, configurable: true });
       });
       return out;
     }
@@ -667,7 +686,7 @@
       if (k === "text") el.textContent = v;
       else if (k === "html") el.innerHTML = v;
       else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
-      else el.setAttribute(k, v);
+      else if (!unsafeAttr(k, v)) el.setAttribute(k, v);
     });
     return nyx(el);
   };

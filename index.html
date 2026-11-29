@@ -409,7 +409,7 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
     <div class="doc" id="doc">
 
 <!-- =============================== START =============================== -->
-<article class="page" data-page="start" data-title="Getting started" data-group="Basics" data-icon="start" data-keys="install setup script include first hello begin download syntax ready chaining console">
+<article class="page" data-page="start" data-title="Getting started" data-group="Basics" data-icon="start" data-keys="install setup script include first hello begin download cdn jsdelivr minified min integrity sri syntax ready chaining console">
   <p class="eyebrow">Chapter 1 · Basics</p>
   <h1>Getting started</h1>
   <p class="lede">In this chapter you'll learn what Nyx is, add it to a web page, and write your first lines of Nyx code. You don't need any experience with JavaScript.</p>
@@ -421,6 +421,7 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
       <li><button type="button" data-goto="s-before">Before you start</button></li>
       <li><button type="button" data-goto="s-first">Your first Nyx page</button></li>
       <li><button type="button" data-goto="s-boxes">How the Try it Yourself boxes work</button></li>
+      <li><button type="button" data-goto="s-cdn">Loading Nyx from a CDN</button></li>
       <li><button type="button" data-goto="s-syntax">How Nyx code is written</button></li>
       <li><button type="button" data-goto="s-click">Making things happen on a click</button></li>
       <li><button type="button" data-goto="s-ready">Wait for the page to load</button></li>
@@ -543,6 +544,27 @@ print("2 + 3 =", 2 + 3);</textarea>
   <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>print() only works on this website</b><p><code>print()</code> isn't part of Nyx or JavaScript. It's a helper built into these boxes so you don't have to open the console. On your own pages, use <code>console.log()</code> instead. It takes the same values, like <code>console.log("The text is:", nyx("#title").text());</code>, and shows them in the browser's console. You'll learn how to open the console <button type="button" class="link" data-goto="s-errors">later in this chapter</button>.</p></div></div>
   <div class="callout"><svg><use href="#i-info"/></svg><div><b>What's aria-label?</b><p>In some examples' HTML you'll see <code>aria-label="..."</code>. It's a name for screen readers, the tools that read pages aloud for people who can't see the screen. It doesn't change how anything looks or works, so you can ignore it while learning. It's a good habit to keep it in your own pages, though.</p></div></div>
   <div class="callout"><svg><use href="#i-info"/></svg><div><b>Each box only looks inside itself</b><p>On a real page, <code>nyx("p")</code> finds every paragraph on the whole page. In these boxes, it only searches the example above the Output, so your code can't change the rest of this guide.</p></div></div>
+
+  <!-- ---------- CDN ---------- -->
+  <h2 id="s-cdn">Loading Nyx from a CDN</h2>
+  <p>Instead of downloading <code>nyx.js</code>, you can load it from a <b>CDN</b> (Content Delivery Network): a free service with servers all over the world that send the file quickly to every visitor. Nothing to download, and your folder only needs <code>index.html</code>.</p>
+  <p>Replace the <code>&lt;script src="nyx.js"&gt;</code> line with this:</p>
+  <div class="code" data-lang="html"><pre><code>&lt;script src="https://cdn.jsdelivr.net/gh/chiranjit2020/nyx@0.2.0/nyx.min.js"
+        integrity="sha384-HJW2TX+vXspxo5iTFxXhwqzVjTscZcrc2NiVE7GHZWCMqFnfzK82aHgOS9sy8D3o"
+        crossorigin="anonymous"&gt;&lt;/script&gt;</code></pre></div>
+  <ol class="explain">
+    <li><code>cdn.jsdelivr.net/gh/chiranjit2020/nyx</code><span>jsDelivr, a free CDN, serving the file straight from the Nyx project on GitHub.</span></li>
+    <li><code>@0.2.0</code><span>The Nyx <b>version</b>. It never changes, so your page keeps working exactly the same until you choose to update.</span></li>
+    <li><code>nyx.min.js</code><span>The <b>minified</b> Nyx: the same code with spaces and comments removed, so it's about half the size. It works exactly like <code>nyx.js</code>, and its messages still point at the line in <b>your</b> file.</span></li>
+    <li><code>integrity="sha384-..."</code><span>A fingerprint of the file. The browser checks it, and if the file was changed in any way, even by one letter, the browser refuses to run it. This protects your visitors if the CDN is ever hacked.</span></li>
+    <li><code>crossorigin="anonymous"</code><span>Needed for the fingerprint check to work with a file from another site. It also means no cookies are sent to the CDN.</span></li>
+  </ol>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Copy all three parts together</b><p>Each version has its own fingerprint. If you change <code>@0.2.0</code> to another version, copy that version's new <code>integrity</code> from this page too. Otherwise the browser blocks the file, and the console says it "failed integrity check".</p></div></div>
+  <div class="group">
+    <div class="row head"><b>Use</b><span>When</span></div>
+    <div class="row"><code>nyx.js</code><span>Learning, and working without internet. The file is easy to read if you're curious how Nyx works.</span></div>
+    <div class="row"><code>nyx.min.js</code><span>Real websites. Smaller, so pages load faster.</span></div>
+  </div>
 
   <!-- ---------- Syntax ---------- -->
   <h2 id="s-syntax">How Nyx code is written</h2>
@@ -3097,6 +3119,10 @@ function my_like_post() {
   nyx_verify_request();
 
   $post_id = absint( $_POST['post_id'] ?? 0 );
+  if ( 'publish' !== get_post_status( $post_id ) ) {
+    wp_send_json_error( array( 'message' =&gt; 'That post does not exist.' ), 404 );
+  }
+
   $likes   = (int) get_post_meta( $post_id, 'likes', true ) + 1;
   update_post_meta( $post_id, 'likes', $likes );
 
@@ -3107,6 +3133,7 @@ function my_like_post() {
     <li><code>wp_ajax_nopriv_like_post</code><span>The same, for <b>visitors who aren't logged in</b>. Without this line, the button works for you but not for your visitors.</span></li>
     <li><code>nyx_verify_request();</code><span>Checks the nonce. If it's wrong or old, WordPress stops here and answers <code>-1</code>.</span></li>
     <li><code>absint( $_POST['post_id'] ?? 0 )</code><span><code>$_POST['post_id']</code> is the <code>post_id</code> your JavaScript sent. <code>absint</code> turns it into a positive whole number, so nothing strange gets in.</span></li>
+    <li><code>get_post_status( $post_id )</code><span>Only count likes for a real, <b>published</b> post. Without this check, anyone could send any number and add likes to drafts, private posts or posts that don't exist. <code>wp_send_json_error()</code> answers with an error and stops.</span></li>
     <li><code>get_post_meta / update_post_meta</code><span>Read and save a value stored with the post, here called <code>likes</code>.</span></li>
     <li><code>wp_send_json_success( array( 'likes' =&gt; $likes ) )</code><span>Sends the answer back and stops. In JavaScript it arrives as <code>result.likes</code>.</span></li>
   </ol>
@@ -4135,7 +4162,8 @@ print(nyx.ago(now + nyx.time("2 days")));</textarea>
   <div class="play" data-play>
     <div class="play-stage"><ul id="fm-chat"></ul><button id="fm-send">Send "Hello!"</button></div>
     <textarea>function refreshTimes() {
-  nyx("#fm-chat time").each((time) => {
+  // .find() stays quiet while the list is still empty
+  nyx("#fm-chat").find("time").each((time) => {
     time.text(nyx.ago(time.data("sent")));
   });
 }

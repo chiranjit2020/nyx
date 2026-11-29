@@ -20,6 +20,18 @@ Nyx keeps jQuery's short, readable style, explains your mistakes in plain Englis
 </script>
 ```
 
+## Install
+
+Download [`nyx.js`](nyx.js) and load it with `<script src="nyx.js"></script>`, or use the minified build from the jsDelivr CDN:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/chiranjit2020/nyx@0.2.0/nyx.min.js"
+        integrity="sha384-HJW2TX+vXspxo5iTFxXhwqzVjTscZcrc2NiVE7GHZWCMqFnfzK82aHgOS9sy8D3o"
+        crossorigin="anonymous"></script>
+```
+
+The `integrity` hash makes the browser refuse the file if it was changed. Each version has its own hash, so copy all three lines together. On WordPress, install the plugin in [`wordpress/nyx`](wordpress/nyx) instead.
+
 ## Nyx explains mistakes
 
 ```js

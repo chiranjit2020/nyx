@@ -2,7 +2,7 @@ const { JSDOM } = require("jsdom");
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-const root = process.argv[2];
+const root = process.argv[2] || path.join(__dirname, "..");
 
 const server = http.createServer((req, res) => {
   const file = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -22,7 +22,10 @@ server.listen(0, async () => {
   vc.on("error", (...a) => errors.push("console.error: " + a.join(" ")));
   const dom = new JSDOM(`<!doctype html><html><head></head><body>${html}</body></html>`, {
     url: base + "docs.html", runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, virtualConsole: vc,
-    beforeParse(w) { w.AbortController = AbortController; w.fetch = (u, i) => fetch(new URL(u, base).href, i); w.matchMedia = () => ({ matches: false }); },
+    beforeParse(w) { w.AbortController = AbortController; w.fetch = (u, i) => fetch(new URL(u, base).href, i); w.matchMedia = () => ({ matches: false });
+      // jsdom lacks these; real browsers have them
+      w.Response = Response; w.Headers = Headers;
+      w.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe(el) { this.cb([{ target: el, isIntersecting: true }], this); } unobserve() {} disconnect() {} }; },
   });
   const w = dom.window;
   await new Promise((r) => w.addEventListener("load", r));
@@ -40,12 +43,17 @@ server.listen(0, async () => {
     const out = [...p.querySelectorAll(".play-out li")].slice(1).map((li) => (li.className ? `[${li.className}] ` : "") + li.textContent).join(" | ");
     console.log(`${page.padEnd(10)} ${out || "(no output)"}`);
   }
-  // click-through checks
-  d.querySelector("#change").click(); console.log("start click ->", d.querySelector("#hello").textContent);
-  const kol = [...d.querySelectorAll("#quiz li")].find((li) => li.textContent === "Kolkata"); kol.click(); console.log("quiz ->", d.querySelector("#answer").textContent);
-  d.querySelector("#plus5").click(); await new Promise((r) => setTimeout(r, 20)); console.log("score ->", d.querySelector("#score").textContent);
-  d.querySelector("#undo").click(); await new Promise((r) => setTimeout(r, 20)); console.log("undo ->", d.querySelector("#score").textContent);
-  d.querySelector("#cart .remove").click(); await new Promise((r) => setTimeout(r, 100)); console.log("cart items ->", d.querySelectorAll("#cart li").length);
+  // click-through checks (these playgrounds were already run above, so their handlers are live)
+  const failures = [];
+  const expect = (label, got, want) => { console.log(`${label} -> ${got}`); if (got !== want) failures.push(`${label}: expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`); };
+  const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
+  const $ = (sel) => d.querySelector(sel);
+  $("#change").click(); expect("start click", $("#hello").textContent, "You clicked!");
+  const before = Number($("#st-score").textContent);
+  $("#st-five").click(); await tick(); expect("state +5", Number($("#st-score").textContent), before + 5);
+  const total = Number($("#st-total").textContent);
+  $("#st-add").click(); await tick(); expect("counter +10", Number($("#st-total").textContent), total + 10);
+  $("#st-undo-btn").click(); await tick(); expect("counter undo", Number($("#st-total").textContent), total);
   w.location.hash = "#wordpress"; await new Promise((r) => setTimeout(r, 50));
   console.log("route ->", d.querySelector("#crumb").textContent, "| current nav:", d.querySelector('#nav a[aria-current="page"]')?.textContent.trim());
   const s = d.querySelector("#nav-search"); s.value = "nonce"; s.dispatchEvent(new w.Event("input"));
@@ -55,6 +63,8 @@ server.listen(0, async () => {
   // typo in playground
   const ta = plays[0].querySelector("textarea"); ta.value = 'nyx("#hello").text("x"'; plays[0].querySelector("[data-run]").click();
   await new Promise((r) => setTimeout(r, 50)); console.log("syntax error ->", plays[0].querySelector(".play-out li.error")?.textContent);
-  console.log("errors:", errors.filter((e) => !/Nyx:/.test(e)).length ? errors : "none");
-  server.close(); process.exit(0);
+  const realErrors = errors.filter((e) => !/Nyx:/.test(e));
+  console.log("errors:", realErrors.length ? realErrors : "none");
+  if (failures.length) console.log("FAILED:\n  " + failures.join("\n  "));
+  server.close(); process.exit(failures.length || realErrors.length ? 1 : 0);
 });

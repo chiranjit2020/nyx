@@ -18,7 +18,7 @@ function my_like_post() {
 	nyx_verify_request(); // checks the nonce that nyx.wp.ajax sends
 
 	$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
-	if ( ! $post_id || ! get_post( $post_id ) ) {
+	if ( ! $post_id || 'publish' !== get_post_status( $post_id ) ) { // only real, published posts
 		wp_send_json_error( array( 'message' => 'That post does not exist.' ), 404 );
 	}
 

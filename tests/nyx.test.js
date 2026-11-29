@@ -382,6 +382,18 @@ server.listen(0, async () => {
     ok(nyx("#side li.active").text() === "Two" && nyx("#side a[aria-current]").text() === "Two", "markCurrent hash on li");
     w.history.pushState({}, "", "/");
 
+    // security: text never becomes code
+    const sec = nyx.create("a", { href: "javascript:alert(1)", onclick: "alert(1)", text: "x" });
+    ok(!sec.attr("href") && !sec.attr("onclick"), "create blocks javascript: href and on* text");
+    sec.attr("href", " java\tscript:alert(1)"); ok(!sec.attr("href"), "attr blocks disguised javascript:");
+    sec.attr("onmouseover", "alert(1)"); ok(!sec.attr("onmouseover"), "attr blocks on* text");
+    sec.attr("href", "page.html"); ok(sec.attr("href") === "page.html", "attr allows normal links");
+    sec.attr("open", ""); ok(sec.attr("open") === "", "attr allows names starting with o");
+    const pf = w.document.createElement("form");
+    pf.innerHTML = '<input name="__proto__" value="p"><input name="toString" value="t"><input name="tag" value="a"><input name="tag" value="b">';
+    const pd = nyx(pf).formData();
+    ok(Object.getPrototypeOf(pd) === w.Object.prototype && pd.__proto__ === "p" && pd.toString === "t" && pd.tag.join() === "a,b", "formData keeps odd field names as plain keys");
+
     const N = nyx.noConflict(); ok(w.nyx === undefined && N.version === "0.2.0", "noConflict");
   } catch (e) { failN++; console.log("CRASH", e); }
   console.log(`${pass} passed, ${failN} failed`);
