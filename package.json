@@ -15,7 +15,8 @@
     "build:wp": "node -e \"require('fs').copyFileSync('nyx.js','wordpress/nyx/nyx.js')\"",
     "build:pages": "node scripts/build-pages.js",
     "build:min": "node scripts/build-min.js",
-    "test:docs": "node tests/docs.smoke.js"
+    "test:docs": "node tests/docs.smoke.js",
+    "test:site": "node tests/site.smoke.js"
   },
   "devDependencies": {
     "jsdom": "^24.1.0",

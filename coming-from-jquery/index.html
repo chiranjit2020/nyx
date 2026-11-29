@@ -1,0 +1,1353 @@
+<!doctype html>
+<!-- Generated from docs.html by scripts/build-pages.js. Edit docs.html, then run: npm run build:pages -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coming from jQuery | Nyx JavaScript Library</title>
+<meta name="description" content="Many tutorials, WordPress themes and older websites use jQuery, the library Nyx was inspired by. This chapter shows how jQuery code maps to Nyx, what Nyx does…">
+<link rel="canonical" href="https://www.chiranjitkarmakar.com/nyx/coming-from-jquery/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Nyx Documentation">
+<meta property="og:title" content="Coming from jQuery | Nyx">
+<meta property="og:description" content="Many tutorials, WordPress themes and older websites use jQuery, the library Nyx was inspired by. This chapter shows how jQuery code maps to Nyx, what Nyx does…">
+<meta property="og:url" content="https://www.chiranjitkarmakar.com/nyx/coming-from-jquery/">
+<meta property="og:image" content="https://www.chiranjitkarmakar.com/nyx/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nyx: friendly JavaScript for everyone">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Chiranjit Karmakar">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Coming from jQuery","description":"Many tutorials, WordPress themes and older websites use jQuery, the library Nyx was inspired by. This chapter shows how jQuery code maps to Nyx, what Nyx does…","url":"https://www.chiranjitkarmakar.com/nyx/coming-from-jquery/","image":"https://www.chiranjitkarmakar.com/nyx/brand/og-image.png","author":{"@type":"Person","name":"Chiranjit Karmakar","url":"https://chiranjitkarmakar.com"},"inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nyx Documentation","url":"https://www.chiranjitkarmakar.com/nyx/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nyx Documentation","item":"https://www.chiranjitkarmakar.com/nyx/"},{"@type":"ListItem","position":2,"name":"Coming from jQuery","item":"https://www.chiranjitkarmakar.com/nyx/coming-from-jquery/"}]}]</script>
+<style>
+  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; font: 14px/1.5 system-ui, sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23007aff%22/%3E%3Cg%20fill%3D%22%23ffffff%22%3E%3Cpath%20transform%3D%22translate%2824.14%2077.07%29%20scale%280.1301%20-0.1301%29%22%20d%3D%22M43%20373Q74%20385%2095%20373Q116%20361%20115%20321Q113%20313%20106%20289Q99%20265%2090%20235Q80%20208%2064%20168Q48%20128%2024%2086Q38%20108%2052%20135Q66%20162%2082%20191Q111%20243%20141.5%20296Q172%20349%20200%20382Q224%20410%20255%20410Q270%20410%20282%20400Q294%20390%20301.5%20374.5Q309%20359%20311%20340.5Q313%20322%20308%20304Q300%20278%20288.5%20251Q277%20224%20264%20195Q250%20166%20238%20136.5Q226%20107%20218%2075Q216%2066%20224%2071Q232%2076%20243%2086.5Q254%2097%20264%20107.5Q274%20118%20276%20120Q312%20160%20348%20209.5Q384%20259%20408%20299L410%20302Q414%20310%20425.5%20313Q437%20316%20449%20313Q457%20306%20459%20302Q461%20298%20459%20293Q448%20274%20432%20250Q416%20226%20397.5%20200.5Q379%20175%20358.5%20149.5Q338%20124%20318%20102Q308%2091%20293%2076Q278%2061%20259.5%2047Q241%2033%20219.5%2023Q198%2013%20176%2013Q148%2013%20133%2027H134Q123%2036%20120.5%2047.5Q118%2059%20120%2073Q123%2098%20136%20133.5Q149%20169%20166%20207Q177%20236%20188%20264Q199%20292%20206%20316Q188%20287%20165.5%20247Q143%20207%20122%20166Q105%20133%2088.5%20104Q72%2075%2059%2054Q44%2031%2023.5%2018.5Q3%206%20-17%206Q-36%206%20-45.5%2015Q-55%2024%20-59%2037Q-63%2050%20-62.5%2065.5Q-62%2081%20-60%2094Q-55%20126%20-45.5%20158Q-36%20190%20-25%20221Q-17%20245%20-9%20269.5Q-1%20294%203%20318Q6%20332%2012.5%20347.5Q19%20363%2043%20373Z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a macOS-style two-pane window. Source-list sidebar on the left, scrolling document pane on the right with a slim toolbar. On phones the sidebar becomes a sheet. */
+:root {
+  color-scheme: light;
+  --window: #ffffff;
+  --sidebar: #f3f3f5;
+  --toolbar: rgba(255, 255, 255, 0.92);
+  --label: #1d1d1f;
+  --label-2: #6e6e73;
+  --label-3: #a1a1a6;
+  --separator: #e3e3e8;
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-2: rgba(120, 120, 128, 0.08);
+  --selection: rgba(0, 0, 0, 0.07);
+  --group: #f5f5f7;
+  --code: #f5f5f7;
+  --accent: #007aff;
+  --accent-tint: rgba(0, 122, 255, 0.1);
+  --green: #248a3d;
+  --green-tint: rgba(52, 199, 89, 0.12);
+  --orange: #c93400;
+  --orange-tint: rgba(255, 149, 0, 0.13);
+  --red: #d70015;
+  --purple: #8944ab;
+  --control: #ffffff;
+  --control-border: rgba(0, 0, 0, 0.14);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--window); color: var(--label);
+  font: 15px/1.6 var(--font); -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); padding: 1px 5px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--accent-tint); outline-offset: 1px; box-shadow: 0 0 0 1px var(--accent); }
+
+/* ---------- Window ---------- */
+.app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100%; }
+.app.collapsed { grid-template-columns: minmax(0, 1fr); }
+.app.collapsed .sidebar { display: none; }
+
+/* ---------- Sidebar (source list) ---------- */
+.sidebar {
+  background: var(--sidebar); border-right: 1px solid var(--separator);
+  display: flex; flex-direction: column; min-height: 0;
+  padding-left: max(0px, env(safe-area-inset-left, 0px));
+}
+.side-head { padding: 18px 16px 10px; display: grid; gap: 12px; }
+.app-id { display: flex; align-items: center; gap: 10px; }
+.app-icon { width: 34px; height: 34px; flex: none; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.app-icon svg { width: 100%; height: 100%; display: block; }
+.app-id b { font: 700 15px/1.1 var(--font-display); display: block; }
+.app-id > div { display: grid; gap: 1px; }
+.app-id small { display: block; font-size: 11px; line-height: 1.2; color: var(--label-2); }
+.search-field { position: relative; }
+.search-field svg { position: absolute; left: 8px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%); color: var(--label-2); pointer-events: none; }
+.search-field input {
+  width: 100%; height: 28px; border-radius: 7px; border: 0; background: var(--fill); color: var(--label);
+  padding: 0 44px 0 27px; font: 13px var(--font);
+}
+.search-field input::placeholder { color: var(--label-2); }
+.search-field kbd { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font: 11px var(--font); color: var(--label-3); }
+.nav { overflow-y: auto; padding: 4px 10px 24px; flex: 1; min-height: 0; }
+.nav h4 { font: 700 11px/1 var(--font); color: var(--label-3); margin: 16px 8px 6px; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.nav a {
+  display: flex; align-items: center; gap: 9px; height: 30px; padding: 0 8px; border-radius: 6px;
+  color: var(--label); font-size: 13px; text-decoration: none;
+}
+.nav a svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.nav a:hover { background: var(--fill-2); }
+.nav a[aria-current="page"] { background: var(--selection); font-weight: 600; }
+.nav .none { font-size: 13px; color: var(--label-2); padding: 8px; }
+
+/* ---------- Document pane ---------- */
+.pane { min-width: 0; overflow-y: auto; scroll-padding-top: 64px; position: relative; }
+.toolbar {
+  position: sticky; top: 0; z-index: 5; height: 52px; display: flex; align-items: center; gap: 10px;
+  background: var(--toolbar); backdrop-filter: saturate(1.6) blur(12px); -webkit-backdrop-filter: saturate(1.6) blur(12px);
+  border-bottom: 1px solid var(--separator);
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.toolbar .crumb { font: 600 13px var(--font); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toolbar .crumb span { color: var(--label-2); font-weight: 400; }
+.toolbar .spacer { flex: 1; }
+
+.doc {
+  max-width: 820px; margin: 0 auto;
+  padding-block: 36px 80px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.page { display: grid; gap: 18px; }
+.page > * { min-width: 0; }
+.eyebrow { font: 600 13px var(--font); color: var(--accent); margin: 0; }
+.page h1 { font: 700 34px/1.15 var(--font-display); letter-spacing: -0.02em; margin: -10px 0 0; text-wrap: balance; }
+.lede { font-size: 18px; line-height: 1.5; color: var(--label-2); margin: 0; max-width: 64ch; }
+.page h2 { font: 700 22px/1.25 var(--font-display); letter-spacing: -0.01em; margin: 26px 0 0; text-wrap: balance; }
+.page h3 { font: 600 17px/1.3 var(--font); margin: 10px 0 0; }
+.page p { margin: 0; max-width: 68ch; }
+.page ul.plain, .page ol.plain { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 68ch; }
+
+/* ---------- Push buttons and segmented control ---------- */
+.btn {
+  font: 500 13px/1 var(--font); color: var(--label); background: var(--control);
+  border: 0.5px solid var(--control-border); box-shadow: var(--shadow);
+  height: 26px; padding: 0 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:active { filter: brightness(0.94); }
+.btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+.btn.plain { background: transparent; border-color: transparent; box-shadow: none; color: var(--accent); }
+.btn.icon { width: 30px; padding: 0; justify-content: center; }
+.btn svg { width: 14px; height: 14px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ---------- Inset grouped lists (like System Settings) ---------- */
+.group { background: var(--group); border-radius: 10px; overflow: hidden; }
+.group .row {
+  display: grid; grid-template-columns: minmax(150px, 0.9fr) minmax(0, 1.6fr); gap: 16px; align-items: baseline;
+  padding: 10px 14px; position: relative;
+}
+.group .row + .row::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; height: 1px; background: var(--separator); }
+.group .row code { background: none; padding: 0; font-size: 13px; color: var(--label); overflow-wrap: anywhere; }
+.group .row span { color: var(--label-2); font-size: 14px; }
+.group .row.head { padding-block: 8px; }
+.group .row.head span, .group .row.head b { font: 600 12px var(--font); color: var(--label-2); }
+.group-label { font: 400 12px var(--font); color: var(--label-2); margin: 0 0 -10px 14px; text-transform: none; }
+
+/* ---------- Callouts ---------- */
+.callout { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--accent-tint); }
+.callout svg { width: 18px; height: 18px; color: var(--accent); margin-top: 2px; }
+.callout b { display: block; font-size: 13px; }
+.callout p { font-size: 14px; }
+.callout.warn { background: var(--orange-tint); }
+.callout.warn svg { color: var(--orange); }
+.callout.good { background: var(--green-tint); }
+.callout.good svg { color: var(--green); }
+
+/* ---------- Code blocks ---------- */
+.code { background: var(--code); border-radius: 10px; overflow: hidden; }
+.code-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 0 14px; }
+.code-bar small { font: 600 11px var(--font); color: var(--label-3); }
+.code-bar .btn { height: 22px; font-size: 12px; }
+.code pre { margin: 0; padding: 8px 14px 14px; overflow-x: auto; font: 13px/1.65 var(--mono); tab-size: 2; }
+.code pre code { background: none; padding: 0; font-size: inherit; }
+.t-c { color: var(--label-3); font-style: italic; }
+.t-s { color: var(--green); }
+.t-k { color: var(--purple); font-weight: 500; }
+.t-n { color: var(--orange); }
+.t-f { color: var(--accent); }
+.t-v { color: var(--orange); }
+.t-tag { color: var(--accent); }
+.t-attr { color: var(--purple); }
+
+/* ---------- Playground ---------- */
+.play { border: 1px solid var(--separator); border-radius: 12px; overflow: hidden; display: grid; }
+.play-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 14px; background: var(--group); border-bottom: 1px solid var(--separator); flex-wrap: wrap; }
+.play-head b { font-size: 13px; }
+.play-head .actions { display: flex; gap: 6px; }
+.play-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.play-left { display: grid; grid-template-rows: auto auto 1fr; grid-template-columns: minmax(0, 1fr); min-width: 0; border-right: 1px solid var(--separator); }
+.play-label { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px 0; font: 600 11px var(--font); color: var(--label-3); }
+.play-label span { font-weight: 400; }
+.play-html { background: var(--code); border-bottom: 1px solid var(--separator); }
+.play-html code { background: none; padding: 0; font-size: inherit; }
+.play-html pre { margin: 0; padding: 6px 14px 12px; max-height: 240px; overflow: auto; font: 13px/1.6 var(--mono); tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.play-code {
+  width: 100%; min-height: 150px; resize: vertical; border: 0;
+  background: var(--window); color: var(--label); padding: 12px 14px; font: 13px/1.65 var(--mono); tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden;
+}
+.play-code:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.play-side { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.play-stage { padding: 14px; display: grid; gap: 10px; align-content: start; min-height: 110px; border-bottom: 1px solid var(--separator); }
+.play-stage > * { margin: 0; }
+.play-stage button { font: 500 13px var(--font); color: var(--label); background: var(--control); border: 0.5px solid var(--control-border); box-shadow: var(--shadow); border-radius: 6px; padding: 4px 12px; cursor: pointer; justify-self: start; }
+.play-stage input { font: 13px var(--font); color: var(--label); background: var(--window); border: 1px solid var(--separator); border-radius: 6px; padding: 5px 8px; width: 100%; }
+.play-stage input[type=radio], .play-stage input[type=checkbox] { width: auto; padding: 0; margin: 0; accent-color: var(--accent); }
+.play-stage label:has(> input[type=radio], > input[type=checkbox]) { display: flex; align-items: center; gap: 8px; }
+.play-stage fieldset { border: 1px solid var(--separator); border-radius: 8px; padding: 8px 12px 10px; margin: 0; display: grid; gap: 6px; }
+.play-stage legend { padding: 0 4px; font-weight: 600; }
+.play-stage ul { margin: 0; padding-left: 18px; }
+.play-stage li { padding: 2px 0; }
+.play-stage h3 { font: 600 20px var(--font-display); margin: 0; }
+.play-out { list-style: none; margin: 0; padding: 10px 14px; font: 12px/1.55 var(--mono); display: grid; gap: 6px; align-content: start; background: var(--group); min-height: 64px; overflow: auto; }
+.play-out li { overflow-wrap: anywhere; }
+.play-out .label { color: var(--label-3); font-family: var(--font); font-size: 11px; font-weight: 600; }
+.play-out .warn, .play-out .error { color: var(--orange); }
+.play-out .error { color: var(--red); }
+.play-out .hint { display: block; color: var(--label); }
+.play-out .hint::before { content: "→ "; color: var(--accent); }
+.play-stage .nyx-error { color: var(--red); font-size: 12px; }
+.play-stage textarea { font: 14px var(--font); color: var(--label); background: var(--window); padding: 6px 8px; border: 1px solid var(--separator); border-radius: 6px; width: 100%; }
+.play-stage select { font: 14px var(--font); padding: 4px; justify-self: start; }
+.play-stage form { display: grid; gap: 8px; }
+.play-stage form.row-btns { display: flex; }
+.play-stage .row-btns input { flex: 1; width: auto; }
+.play-stage #v-bar { background: #cfe3ff; }
+.play-stage #m-basket { list-style: none; padding: 0; display: grid; gap: 6px; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.demo-card { padding: 12px; border-radius: 8px; background: var(--fill-2); transition: background .2s, color .2s; }
+/* Classes used by the Chapter 4 examples */
+.v-done { text-decoration: line-through; color: var(--label-3); }
+.v-highlight { background: #fff3b0; }
+.v-big { font-size: 22px; font-weight: 600; }
+.v-selected { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
+.v-q { cursor: pointer; font-weight: 600; }
+.v-q.v-open { color: var(--accent); }
+/* Chapter 7 examples */
+.a-question { cursor: pointer; font-weight: 600; }
+/* Chapter 16 examples */
+.er-red { color: var(--red); }
+.er-yellow { color: #a05a00; }
+.er-blue { color: var(--accent); }
+.er-console { background: #fbfbfd; border: 1px solid var(--separator); border-radius: 10px; padding: 10px 0; font: 13px/1.6 var(--mono); overflow-x: auto; }
+.er-console .er-line { margin: 0; padding: 2px 14px; white-space: pre; max-width: none; }
+.er-line.warn { background: #fffbe6; color: #7a4d00; border-block: 1px solid #f5e6a8; }
+.er-line.hint { color: #7a4d00; background: #fffbe6; }
+.er-log { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 4px; font: 13px/1.5 var(--mono); }
+.er-log li { padding: 4px 8px; border-radius: 6px; background: var(--group); }
+.er-log li.warn { background: #fffbe6; color: #7a4d00; }
+.er-log li.error { background: #fff0f0; color: var(--red); }
+/* Chapter 15 examples */
+.he-banner { padding: 8px 12px; border-radius: 8px; background: #fff4e5; color: #8a4b00; font-weight: 600; margin: 0 0 8px; }
+.he-scroller { height: 170px; overflow-y: auto; border: 1px solid var(--separator); border-radius: 10px; padding: 10px 12px 60px; display: grid; gap: 70px; align-content: start; }
+.he-card { padding: 12px 14px; border-radius: 10px; background: var(--accent-tint); opacity: 0.15; transform: translateY(12px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.he-card.he-shown { opacity: 1; transform: none; }
+.he-word { border: 1px solid var(--separator); border-radius: 12px; padding: 14px 16px; background: var(--window); }
+.he-word h3 { margin: 0 0 4px; font-size: 22px; }
+/* Chapter 12 examples */
+.st-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; border-radius: 10px; background: var(--accent-tint); }
+.st-bar { height: 10px; border-radius: 5px; background: var(--group); overflow: hidden; margin: 6px 0; }
+.st-bar div { height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
+.st-tasks li { cursor: pointer; padding: 2px 0; }
+.st-tasks li.done { text-decoration: line-through; color: var(--label-2); }
+/* Chapter 11 examples */
+.fm-receipt { border: 1px solid var(--separator); border-radius: 10px; padding: 12px 16px; background: var(--window); }
+.fm-receipt h3 { margin: 0 0 4px; }
+.fm-receipt ul { padding-left: 18px; }
+.fm-sum { font-size: 18px; }
+/* Chapter 10 examples */
+.t-note { color: var(--green); font-weight: 600; }
+.t-big { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.t-question { font-weight: 600; }
+.t-pad { display: grid; place-items: center; height: 120px; border: 1.5px dashed var(--separator); border-radius: 10px; color: var(--label-2); touch-action: none; user-select: none; }
+/* Menus used by the Chapter 5 examples */
+.play-stage ul.e-menu { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.e-menu li { padding: 4px 12px; border-radius: 6px; background: var(--fill-2); cursor: pointer; }
+.e-menu li.active { color: #fff; background: var(--accent); }
+.e-menu a { color: inherit; text-decoration: none; }
+.ball { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); }
+.tree-figure { background: var(--group); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.tree-figure svg { display: block; width: 100%; min-width: 460px; height: auto; }
+figure.tree-figure { margin: 0; display: grid; gap: 10px; }
+figure.tree-figure figcaption { max-width: 68ch; }
+
+/* ---------- Prev / next ---------- */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 36px; }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--group); text-decoration: none; color: var(--label); }
+.pager a small { font-size: 12px; color: var(--label-2); }
+.pager a b { font-weight: 600; color: var(--accent); }
+.pager a.next { text-align: right; grid-column: 2; }
+.site-foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--separator); font-size: 12px; color: var(--label-2); }
+
+/* ---------- Chapter pieces (beginner lessons) ---------- */
+.toc { background: var(--group); border-radius: 10px; padding: 12px 16px 14px; }
+.toc-title { font: 600 13px var(--font); color: var(--label-2); margin: 0 0 6px !important; }
+.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; font-size: 14px; }
+.toc li { padding: 2px 0; break-inside: avoid; }
+.toc button, button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-align: left; }
+.toc button:hover, button.link:hover { text-decoration: underline; }
+.compare-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.compare-2 > div { min-width: 0; display: grid; gap: 6px; align-content: start; }
+.mini-label { font: 600 12px var(--font); color: var(--label-2); }
+.mini-label.bad { color: var(--red); }
+.mini-label.good { color: var(--green); }
+.small-note, .hint-line { font-size: 14px; color: var(--label-2); }
+.syntax { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; background: var(--code); border-radius: 10px; padding: 18px 12px; }
+.syn-part { display: grid; justify-items: center; gap: 6px; }
+.syn-part code { font-size: 19px; background: var(--window); border: 1px solid var(--separator); padding: 6px 10px; border-radius: 6px; }
+.syn-part small { font-size: 12px; color: var(--label-2); }
+.explain { list-style: none; margin: 0; padding: 0; background: var(--group); border-radius: 10px; counter-reset: step; }
+.explain li { counter-increment: step; position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 10px 14px; }
+.explain li::before { content: counter(step); grid-row: span 2; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font: 600 11px/20px var(--font); text-align: center; margin-top: 1px; }
+.explain li + li::after { content: ""; position: absolute; top: 0; left: 46px; right: 0; height: 1px; background: var(--separator); }
+.explain code { background: none; padding: 0; font-size: 13px; overflow-wrap: anywhere; }
+.explain span { color: var(--label-2); font-size: 14px; }
+kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); border-bottom-width: 1.5px; border-radius: 4px; padding: 2px 6px; background: var(--control); box-shadow: var(--shadow); }
+.group.keypoints .row { grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; }
+.group.keypoints svg { width: 18px; height: 18px; color: var(--green); margin-top: 2px; }
+.group.keypoints .row + .row::before { left: 42px; }
+.group.keypoints span { color: var(--label); }
+.exercise { border: 1px solid var(--separator); border-radius: 12px; padding: 16px; display: grid; gap: 16px; }
+.ex-q { display: grid; gap: 6px; }
+.ex-code { margin: 0; background: var(--code); border-radius: 8px; padding: 10px 12px; font: 13px/2 var(--mono); overflow-x: auto; white-space: pre; }
+.ex-code input { font: inherit; line-height: 1; height: 24px; border: 1px solid var(--control-border); border-radius: 5px; background: var(--window); color: var(--label); padding: 0 5px; }
+.ex-code input.right { border-color: var(--green); background: var(--green-tint); }
+.ex-code input.wrong { border-color: var(--red); }
+.ex-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ex-result { font-size: 14px; color: var(--label-2); }
+
+/* ---------- Phone ---------- */
+.scrim { display: none; }
+/* On wide screens, Try it boxes grow past the text column so code lines fit without wrapping */
+@media (min-width: 1360px) { .play { margin-inline: -110px; } }
+@media (max-width: 820px) {
+  .app, .app.collapsed { grid-template-columns: minmax(0, 1fr); }
+  .app.collapsed .sidebar { display: flex; }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 20; transform: translateX(-102%);
+    transition: transform .25s ease; box-shadow: 0 0 40px rgba(0,0,0,.25);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .sidebar.open { transform: none; }
+  .scrim.open { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 15; }
+  .play-body { grid-template-columns: minmax(0, 1fr); }
+  .play-left { border-right: 0; border-bottom: 1px solid var(--separator); }
+  .play-code { min-height: 140px; }
+  .group .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .group .row.head { display: none; }
+  .page h1 { font-size: 28px; }
+  .compare-2 { grid-template-columns: minmax(0, 1fr); }
+  .toc ol { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-start" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 5.2v5.6L11 8z" fill="currentColor"/></symbol>
+    <symbol id="i-select" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-change" viewBox="0 0 16 16"><path d="M10.8 2.2l3 3-8.3 8.3-3.6.6.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.3 3.7l3 3" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-style" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></symbol>
+    <symbol id="i-events" viewBox="0 0 16 16"><path d="M4 2l8.5 6.2-3.9.6 2.2 4.3-1.7.9-2.2-4.3L4 12.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-traverse" viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 4.6L4 11.3M9 4.6l3 6.7" stroke="currentColor" stroke-width="1.3"/></symbol>
+    <symbol id="i-animate" viewBox="0 0 16 16"><path d="M1.5 12.5C5 12.5 5 3.5 9 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1.5 2"/><circle cx="12" cy="3.5" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="i-ajax" viewBox="0 0 16 16"><path d="M5 13V3M2.5 5.5L5 3l2.5 2.5M11 3v10M8.5 10.5L11 13l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wp" viewBox="0 0 16 16"><path d="M5.5 1.5v3M10.5 1.5v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M3.5 4.5h9v2.5a4.5 4.5 0 0 1-9 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 11.5V15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-time" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5V8l2.5 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-format" viewBox="0 0 16 16"><path d="M6 2L4.5 14M11.5 2L10 14M2.5 5.5h11M2 10.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-state" viewBox="0 0 16 16"><rect x="1.8" y="2.5" width="12.4" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.8 6.5v6a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-6M6.3 9h3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="i-forms" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-helpers" viewBox="0 0 16 16"><path d="M9.2 1.5L3.5 9h4l-1 5.5L12.5 7h-4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mistakes" viewBox="0 0 16 16"><path d="M2 3.5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 14 3.5v6a1.5 1.5 0 0 1-1.5 1.5H7l-3 3v-3h-.5A1.5 1.5 0 0 1 2 9.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 4.5v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="9" r=".8" fill="currentColor"/></symbol>
+    <symbol id="i-jquery" viewBox="0 0 16 16"><path d="M2 5h11M10.5 2.5L13 5l-2.5 2.5M14 11H3M5.5 8.5L3 11l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor" opacity=".18"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="4.7" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.8l6.6 11.7H1.4z" fill="currentColor" opacity=".18"/><path d="M8 1.8l6.6 11.7H1.4z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor" opacity=".18"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-left" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 2.5v11" stroke="currentColor" stroke-width="1.3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Topics">
+    <div class="side-head">
+      <div class="app-id">
+        <div class="app-icon"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#007aff"/><g fill="#ffffff"><path transform="translate(24.14 77.07) scale(0.1301 -0.1301)" d="M43 373Q74 385 95 373Q116 361 115 321Q113 313 106 289Q99 265 90 235Q80 208 64 168Q48 128 24 86Q38 108 52 135Q66 162 82 191Q111 243 141.5 296Q172 349 200 382Q224 410 255 410Q270 410 282 400Q294 390 301.5 374.5Q309 359 311 340.5Q313 322 308 304Q300 278 288.5 251Q277 224 264 195Q250 166 238 136.5Q226 107 218 75Q216 66 224 71Q232 76 243 86.5Q254 97 264 107.5Q274 118 276 120Q312 160 348 209.5Q384 259 408 299L410 302Q414 310 425.5 313Q437 316 449 313Q457 306 459 302Q461 298 459 293Q448 274 432 250Q416 226 397.5 200.5Q379 175 358.5 149.5Q338 124 318 102Q308 91 293 76Q278 61 259.5 47Q241 33 219.5 23Q198 13 176 13Q148 13 133 27H134Q123 36 120.5 47.5Q118 59 120 73Q123 98 136 133.5Q149 169 166 207Q177 236 188 264Q199 292 206 316Q188 287 165.5 247Q143 207 122 166Q105 133 88.5 104Q72 75 59 54Q44 31 23.5 18.5Q3 6 -17 6Q-36 6 -45.5 15Q-55 24 -59 37Q-63 50 -62.5 65.5Q-62 81 -60 94Q-55 126 -45.5 158Q-36 190 -25 221Q-17 245 -9 269.5Q-1 294 3 318Q6 332 12.5 347.5Q19 363 43 373Z"/></g></svg></div>
+        <div><b>Nyx</b><small>Documentation · v0.2</small></div>
+      </div>
+      <label class="search-field">
+        <svg><use href="#i-search"/></svg>
+        <input id="nav-search" type="search" placeholder="Search" aria-label="Search topics" autocomplete="off">
+        <kbd id="search-kbd">Ctrl K</kbd>
+      </label>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="pane" id="pane">
+    <div class="toolbar">
+      <button class="btn icon menu-btn" id="menu-btn" type="button" aria-label="Show or hide the sidebar" aria-controls="sidebar" aria-expanded="true"><svg><use href="#i-menu"/></svg></button>
+      <div class="crumb" id="crumb">Nyx</div>
+      <div class="spacer"></div>
+      <button class="btn icon" id="prev-btn" type="button" aria-label="Previous topic"><svg><use href="#i-left"/></svg></button>
+      <button class="btn icon" id="next-btn" type="button" aria-label="Next topic"><svg><use href="#i-right"/></svg></button>
+    </div>
+
+    <div class="doc" id="doc">
+
+<!-- =============================== START =============================== -->
+<article class="page" data-page="jquery" data-title="Coming from jQuery" data-group="Reference" data-icon="jquery" data-keys="jquery migrate migration convert compare $ ajax getjson get post ready val each this delay serialize callback done fail deferred noconflict wordpress">
+  <p class="eyebrow">Chapter 17 · Reference</p>
+  <h1>Coming from jQuery</h1>
+  <p class="lede">Many tutorials, WordPress themes and older websites use <b>jQuery</b>, the library Nyx was inspired by. This chapter shows how jQuery code maps to Nyx, what Nyx does differently on purpose, and how to convert jQuery code you find, step by step.</p>
+
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="jq-same">Same ideas, its own style</button></li>
+      <li><button type="button" data-goto="jq-table">jQuery and Nyx, side by side</button></li>
+      <li><button type="button" data-goto="jq-this">Event handlers: no more $(this)</button></li>
+      <li><button type="button" data-goto="jq-each">.each(): the order is swapped</button></li>
+      <li><button type="button" data-goto="jq-anim">Animation: real times and .done()</button></li>
+      <li><button type="button" data-goto="jq-ajax">AJAX: await instead of callbacks</button></li>
+      <li><button type="button" data-goto="jq-habits">Nyx spots jQuery habits</button></li>
+      <li><button type="button" data-goto="jq-convert">Converting code, step by step</button></li>
+      <li><button type="button" data-goto="jq-out">What Nyx leaves out</button></li>
+      <li><button type="button" data-goto="jq-extra">What Nyx adds</button></li>
+      <li><button type="button" data-goto="jq-both">jQuery and Nyx on the same page</button></li>
+      <li><button type="button" data-goto="jq-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- Same ---------- -->
+  <h2 id="jq-same">Same ideas, its own style</h2>
+  <p>If you know jQuery, you already know how Nyx thinks: find elements, change them, react to events, animate, talk to servers. Here's the same small feature in both:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$(function () {
+  $(".like").on("click", function () {
+    $(this).addClass("liked");
+    $(this).find(".count").text("1");
+    $("#note").fadeIn(400).delay(2000).fadeOut();
+  });
+});</code></pre></div></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx(() =&gt; {
+  nyx(".like").on("click", (event, like) =&gt; {
+    like.addClass("liked");
+    like.find(".count").text("1");
+    nyx("#note").fadeIn("400ms").wait("2 seconds").fadeOut();
+  });
+});</code></pre></div></div>
+  </div>
+  <p>Most lines are nearly the same. The differences are on purpose, to make code easier to read and mistakes easier to find:</p>
+  <ul class="plain">
+    <li><b>The name is <code>nyx</code></b>, not <code>$</code>, so it never clashes with jQuery.</li>
+    <li><b>Times are words</b>: <code>"2 seconds"</code> instead of <code>2000</code>.</li>
+    <li><b>Event handlers get the element ready to use</b>: <code>like.addClass()</code> instead of <code>$(this).addClass()</code>.</li>
+    <li><b>Requests use <code>await</code></b> and give you the data directly.</li>
+    <li><b>Nyx explains mistakes.</b> jQuery stays silent when a selector matches nothing.</li>
+  </ul>
+
+  <!-- ---------- Table ---------- -->
+  <h2 id="jq-table">jQuery and Nyx, side by side</h2>
+  <p>Find the jQuery you know on the left, and its Nyx version on the right. Each group links to its chapter.</p>
+
+  <h3>Starting and finding (<a href="../">Getting started</a>, <a href="../finding-elements/">Finding elements</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><b><code>$(document).ready(fn)</code>, <code>$(fn)</code></b><span><code>nyx(fn)</code></span></div>
+    <div class="row"><code>$("#menu")</code><span><code>nyx("#menu")</code></span></div>
+    <div class="row"><code>$("li").length</code><span><code>nyx("li").count()</code></span></div>
+    <div class="row"><code>if ($("#x").length)</code><span><code>if (nyx("#x").exists())</code></span></div>
+    <div class="row"><b><code>$("li").first()</code>, <code>.last()</code>, <code>.eq(2)</code></b><span>The same: <code>.first()</code>, <code>.last()</code>, <code>.eq(2)</code></span></div>
+    <div class="row"><b><code>$("li")[0]</code>, <code>.get(0)</code></b><span><code>.get()</code>, or <code>.get(0)</code></span></div>
+    <div class="row"><code>.each(function (i, el) { })</code><span><code>.each((item, i) =&gt; { })</code>: the order is swapped (see below).</span></div>
+  </div>
+
+  <h3>Changing content (<a href="../changing-content/">Changing content</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><b><code>.text()</code>, <code>.html()</code></b><span>The same: <code>.text()</code>, <code>.html()</code></span></div>
+    <div class="row"><code>.val()</code><span><code>.value()</code></span></div>
+    <div class="row"><b><code>.attr()</code>, <code>.prop()</code>, <code>.data()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.append()</code>, <code>.prepend()</code>, <code>.before()</code>, <code>.after()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.remove()</code>, <code>.empty()</code>, <code>.clone()</code>, <code>.replaceWith()</code></b><span>The same</span></div>
+    <div class="row"><code>$("&lt;li&gt;").text(name)</code><span><code>nyx.create("li", { text: name })</code>, which is always safe</span></div>
+    <div class="row"><code>$("#f").serialize()</code><span><code>nyx("#f").formData()</code>, an object instead of text</span></div>
+  </div>
+
+  <h3>Styles and visibility (<a href="../styles-and-visibility/">Styles and visibility</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><b><code>.css()</code>, <code>.addClass()</code>, <code>.removeClass()</code>, <code>.toggleClass()</code>, <code>.hasClass()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.show()</code>, <code>.hide()</code>, <code>.toggle()</code></b><span>The same, but always instant. For a speed, use <code>.fadeIn()</code> or <code>.slideDown()</code>.</span></div>
+    <div class="row"><b><code>.width()</code>, <code>.height()</code>, <code>.offset()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.innerWidth()</code>, <code>.outerWidth()</code></b><span><code>.width()</code>, which measures the whole element</span></div>
+    <div class="row"><code>.position()</code><span><code>.offset()</code></span></div>
+  </div>
+
+  <h3>Events (<a href="../events/">Events</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><code>.on("click", function (e) { $(this) })</code><span><code>.on("click", (event, item) =&gt; { item })</code></span></div>
+    <div class="row"><code>.on("click", "li", fn)</code><span>The same: <code>.on("click", "li", (event, li) =&gt; { })</code></span></div>
+    <div class="row"><code>.click(fn)</code><span><code>.on("click", fn)</code> (<code>.click(fn)</code> works too)</span></div>
+    <div class="row"><code>.one()</code><span><code>.once()</code></span></div>
+    <div class="row"><b><code>.off()</code>, <code>.trigger()</code>, <code>.hover()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.bind()</code>, <code>.live()</code>, <code>.delegate()</code></b><span><code>.on()</code></span></div>
+    <div class="row"><code>.keydown(e =&gt; { if (e.key === "Enter") ... })</code><span><code>.key("Enter", fn)</code></span></div>
+  </div>
+
+  <h3>Moving around (<a href="../moving-around/">Moving around</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><b><code>.parent()</code>, <code>.parents()</code>, <code>.closest()</code>, <code>.children()</code>, <code>.siblings()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.next()</code>, <code>.prev()</code>, <code>.find()</code>, <code>.filter()</code>, <code>.not()</code>, <code>.has()</code>, <code>.is()</code></b><span>The same</span></div>
+    <div class="row"><b><code>.end()</code>, <code>.addBack()</code></b><span>Keep the first list in a variable instead</span></div>
+  </div>
+
+  <h3>Animation (<a href="../animation/">Animation</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><code>.fadeOut(400)</code><span><code>.fadeOut("400ms")</code></span></div>
+    <div class="row"><code>.fadeOut("slow")</code><span><code>.fadeOut("600ms")</code>. jQuery's "fast" is <code>"200ms"</code>.</span></div>
+    <div class="row"><code>.fadeOut(400, fn)</code><span><code>.fadeOut("400ms").done(fn)</code></span></div>
+    <div class="row"><code>.delay(1000)</code><span><code>.wait("1 second")</code></span></div>
+    <div class="row"><code>.animate({ left: 100 }, 400)</code><span><code>.animate({ left: "100px" }, "400ms")</code></span></div>
+    <div class="row"><code>.promise().done(fn)</code><span><code>.done(fn)</code></span></div>
+    <div class="row"><code>.stop()</code><span>The same: <code>.stop()</code></span></div>
+  </div>
+
+  <h3>AJAX (<a href="../servers-and-ajax/">Servers and AJAX</a>)</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx</span></div>
+    <div class="row"><b><code>$.get(url, fn)</code>, <code>$.getJSON(url, fn)</code></b><span><code>const data = await nyx.get(url);</code></span></div>
+    <div class="row"><code>$.post(url, data, fn)</code><span><code>await nyx.post(url, data, { as: "form" })</code> (see below)</span></div>
+    <div class="row"><code>$.ajax({ url, type, data })</code><span><code>await nyx.request({ url, method, data })</code></span></div>
+    <div class="row"><code>.done(fn).fail(fn)</code><span><code>try { await ... } catch (error) { }</code></span></div>
+    <div class="row"><code>$("#box").load("page.html #part")</code><span>The same: <code>nyx("#box").load("page.html #part")</code></span></div>
+    <div class="row"><b><code>$.ajax({ url: ajaxurl, data: { action } })</code> in WordPress</b><span><code>await nyx.wp.ajax("action", data)</code>, nonce included</span></div>
+  </div>
+
+  <h3>Helpers</h3>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Nyx, or plain JavaScript</span></div>
+    <div class="row"><code>setTimeout(fn, 2000)</code><span><code>nyx.after("2 seconds", fn)</code></span></div>
+    <div class="row"><code>$.each(list, fn)</code><span><code>list.forEach((item) =&gt; { })</code></span></div>
+    <div class="row"><code>$.extend(a, b)</code><span><code>Object.assign(a, b)</code></span></div>
+    <div class="row"><code>$.trim(text)</code><span><code>text.trim()</code></span></div>
+    <div class="row"><code>$.isArray(x)</code><span><code>Array.isArray(x)</code></span></div>
+    <div class="row"><code>$.parseJSON(text)</code><span><code>JSON.parse(text)</code></span></div>
+    <div class="row"><code>jQuery.noConflict()</code><span>Not needed: Nyx never uses <code>$</code></span></div>
+  </div>
+
+  <!-- ---------- This ---------- -->
+  <h2 id="jq-this">Event handlers: no more $(this)</h2>
+  <p>In jQuery, the clicked element is <code>this</code>, and you wrap it as <code>$(this)</code> before using it. Nyx gives your function the element <b>already wrapped</b>, as its second value:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$(".tab").on("click", function (e) {
+  $(this).addClass("active");
+});</code></pre></div>
+      <p class="small-note">Needs <code>function</code>, because arrow functions have no <code>this</code> of their own.</p></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx(".tab").on("click", (event, tab) =&gt; {
+  tab.addClass("active");
+});</code></pre></div>
+      <p class="small-note">Works with arrow functions. Name it after what it is: <code>tab</code>, <code>button</code>, <code>card</code>.</p></div>
+  </div>
+  <p class="hint-line"><code>this</code> still works inside a <code>function () { }</code>, as the plain element, so converted code doesn't break straight away. But <code>(event, item)</code> is clearer.</p>
+
+  <!-- ---------- Each ---------- -->
+  <h2 id="jq-each">.each(): the order is swapped</h2>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>The one that catches everyone</b><p>jQuery's <code>.each()</code> gives you the <b>position first</b>, then the element: <code>function (i, el)</code>. Nyx gives you the <b>item first</b>, already wrapped, then the position: <code>(item, i)</code>. The item is what you need most often, so it comes first.</p></div></div>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$("li").each(function (i, el) {
+  $(el).text((i + 1) + ". " + $(el).text());
+});</code></pre></div></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx("li").each((item, i) =&gt; {
+  item.text((i + 1) + ". " + item.text());
+});</code></pre></div></div>
+  </div>
+
+  <!-- ---------- Anim ---------- -->
+  <h2 id="jq-anim">Animation: real times and .done()</h2>
+  <p>jQuery takes speeds like <code>400</code>, <code>"slow"</code> and <code>"fast"</code>, and a function to run afterwards. Nyx takes times written in words, and <code>.done()</code> for what comes next:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$("#box").fadeOut("slow", function () {
+  $("#msg").show();
+});</code></pre></div></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx("#box").fadeOut("600ms").done(() =&gt; {
+  nyx("#msg").show();
+});</code></pre></div></div>
+  </div>
+  <p>And <code>.show()</code>, <code>.hide()</code> and <code>.toggle()</code> are always instant in Nyx. They don't take a speed: if you want movement, say which kind with <code>.fadeIn()</code> or <code>.slideDown()</code>. This keeps every method doing one thing.</p>
+
+  <!-- ---------- AJAX ---------- -->
+  <h2 id="jq-ajax">AJAX: await instead of callbacks</h2>
+  <p>jQuery passes the server's answer to functions you give it. Nyx gives you the answer with <code>await</code>, so code reads from top to bottom, and errors are caught with <code>try</code> / <code>catch</code>:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">jQuery</p>
+      <div class="code"><pre><code>$.getJSON("/api/students")
+  .done(function (students) {
+    showList(students);
+  })
+  .fail(function () {
+    alert("Couldn't load");
+  });</code></pre></div></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>try {
+  const students = await nyx.get("/api/students");
+  showList(students);
+} catch (error) {
+  nyx.toast(error.message, "error");
+}</code></pre></div></div>
+  </div>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Sending to PHP? Add { as: "form" }</b><p><code>$.post()</code> sends data the way an HTML form does, which PHP reads as <code>$_POST</code>. <code>nyx.post()</code> sends JSON, which modern servers prefer, but which <code>$_POST</code> can't see. When converting code that talks to PHP, add <code>{ as: "form" }</code>: <code>nyx.post("save.php", data, { as: "form" })</code>. In WordPress, <code>nyx.wp.ajax()</code> does this for you.</p></div></div>
+
+  <!-- ---------- Habits ---------- -->
+  <h2 id="jq-habits">Nyx spots jQuery habits</h2>
+  <p>Old habits are hard to break, so Nyx watches for jQuery code and tells you the Nyx way, once each. The old names still do their job, so your page doesn't break while you learn. Run this jQuery-flavoured code and read the Output:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="jq-name" value="Asha" aria-label="Name"><p id="jq-box">Hello</p></div>
+    <textarea>const name = nyx("#jq-name").val();
+print("Name: " + name);
+
+nyx("#jq-box").fadeOut("slow").delay(1000).fadeIn("fast");
+
+print("Items: " + nyx("#jq-box").size());
+
+nyx("#jq-box").fadeOut(400, () => print("Faded"));</textarea>
+  </div>
+  <p>Nyx also explains the errors jQuery habits cause when jQuery isn't on the page:</p>
+  <div class="group">
+    <div class="row head"><b>JavaScript says</b><span>Nyx adds</span></div>
+    <div class="row"><code>$ is not defined</code><span>$ is jQuery's name, and jQuery isn't on this page. Write <code>nyx("#menu")</code> instead of <code>$("#menu")</code>.</span></div>
+    <div class="row"><code>nyx.get(...).done is not a function</code><span>.done() on a request is jQuery's style. Use <code>await</code> with <code>try</code> / <code>catch</code>.</span></div>
+  </div>
+
+  <!-- ---------- Convert ---------- -->
+  <h2 id="jq-convert">Converting code, step by step</h2>
+  <p>Here's a typical jQuery snippet from a tutorial, an FAQ where clicking a question shows its answer:</p>
+  <div class="code"><pre><code>$(document).ready(function () {
+  $(".question").click(function () {
+    $(this).next(".answer").slideToggle(300);
+    $(this).toggleClass("open");
+  });
+});</code></pre></div>
+  <ol class="explain">
+    <li><b>Replace the ready wrapper</b><span><code>$(document).ready(function () { ... })</code> becomes <code>nyx(() =&gt; { ... })</code>.</span></li>
+    <li><b>Replace <code>$(</code> with <code>nyx(</code></b><span><code>$(".question")</code> becomes <code>nyx(".question")</code>.</span></li>
+    <li><b>Use .on() and the wrapped element</b><span><code>.click(function () { $(this) ... })</code> becomes <code>.on("click", (event, question) =&gt; { question ... })</code>.</span></li>
+    <li><b>Write times in words</b><span><code>slideToggle(300)</code> becomes <code>slideToggle("300ms")</code>.</span></li>
+    <li><b>Run it, and read the console</b><span>Nyx tells you about anything it doesn't recognise.</span></li>
+  </ol>
+  <div class="play" data-play>
+    <div class="play-stage"><p class="jq-question">How do I join the library?</p><p class="answer" hidden>Bring your ID card to the front desk.</p><p class="jq-question">Can I borrow e-books?</p><p class="answer" hidden>Yes, up to three at a time.</p></div>
+    <textarea>nyx(() => {
+  nyx(".jq-question").on("click", (event, question) => {
+    question.next(".answer").slideToggle("300ms");
+    question.toggleClass("open");
+  });
+});</textarea>
+  </div>
+
+  <!-- ---------- Out ---------- -->
+  <h2 id="jq-out">What Nyx leaves out</h2>
+  <p>Nyx is smaller than jQuery on purpose, so there's less to learn. These parts of jQuery have no Nyx version, because modern JavaScript already does them well:</p>
+  <div class="group">
+    <div class="row head"><b>jQuery</b><span>Use instead</span></div>
+    <div class="row"><b><code>$.Deferred()</code>, <code>$.when()</code></b><span>Promises with <code>await</code>, or <code>Promise.all([...])</code> to wait for several things.</span></div>
+    <div class="row"><b><code>$.each()</code>, <code>$.map()</code>, <code>$.grep()</code></b><span>A list's own <code>.forEach()</code>, <code>.map()</code> and <code>.filter()</code>.</span></div>
+    <div class="row"><b><code>.queue()</code>, <code>.dequeue()</code></b><span>Nyx chains animations for you: <code>.fadeOut().wait("1 second").fadeIn()</code>.</span></div>
+    <div class="row"><b>Event names like <code>"click.menu"</code></b><span>Keep the function in a variable and remove it with <code>.off("click", fn)</code>.</span></div>
+    <div class="row"><b>jQuery plugins</b><span>They need jQuery. Keep jQuery for them; Nyx works alongside it.</span></div>
+  </div>
+
+  <!-- ---------- Extra ---------- -->
+  <h2 id="jq-extra">What Nyx adds</h2>
+  <p>Nyx also has tools jQuery doesn't, for things real websites need every day:</p>
+  <div class="group">
+    <div class="row head"><b>Nyx</b><span>What it does</span></div>
+    <div class="row"><b>Friendly errors</b><span>Explains mistakes, with the file and line. <a href="../fixing-mistakes/">Finding and fixing mistakes</a></span></div>
+    <div class="row"><b><code>.pick()</code>, <code>.picker()</code>, <code>.markCurrent()</code></b><span>The "active" item in menus and tabs. <a href="../events/">Events</a></span></div>
+    <div class="row"><b><code>.busy()</code>, <code>{ latest }</code>, <code>{ retry }</code></b><span>Safer requests. <a href="../servers-and-ajax/">Servers and AJAX</a></span></div>
+    <div class="row"><code>nyx.wp</code><span>WordPress AJAX and REST, with nonces. <a href="../using-wordpress/">Using Nyx in WordPress</a></span></div>
+    <div class="row"><b><code>nyx.after()</code>, <code>nyx.every()</code>, <code>nyx.countdown()</code></b><span>Timers in words. <a href="../timers-and-delays/">Timers and delays</a></span></div>
+    <div class="row"><b><code>nyx.money()</code>, <code>nyx.date()</code>, <code>nyx.ago()</code>, <code>nyx.plural()</code></b><span>Formatting for every country. <a href="../formatting/">Formatting</a></span></div>
+    <div class="row"><b><code>nyx.remember()</code>, <code>nyx.state()</code></b><span>Saving data, and state with undo. <a href="../saving-data-and-state/">Saving data and smart state</a></span></div>
+    <div class="row"><code>nyx.check()</code><span>Form checking with short rules. <a href="../form-validation/">Checking forms</a></span></div>
+    <div class="row"><code>nyx.search()</code><span>Search that forgives typos. <a href="../searching-lists/">Searching lists</a></span></div>
+    <div class="row"><b><code>nyx.toast()</code>, <code>nyx.copy()</code>, <code>nyx.shortcut()</code>, <code>nyx.chart()</code></b><span>Everyday helpers. <a href="../everyday-helpers/">Everyday helpers</a></span></div>
+  </div>
+
+  <!-- ---------- Both ---------- -->
+  <h2 id="jq-both">jQuery and Nyx on the same page</h2>
+  <p>You don't have to convert everything at once. Nyx never touches <code>$</code> or <code>jQuery</code>, so both can be loaded on the same page, which is common in WordPress, where many themes and plugins need jQuery. Write new code with Nyx and convert old code when you have time.</p>
+  <div class="code" data-lang="html"><pre><code>&lt;script src="jquery.min.js"&gt;&lt;/script&gt;
+&lt;script src="nyx.js"&gt;&lt;/script&gt;
+&lt;script src="old-slider.js"&gt;&lt;/script&gt;   &lt;!-- still uses $ --&gt;
+&lt;script src="site.js"&gt;&lt;/script&gt;         &lt;!-- your new Nyx code --&gt;</code></pre></div>
+  <p class="hint-line">If something else on the page already uses the name <code>nyx</code>, write <code>const N = nyx.noConflict();</code> and use <code>N(...)</code> instead.</p>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="jq-exercise">Exercise</h2>
+  <p>Convert each line of jQuery to Nyx. Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. <code>$("#menu").hide();</code></p>
+      <pre class="ex-code"><input aria-label="Answer 1" data-answer="nyx">("#menu").hide();</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. <code>const name = $("#name").val();</code></p>
+      <pre class="ex-code">const name = nyx("#name").<input aria-label="Answer 2" data-answer="value">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. <code>$(".tab").on("click", function () { $(this).addClass("active"); });</code></p>
+      <pre class="ex-code">nyx(".tab").on("click", (event, <input aria-label="Answer 3" data-answer="tab">) => { tab.addClass("active"); });</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. <code>$("#note").fadeIn().delay(2000).fadeOut();</code></p>
+      <pre class="ex-code">nyx("#note").fadeIn().<input aria-label="Answer 4" data-answer="wait">("2 seconds").fadeOut();</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. <code>$("#box").fadeOut(400, showNext);</code></p>
+      <pre class="ex-code">nyx("#box").fadeOut("400ms").<input aria-label="Answer 5" data-answer="done">(showNext);</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. <code>$.getJSON("/api/posts", function (posts) { ... });</code></p>
+      <pre class="ex-code">const posts = <input aria-label="Answer 6" data-answer="await"> nyx.get("/api/posts");</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. <code>$("li").each(function (i, el) { ... });</code></p>
+      <pre class="ex-code">nyx("li").each((<input aria-label="Answer 7" data-answer="item, i|li, i">) => { ... });</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Most jQuery becomes Nyx by writing <code>nyx</code> instead of <code>$</code>. Many method names are the same.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Handlers get the element wrapped: <code>(event, item)</code> instead of <code>$(this)</code>.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span><code>.each((item, i) =&gt; ...)</code>: the item comes first, unlike jQuery.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Times are words (<code>"400ms"</code>), and <code>.done()</code> runs code after an animation.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Requests use <code>await</code> and <code>try</code> / <code>catch</code>. Add <code>{ as: "form" }</code> when PHP reads <code>$_POST</code>.</span></div>
+    <div class="row"><b><svg><use href="#i-check"/></svg></b><span>Nyx points out jQuery habits, and works next to jQuery on the same page.</span></div>
+  </div>
+</article>
+
+      <nav class="pager" id="pager" aria-label="Previous and next topic"></nav>
+      <footer class="site-foot">&copy; 2026 Developed by <a href="https://chiranjitkarmakar.com" target="_blank" rel="noopener">Chiranjit Karmakar</a></footer>
+    </div>
+  </main>
+</div>
+
+<script>window.nyxSite = {"root":"../","current":"jquery","pages":[{"id":"start","slug":"","title":"Getting started","group":"Basics","icon":"start","keys":"install setup script include first hello begin download cdn jsdelivr minified min integrity sri syntax ready chaining console"},{"id":"select","slug":"finding-elements","title":"Finding elements","group":"Basics","icon":"select","keys":"selector query id class tag find get first last each count eq exists inside attribute"},{"id":"change","slug":"changing-content","title":"Changing content","group":"Basics","icon":"change","keys":"text html value val attr data prop append prepend before after remove empty clone create escape replace form input src href"},{"id":"style","slug":"styles-and-visibility","title":"Styles and visibility","group":"Basics","icon":"style","keys":"css style class addClass removeClass toggleClass hasClass show hide toggle visible width height offset scrollTo colour color size"},{"id":"events","slug":"events","title":"Events","group":"Basics","icon":"events","keys":"event on click off once trigger hover key enter submit input change delegation custom preventdefault active menu nav pick picker markcurrent current page tabs"},{"id":"traverse","slug":"moving-around","title":"Moving around","group":"Core","icon":"traverse","keys":"traversal parent parents closest children siblings next prev find filter not is has index family tree up down sideways active"},{"id":"animate","slug":"animation","title":"Animation","group":"Core","icon":"animate","keys":"animation fade fadein fadeout fadetoggle slide slideup slidedown slidetoggle animate move shake pulse bounce wait done stop queue motion easing time"},{"id":"ajax","slug":"servers-and-ajax","title":"Servers and AJAX","group":"Core","icon":"ajax","keys":"ajax server fetch get post put patch delete request load json api await async try catch error timeout retry cache latest busy send form upload file formdata"},{"id":"wordpress","slug":"using-wordpress","title":"WordPress","group":"Core","icon":"wp","keys":"wordpress wp plugin admin-ajax ajax rest api nonce enqueue theme child functions php jquery conflict nopriv custom html block sanitize upload posts pages search rendered"},{"id":"time","slug":"timers-and-delays","title":"Time","group":"Beyond the DOM","icon":"time","keys":"time after every wait countdown debounce throttle seconds minutes hours timer delay interval clock stop settimeout setinterval later repeat pause"},{"id":"format","slug":"formatting","title":"Formatting","group":"Beyond the DOM","icon":"format","keys":"format money currency inr usd rupee price number compact short percent plural ago relative date time datetime locale country lakh crore escape"},{"id":"state","slug":"saving-data-and-state","title":"Smart state","group":"Beyond the DOM","icon":"state","keys":"state remember forget localstorage storage save load refresh reload persist undo redo reset watch stop data tojson preference cart todo"},{"id":"forms","slug":"form-validation","title":"Form rules","group":"Beyond the DOM","icon":"forms","keys":"check validate validation form rules required email phone url number whole letters min max at least at most password has number uppercase lowercase symbol same as confirm checkbox radio select rule custom showerror server error ok submit novalidate"},{"id":"search","slug":"searching-lists","title":"Search","group":"Beyond the DOM","icon":"search","keys":"search fuzzy typo misspell filter find list objects fields keys closest did you mean suggestion results no results elements hide show"},{"id":"helpers","slug":"everyday-helpers","title":"Helpers","group":"Beyond the DOM","icon":"helpers","keys":"helpers toast notification message copy clipboard say speak read aloud voice speech shortcut keyboard hotkey online offline internet connection chart bar graph appear scroll view reveal"},{"id":"mistakes","slug":"fixing-mistakes","title":"Friendly errors","group":"Reference","icon":"mistakes","keys":"errors error messages mistakes console devtools debug debugging help listen quiet quietmode explain explainerrors explainmissing not defined undefined not a function syntax typo where line"},{"id":"jquery","slug":"coming-from-jquery","title":"Coming from jQuery","group":"Reference","icon":"jquery","keys":"jquery migrate migration convert compare $ ajax getjson get post ready val each this delay serialize callback done fail deferred noconflict wordpress"}]};</script>
+<script src="../nyx.js"></script>
+<script>
+nyx(() => {
+  // On the website each chapter is its own page: scripts/build-pages.js sets window.nyxSite to
+  // { root, current, pages: [{ id, slug, title, group, icon, keys }] }. Without it (docs.html on its
+  // own), every chapter is in this one file and #hash links switch between them.
+  const site = window.nyxSite || null;
+  const pages = site
+    ? site.pages.map((p) => Object.assign({}, p, { el: nyx(`.page[data-page="${p.id}"]`) }))
+    : nyx(".page").map((p) => ({
+      id: p.attr("data-page"), title: p.attr("data-title"), group: p.attr("data-group"),
+      icon: p.attr("data-icon"), keys: p.attr("data-keys"), el: p,
+    }));
+  const pageHref = (p) => (site ? site.root + (p.slug ? p.slug + "/" : "") : "#" + p.id);
+  const go = (p) => { if (site) location.href = pageHref(p); else location.hash = p.id; };
+
+  /* ---------- Sidebar ---------- */
+  function drawNav(list) {
+    const groups = [...new Set(list.map((p) => p.group))];
+    nyx("#nav").html(list.length ? groups.map((g) => `
+      <h4>${g}</h4>
+      <ul>${list.filter((p) => p.group === g).map((p) => `
+        <li><a href="${pageHref(p)}" data-id="${p.id}"><svg aria-hidden="true"><use href="#i-${p.icon}"/></svg>${p.title}</a></li>`).join("")}
+      </ul>`).join("") : `<p class="none">No topics match.</p>`);
+    markCurrent();
+  }
+  function markCurrent() {
+    nyx("#nav a").removeAttr("aria-current");
+    nyx("#nav a").filter(`[data-id="${current().id}"]`).attr("aria-current", "page");
+  }
+
+  nyx("#nav-search").on("input", (event, box) => {
+    const q = box.value();
+    drawNav(q ? nyx.search(pages, q, ["title", "keys", "group"]) : pages);
+  });
+  nyx("#nav-search").key("Enter", () => {
+    const first = nyx("#nav a").first();
+    if (first.exists()) go(pages.find((p) => p.id === first.attr("data-id")));
+  });
+  nyx("#nav-search").key("Escape", (event, box) => { box.value("").trigger("input"); });
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  nyx("#search-kbd").text(isMac ? "⌘K" : "Ctrl K");
+  nyx.shortcut("mod+k", () => { nyx(".app").removeClass("collapsed"); openSidebar(isPhone()); syncMenuButton(); nyx("#nav-search").focus(); });
+
+  /* ---------- Phone sidebar ---------- */
+  function openSidebar(open) {
+    nyx("#sidebar").toggleClass("open", open);
+    nyx("#scrim").toggleClass("open", open);
+  }
+  // The sidebar button: on phones it slides the topics in; on wider screens it hides or shows the sidebar
+  const isPhone = () => window.matchMedia("(max-width: 820px)").matches;
+  function syncMenuButton() {
+    const shown = isPhone() ? nyx("#sidebar").hasClass("open") : !nyx(".app").hasClass("collapsed");
+    nyx("#menu-btn").attr("aria-expanded", String(shown));
+  }
+  nyx("#menu-btn").on("click", () => {
+    if (isPhone()) openSidebar(!nyx("#sidebar").hasClass("open"));
+    else nyx(".app").toggleClass("collapsed");
+    syncMenuButton();
+  });
+  nyx(document).key("Escape", () => { if (isPhone() && nyx("#sidebar").hasClass("open")) { openSidebar(false); syncMenuButton(); } });
+  nyx(window).on("resize", nyx.debounce("150ms", syncMenuButton));
+  syncMenuButton();
+  nyx("#scrim").on("click", () => openSidebar(false));
+  nyx("#nav").on("click", "a", () => openSidebar(false));
+
+  /* ---------- Routing ---------- */
+  function current() {
+    const id = site ? site.current : location.hash.slice(1);
+    return pages.find((p) => p.id === id) || pages[0];
+  }
+  // Old links like /nyx/#animate still work: they move to the chapter's own page
+  function followOldLink() {
+    const old = site && pages.find((p) => p.id === location.hash.slice(1));
+    if (old && old.id !== site.current) { location.replace(pageHref(old)); return true; }
+    return false;
+  }
+  function route() {
+    if (followOldLink()) return;
+    const page = current();
+    const i = pages.indexOf(page);
+    if (!site) {
+      pages.forEach((p) => p.el.toggle(p === page));
+      document.title = page.title + " · Nyx Documentation";
+    }
+    refitCode();
+    nyx("#crumb").html(`<span>${page.group} › </span>${page.title}`);
+    const prev = pages[i - 1];
+    const next = pages[i + 1];
+    nyx("#prev-btn").prop("disabled", !prev).data("go", prev ? prev.id : "");
+    nyx("#next-btn").prop("disabled", !next).data("go", next ? next.id : "");
+    nyx("#pager").html(
+      (prev ? `<a href="${pageHref(prev)}"><small>Previous</small><b>${prev.title}</b></a>` : "") +
+      (next ? `<a class="next" href="${pageHref(next)}"><small>Next</small><b>${next.title}</b></a>` : ""));
+    markCurrent();
+    if (!site) nyx("#pane").get().scrollTop = 0;
+  }
+  nyx("#prev-btn, #next-btn").on("click", (event, btn) => { go(pages.find((p) => p.id === btn.data("go"))); });
+  nyx(window).on("hashchange", route);
+
+  /* ---------- Code highlighting ---------- */
+  const esc = nyx.escape;
+  function highlight(src, lang) {
+    if (lang === "text") return esc(src);
+    // Work on the raw code and escape each piece, so quotes inside attributes don't break the match
+    const paint = (text, re, fn) => {
+      let html = "";
+      let at = 0;
+      text.replace(re, (...m) => {
+        const idx = m[m.length - 2];
+        html += esc(text.slice(at, idx)) + fn(...m);
+        at = idx + m[0].length;
+        return m[0];
+      });
+      return html + esc(text.slice(at));
+    };
+    if (lang === "css") {
+      // comments, selectors (before "{") and property names (before ":")
+      return paint(src, /(\/\*[\s\S]*?\*\/)|([^{}\n;\s][^{}\n;]*?)(?=\s*\{)|([\w-]+)(?=\s*:)/g, (m, comment, selector, prop) =>
+        comment ? `<span class="t-c">${esc(comment)}</span>`
+          : selector ? `<span class="t-tag">${esc(selector)}</span>` : `<span class="t-attr">${esc(prop)}</span>`);
+    }
+    if (lang === "html") {
+      const attrs = (text) => paint(text, /([\w:-]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'>]+))?/g, (m, name, eq, value) =>
+        `<span class="t-attr">${esc(name)}</span>` + (eq ? esc(eq) + `<span class="t-s">${esc(value)}</span>` : ""));
+      return paint(src, /(<!--[\s\S]*?-->)|<(\/|!)?([\w-]+)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g, (m, comment, open, tag, rest, close) =>
+        comment ? `<span class="t-c">${esc(comment)}</span>`
+          : esc("<" + (open || "")) + `<span class="t-tag">${esc(tag)}</span>` + attrs(rest) + esc(close + ">"));
+    }
+    const kw = lang === "php"
+      ? "function|return|if|else|array|echo|new|isset|true|false|null|add_action|add_filter"
+      : "const|let|var|function|return|if|else|await|async|new|true|false|null|try|catch|for|of|in|this|typeof";
+    const re = new RegExp(
+      "(\\/\\/[^\\n]*|#[^\\n{]*$|\\/\\*[\\s\\S]*?\\*\\/)|(\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|`(?:\\\\.|[^`\\\\])*`)|(\\$\\w+)|\\b(" + kw + ")\\b|\\b(\\d+(?:\\.\\d+)?)\\b|([A-Za-z_]\\w*)(?=\\s*\\()", "gm");
+    let out = "";
+    let last = 0;
+    src.replace(re, (m, com, str, v, k, num, fn, idx) => {
+      out += esc(src.slice(last, idx));
+      const cls = com ? "t-c" : str ? "t-s" : v ? (lang === "php" ? "t-v" : null) : k ? "t-k" : num ? "t-n" : "t-f";
+      out += cls ? `<span class="${cls}">${esc(m)}</span>` : esc(m);
+      last = idx + m.length;
+      return m;
+    });
+    return out + esc(src.slice(last));
+  }
+  nyx(".code").each((block) => {
+    const lang = block.attr("data-lang") || "js";
+    const code = block.find("code");
+    const src = code.text();
+    code.html(highlight(src, lang));
+    const label = { js: "JavaScript", html: "HTML", css: "CSS", php: "PHP", text: "Console" }[lang];
+    block.prepend(`<div class="code-bar"><small>${label}</small><button class="btn plain" type="button" data-copy>Copy</button></div>`);
+    block.find("[data-copy]").on("click", async (event, btn) => {
+      const ok = await nyx.copy(src);
+      btn.text(ok ? "Copied" : "Select and copy");
+      nyx.after("1.5 seconds", () => btn.text("Copy"));
+    });
+  });
+
+  /* ---------- Playgrounds ---------- */
+  let active = null;
+  // How print() shows a value. Events, elements and Nyx results get a readable summary,
+  // because JSON.stringify(event) only shows {"isTrusted":true}.
+  const describeEl = (el) => {
+    if (el === window) return "window";
+    if (el === document) return "document";
+    if (!el || !el.tagName) return String(el);
+    const cls = typeof el.className === "string" && el.className.trim() ? ' class="' + el.className.trim() + '"' : "";
+    return "<" + el.tagName.toLowerCase() + (el.id ? ' id="' + el.id + '"' : "") + cls + ">";
+  };
+  const show = (v) => {
+    if (typeof v === "string") return v;
+    if (v instanceof Event) {
+      const parts = ["type: " + JSON.stringify(v.type)];
+      ["key", "data", "inputType", "button", "clientX", "clientY", "detail"].forEach((k) => {
+        if (k in v && v[k] !== null && v[k] !== undefined && v[k] !== "" && !(k === "detail" && v[k] === 0)) {
+          parts.push(k + ": " + (typeof v[k] === "string" ? JSON.stringify(v[k]) : show(v[k])));
+        }
+      });
+      parts.push("target: " + describeEl(v.target));
+      return v.constructor.name + " { " + parts.join(", ") + " }";
+    }
+    if (v instanceof Element || v === window || v === document) return describeEl(v);
+    if (v && typeof v.count === "function" && Array.isArray(v.elements)) {
+      return "nyx(" + v.elements.length + (v.elements.length === 1 ? " element" : " elements") + ")" +
+        (v.elements.length ? ": " + v.elements.slice(0, 5).map(describeEl).join(", ") + (v.elements.length > 5 ? ", …" : "") : "");
+    }
+    if (v instanceof Promise) return "a Promise: the answer hasn't arrived yet. Did you forget await?";
+    if (typeof v === "function") return "a function";
+    if (v === undefined) return "undefined";
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  };
+  nyx.listen((m) => {
+    if (!active) return;
+    active.out.append(`<li class="${m.level}">${esc(m.message)}${m.hint ? `<span class="hint">${esc(m.hint)}</span>` : ""}</li>`);
+  });
+
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+  // Run code through a <script> tag, for pages whose security rules block new Function
+  function runViaScript(code, print, scoped) {
+    return new Promise((resolve, reject) => {
+      const id = "__nyxPlay" + Date.now();
+      const box = (window[id] = { print, nyx: scoped, resolve, reject, started: false });
+      const s = document.createElement("script");
+      s.textContent = `(async () => { const box = window["${id}"]; box.started = true; const print = box.print; const nyx = box.nyx;
+        try {
+${code}
+; box.resolve(); } catch (e) { box.reject(e); } finally { delete window["${id}"]; } })();`;
+      let parseError = null;
+      const onError = (ev) => { parseError = ev.error || new SyntaxError(ev.message); ev.preventDefault(); };
+      window.addEventListener("error", onError);
+      document.body.appendChild(s);
+      window.removeEventListener("error", onError);
+      s.remove();
+      if (parseError) { delete window[id]; reject(parseError); }
+      else if (!box.started) { delete window[id]; reject(Object.assign(new Error("blocked"), { blocked: true })); }
+    });
+  }
+
+  /* ---------- A pretend server for the Chapter 8 examples ----------
+     Addresses that start with "demo-api/" are answered right here in the page, so students can
+     practise sending data without a real server. Everything else goes to the real network. */
+  const realFetch = window.fetch.bind(window);
+  const demo = { messages: [{ id: 1, name: "Ravi", text: "Is the test on Monday?" }], nextId: 2 };
+  const demoStudents = [
+    { name: "Ananya Ghosh", city: "Howrah", marks: 92 }, { name: "Rahul Kumar", city: "Kolkata", marks: 81 },
+    { name: "Priya Sharma", city: "Delhi", marks: 88 }, { name: "Mohammed Irfan", city: "Hyderabad", marks: 76 },
+    { name: "Meera Iyer", city: "Chennai", marks: 95 },
+  ];
+  const reply = (status, body, ms = 600) => new Promise((resolve) => setTimeout(() => resolve(
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })), ms));
+  const readBody = (body) => {
+    if (!body) return {};
+    if (typeof body === "string") { try { return JSON.parse(body); } catch (e) { return Object.fromEntries(new URLSearchParams(body)); } }
+    if (body instanceof FormData) {
+      const out = {};
+      body.forEach((v, k) => { out[k] = v instanceof File ? { name: v.name, size: v.size, type: v.type } : v; });
+      return out;
+    }
+    if (body instanceof URLSearchParams) return Object.fromEntries(body);
+    return {};
+  };
+  /* ---------- A pretend WordPress for the Chapter 9 examples ----------
+     The Nyx plugin prints window.nyxWP on real sites. Here it points at "demo-wp/", which is
+     answered in the page: admin-ajax.php actions and a few REST API routes. */
+  window.nyxWP = { ajaxUrl: "demo-wp/wp-admin/admin-ajax.php", restUrl: "demo-wp/wp-json/", nonce: "8f3a1c9e2b", restNonce: "d41e7b06c5" };
+  const wp = {
+    user: { id: 1, name: "Asha Roy", slug: "asha" },
+    nextId: 104,
+    posts: [
+      { id: 101, date: "2026-11-27T09:00:00", title: "Sports Day &#8211; Results", excerpt: "Well done to every house! Blue house won the relay.", likes: 12, status: "publish" },
+      { id: 102, date: "2026-11-20T10:30:00", title: "Exam timetable for December", excerpt: "The half-yearly exams start on 8 December.", likes: 30, status: "publish" },
+      { id: 103, date: "2026-11-12T08:15:00", title: "Science fair: call for projects", excerpt: "Groups of two or three. Send your idea by Friday.", likes: 7, status: "publish" },
+    ],
+    pages: [
+      { id: 2, date: "2026-01-05T12:00:00", title: "About our school", excerpt: "Founded in 1985 in Howrah." },
+      { id: 3, date: "2026-01-05T12:00:00", title: "Admissions", excerpt: "Admission for the next session opens in March." },
+    ],
+  };
+  const wpItem = (p, type) => ({ id: p.id, date: p.date, status: p.status || "publish", type, link: "#" + type + "-" + p.id,
+    title: { rendered: p.title }, excerpt: { rendered: "<p>" + p.excerpt + "</p>" } });
+  const wpError = (status, code, message, extra = {}) => reply(status, { code, message, data: Object.assign({ status }, extra) });
+  const replyText = (status, text, ms = 500) => new Promise((resolve) => setTimeout(() => resolve(
+    new Response(text, { status, headers: { "Content-Type": "text/html; charset=UTF-8" } })), ms));
+  const plain = (s) => String(s).replace(/<[^>]*>/g, "").replace(/&#8211;/g, "–");
+
+  function demoWordPress(url, method, data, headers) {
+    const route = url.pathname.replace(/^\/demo-wp\//, "");
+
+    // ----- admin-ajax.php: like WordPress, it answers 0 for unknown actions and -1 for a bad nonce
+    if (route === "wp-admin/admin-ajax.php") {
+      const actions = ["like_post", "subscribe", "broken_like", "old_like"];
+      if (!actions.includes(data.action)) return replyText(400, "0");
+      if (data.nonce !== window.nyxWP.nonce) return replyText(403, "-1");
+      if (data.action === "like_post" || data.action === "broken_like") {
+        const post = wp.posts.find((p) => p.id === Number(data.post_id));
+        if (!post) return reply(404, { success: false, data: { message: "That post does not exist." } });
+        post.likes++;
+        const json = JSON.stringify({ success: true, data: { likes: post.likes } });
+        if (data.action === "broken_like") {
+          return replyText(200, "<br />\n<b>Warning</b>:  Undefined variable $post in <b>/wp-content/themes/school-child/functions.php</b> on line <b>14</b><br />\n" + json);
+        }
+        return reply(200, { success: true, data: { likes: post.likes } });
+      }
+      if (data.action === "old_like") return replyText(200, JSON.stringify({ likes: 3 }) + "0");
+      if (data.action === "subscribe") {
+        const email = String(data.email || "").trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, { success: false, data: { message: "Please enter a valid email address." } });
+        return reply(200, { success: true, data: { message: "Thanks! The newsletter will go to " + email + "." } });
+      }
+    }
+
+    // ----- REST API
+    if (!route.startsWith("wp-json/")) return wpError(404, "rest_no_route", "No route was found matching the URL and request method.");
+    const rest = route.replace(/^wp-json\//, "").replace(/\/$/, "");
+    const nonce = headers["X-WP-Nonce"];
+    if (nonce && nonce !== window.nyxWP.restNonce) return wpError(403, "rest_cookie_invalid_nonce", "Cookie check failed");
+    const loggedIn = nonce === window.nyxWP.restNonce;
+    const q = url.searchParams;
+    const list = (items, type) => {
+      let out = items.slice();
+      const search = (q.get("search") || "").toLowerCase();
+      if (search) out = out.filter((p) => (p.title + " " + p.excerpt).toLowerCase().includes(search));
+      // Like WordPress: newest first (or Z to A) unless order is "asc"
+      if (q.get("orderby") === "title") out.sort((a, b) => plain(a.title).localeCompare(plain(b.title)));
+      else out.sort((a, b) => a.date.localeCompare(b.date));
+      if (q.get("order") !== "asc") out.reverse();
+      const per = Math.min(Math.max(Number(q.get("per_page")) || 10, 1), 100);
+      const page = Math.max(Number(q.get("page")) || 1, 1);
+      out = out.slice((page - 1) * per, page * per).map((p) => wpItem(p, type));
+      const fields = (q.get("_fields") || "").split(",").map((f) => f.trim()).filter(Boolean);
+      if (fields.length) out = out.map((p) => Object.fromEntries(fields.filter((f) => f in p).map((f) => [f, p[f]])));
+      return reply(200, out, 450);
+    };
+
+    if (rest === "wp/v2/posts" && method === "GET") return list(wp.posts.filter((p) => p.status === "publish"), "post");
+    if (rest === "wp/v2/pages" && method === "GET") return list(wp.pages, "page");
+    const one = rest.match(/^wp\/v2\/(posts|pages)\/(\d+)$/);
+    if (one && method === "GET") {
+      const found = wp[one[1]].find((p) => p.id === Number(one[2]));
+      return found ? reply(200, wpItem(found, one[1].slice(0, -1))) : wpError(404, "rest_post_invalid_id", "Invalid post ID.");
+    }
+    if (rest === "wp/v2/search" && method === "GET") {
+      const s = (q.get("search") || "").toLowerCase();
+      const hits = wp.posts.filter((p) => p.status === "publish").map((p) => [p, "post"]).concat(wp.pages.map((p) => [p, "page"]))
+        .filter(([p]) => (p.title + " " + p.excerpt).toLowerCase().includes(s))
+        .map(([p, type]) => ({ id: p.id, title: plain(p.title), url: "#" + type + "-" + p.id, type: "post", subtype: type }));
+      return reply(200, hits, 400);
+    }
+    if (rest === "wp/v2/users/me" && method === "GET") {
+      return loggedIn ? reply(200, wp.user) : wpError(401, "rest_not_logged_in", "You are not currently logged in.");
+    }
+    if (rest === "wp/v2/posts" && method === "POST") {
+      if (!loggedIn) return wpError(401, "rest_cannot_create", "Sorry, you are not allowed to create posts as this user.");
+      const status = data.status || "draft";
+      if (!["publish", "draft", "pending", "private", "future"].includes(status)) {
+        return wpError(400, "rest_invalid_param", "Invalid parameter(s): status", { params: { status: "status is not one of publish, future, draft, pending, private." } });
+      }
+      const post = { id: wp.nextId++, date: new Date().toISOString().slice(0, 19), title: nyx.escape(data.title || ""), excerpt: nyx.escape(data.content || ""), likes: 0, status };
+      wp.posts.push(post);
+      return reply(201, wpItem(post, "post"));
+    }
+    return wpError(404, "rest_no_route", "No route was found matching the URL and request method.");
+  }
+
+  window.fetch = (input, init = {}) => {
+    const raw = typeof input === "string" ? input : input.url;
+    const path = raw.replace(/^\.?\//, "");
+    if (path.startsWith("demo-wp/")) {
+      return demoWordPress(new URL(path, "https://demo.invalid/"), (init.method || "GET").toUpperCase(), readBody(init.body), init.headers || {});
+    }
+    if (!path.startsWith("demo-api/")) {
+      // On a chapter page (/nyx/ajax/), "examples/students.json" means the site's examples folder
+      const relative = typeof input === "string" && !/^([a-z][a-z\d+.-]*:|\/)/i.test(raw);
+      if (site && relative) return realFetch(new URL(path, new URL(site.root, location.href)).href, init);
+      return realFetch(input, init);
+    }
+    const url = new URL(path, "https://demo.invalid/");
+    const route = url.pathname.replace(/^\/demo-api\//, "");
+    const method = (init.method || "GET").toUpperCase();
+    const data = readBody(init.body);
+    if (route === "messages" && method === "GET") return reply(200, demo.messages);
+    if (route === "messages" && method === "POST") {
+      if (!data.text || !String(data.text).trim()) return reply(422, { message: "The message can't be empty." });
+      const msg = { id: demo.nextId++, name: data.name || "Guest", text: String(data.text).trim() };
+      demo.messages.push(msg);
+      return reply(201, msg);
+    }
+    const one = route.match(/^messages\/(\d+)$/);
+    if (one && (method === "PUT" || method === "PATCH")) {
+      const msg = demo.messages.find((m) => m.id === Number(one[1]));
+      if (!msg) return reply(404, { message: "There's no message " + one[1] + "." });
+      Object.assign(msg, data);
+      return reply(200, msg);
+    }
+    if (one && method === "DELETE") {
+      const before = demo.messages.length;
+      demo.messages = demo.messages.filter((m) => m.id !== Number(one[1]));
+      return before === demo.messages.length ? reply(404, { message: "There's no message " + one[1] + "." }) : reply(200, { deleted: Number(one[1]) });
+    }
+    if (route === "students" && method === "GET") {
+      const q = (url.searchParams.get("q") || "").toLowerCase();
+      return reply(200, demoStudents.filter((s) => s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q)), 350);
+    }
+    if (route === "upload" && method === "POST") {
+      const file = Object.values(data).find((v) => v && typeof v === "object" && "size" in v);
+      if (!file || !file.size) return reply(400, { message: "No file was sent." });
+      return reply(200, { saved: true, name: file.name, size: file.size, type: file.type || "unknown" }, 900);
+    }
+    if (route === "signup" && method === "POST") {
+      const email = String(data.email || "").trim().toLowerCase();
+      if (!email) return reply(422, { message: "Email is required.", field: "email" });
+      if (email === "asha@school.in") return reply(422, { message: "This email is already registered.", field: "email" });
+      return reply(201, { welcome: String(data.name || "friend").trim() }, 800);
+    }
+    if (route === "slow") return reply(200, { done: true }, 3000);
+    if (route === "broken") return reply(500, { message: "Something broke on the server." });
+    return reply(404, { message: "Not found" });
+  };
+
+  // Code boxes size themselves to their code. Hidden chapters measure as 0, so refit when a chapter opens.
+  const codeFitters = [];
+  const refitCode = () => requestAnimationFrame(() => codeFitters.forEach((fit) => fit()));
+  nyx(window).on("resize", nyx.debounce("150ms", refitCode));
+
+  // Turn an example's one-line HTML into tidy, indented lines for reading
+  // Text-level tags stay on the same line; everything else (including buttons and inputs) gets its own line
+  const INLINE = /^(a|b|i|em|strong|span|code|small|kbd|br)$/;
+  const VOID = /^(input|img|br)$/;
+  const HIDDEN_ATTRS = ["onsubmit"]; // safety attributes this site adds; students don't need them
+  function tidyHTML(src) {
+    const t = document.createElement("template");
+    t.innerHTML = src;
+    const text = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const attrs = (el) => Array.from(el.attributes).filter((a) => !HIDDEN_ATTRS.includes(a.name))
+      .map((a) => (a.value === "" ? " " + a.name : ` ${a.name}="${a.value.replace(/"/g, "&quot;")}"`)).join("");
+    const isBlank = (node) => node.nodeType === 3 && !node.textContent.trim();
+    const write = (node, depth) => {
+      if (node.nodeType === 3) return text(node.textContent.replace(/\s+/g, " "));
+      if (node.nodeType !== 1) return "";
+      const tag = node.tagName.toLowerCase();
+      const open = `<${tag}${attrs(node)}>`;
+      if (VOID.test(tag)) return open;
+      const kids = Array.from(node.childNodes);
+      const hasBlock = kids.some((k) => k.nodeType === 1 && !INLINE.test(k.tagName.toLowerCase()));
+      if (!hasBlock) return open + kids.map((k) => write(k, depth)).join("") + `</${tag}>`;
+      const pad = "  ".repeat(depth + 1);
+      return open + "\n" + kids.filter((k) => !isBlank(k)).map((k) => pad + write(k, depth + 1).trim()).join("\n") +
+        "\n" + "  ".repeat(depth) + `</${tag}>`;
+    };
+    return Array.from(t.content.childNodes).filter((k) => !isBlank(k)).map((k) => write(k, 0).trim()).join("\n");
+  }
+
+  nyx("[data-play]").each((play, n) => {
+    const stage = play.find(".play-stage");
+    const textarea = play.children("textarea"); // the code box itself, not a <textarea> used in the example
+    const startHTML = stage.html();
+    const startCode = textarea.value();
+    const side = nyx.create("div", { class: "play-side" });
+    const out = nyx.create("ol", { class: "play-out", "aria-live": "polite" });
+
+    textarea.addClass("play-code").attr({ spellcheck: "false", "aria-label": "Code to run", id: "play-code-" + n });
+    stage.replaceWith(side.get());
+    side.append(stage.get()).append(out.get());
+    const body = nyx.create("div", { class: "play-body" });
+    const left = nyx.create("div", { class: "play-left" });
+    // Show the example's HTML, so students can see what each selector points to
+    const htmlView = nyx.create("div", { class: "play-html" });
+    htmlView.html(`<div class="play-label">HTML <span>the example's page</span></div><pre><code>${highlight(tidyHTML(startHTML), "html")}</code></pre>`);
+    textarea.replaceWith(body.get());
+    left.append(htmlView.get()).append(`<div class="play-label">JavaScript <span>change me, then press Run</span></div>`).append(textarea.get());
+    body.append(left.get()).append(side.get());
+    // The code box grows with its code, so nothing is hidden behind a scroll bar
+    const fitCode = () => {
+      const box = textarea.get();
+      box.style.height = "auto";
+      box.style.height = box.scrollHeight + 2 + "px";
+    };
+    textarea.on("input", fitCode);
+    codeFitters.push(fitCode);
+    play.prepend(`<div class="play-head"><b>Try it Yourself</b><div class="actions">
+      <button class="btn" type="button" data-reset><svg aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
+      <button class="btn primary" type="button" data-run><svg aria-hidden="true"><use href="#i-play"/></svg>Run</button></div></div>`);
+    out.html(`<li class="label">Output</li><li class="label" style="font-weight:400">Press Run to try this code.</li>`);
+
+    const ctx = { out, timers: [], runs: 0 };
+    // Stop the timers an earlier run started, so pressing Run again (or Reset) starts clean
+    const stopTimers = () => { ctx.timers.forEach((t) => t.stop()); ctx.timers = []; ctx.runs++; };
+    async function run() {
+      stopTimers();
+      nyx.locale = undefined; // a country style chosen in another example shouldn't leak into this one
+      const thisRun = ctx.runs;
+      stage.html(startHTML);
+      out.html(`<li class="label">Output</li>`);
+      active = ctx;
+      const print = (...v) => {
+        if (thisRun !== ctx.runs) return; // an older run is still waiting: ignore it
+        out.append(nyx.create("li", { text: v.map(show).join(" ") }));
+      };
+      const code = textarea.value();
+      const typo = (e) => out.append(`<li class="error">There's a typo in your code: ${esc(e.message)}<span class="hint">Look for a missing bracket, quote or comma.</span></li>`);
+      // Searches only look inside this example's box, not the whole docs page
+      // and timers are remembered so they can be stopped
+      const TIMERS = ["after", "every", "countdown", "shortcut", "online"];
+      // (The __nyx names tell Nyx these wrappers aren't the student's code, so messages don't point at this page.)
+      const local = new Proxy(nyx, {
+        apply: function __nyxPlayFind(t, self, [what, inside]) {
+          return typeof what === "string" && inside === undefined && !what.trim().startsWith("<") ? nyx(what, stage) : nyx(what, inside);
+        },
+        get: (t, key) => (TIMERS.includes(key)
+          ? function __nyxPlayTimer(...args) { const timer = nyx[key](...args); if (thisRun === ctx.runs) ctx.timers.push(timer); else timer.stop(); return timer; }
+          : t[key]),
+      });
+      let fn = null;
+      try {
+        fn = new AsyncFunction("print", "nyx", code);
+      } catch (e) {
+        if (e instanceof SyntaxError) return typo(e);
+        fn = null; // this page blocks new Function: fall back to a script tag
+      }
+      try {
+        await (fn ? fn(print, local) : runViaScript(code, print, local));
+        nyx.locale = undefined; // finished: give other examples the visitor's settings back
+      } catch (e) {
+        nyx.locale = undefined;
+        if (e instanceof SyntaxError) return typo(e);
+        if (e && e.blocked) return out.append(`<li class="error">This browser blocked running edited code on this page.</li>`);
+        if (e && e.name === "NyxRequestError") return; // Nyx already explained it
+        // Nyx translates JavaScript's own error into plain English
+        const help = nyx.explain(e);
+        const hint = help ? help.message + " " + help.hint : "";
+        out.append(`<li class="error">${esc(e.message)}${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</li>`);
+      }
+    }
+    play.find("[data-run]").on("click", run);
+    play.find("[data-reset]").on("click", () => {
+      stopTimers();
+      nyx.locale = undefined;
+      textarea.value(startCode);
+      fitCode();
+      stage.html(startHTML);
+      out.html(`<li class="label">Output</li>`);
+    });
+    textarea.on("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+    });
+  });
+
+  /* ---------- Chapter helpers ---------- */
+  nyx("#doc").on("click", "[data-goto]", (event, btn) => { nyx("#" + btn.attr("data-goto")).scrollTo(); });
+
+  nyx("[data-exercise]").each((ex) => {
+    const inputs = ex.find("input[data-answer]");
+    const clean = (v) => v.trim().replace(/^["']|["']$/g, "");
+    inputs.attr({ autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+    // Make each blank exactly as wide as its answer, so the box size doesn't hint at a longer one
+    inputs.each((input) => {
+      const longest = Math.max(...input.attr("data-answer").split("|").map((a) => a.length));
+      input.css("width", `calc(${longest}ch + 12px)`);
+    });
+    inputs.key("Enter", () => ex.find("[data-check]").click());
+    ex.find("[data-check]").on("click", () => {
+      let right = 0;
+      let capitals = false;
+      inputs.each((input) => {
+        const answers = input.attr("data-answer").split("|");
+        const typed = clean(input.value());
+        const ok = answers.includes(typed);
+        if (!ok && answers.some((a) => a.toLowerCase() === typed.toLowerCase())) capitals = true;
+        input.toggleClass("right", ok).toggleClass("wrong", !ok);
+        if (ok) right++;
+      });
+      const total = inputs.count();
+      const result = ex.find(".ex-result");
+      if (right === total) {
+        result.text(`All ${total} correct. Well done!`).pulse();
+      } else {
+        result.text(`${right} of ${total} correct. ` + (capitals
+          ? "Check your capital letters: JavaScript treats Text and text as different words."
+          : "Fix the ones outlined in red and check again."));
+      }
+    });
+    ex.find("[data-show]").on("click", () => {
+      inputs.each((input) => input.value(input.attr("data-answer").split("|")[0]).removeClass("wrong").addClass("right"));
+      ex.find(".ex-result").text("Answers filled in. Read each line and make sure you understand why.");
+    });
+  });
+
+  drawNav(pages);
+  route();
+});
+</script>
+
+</body>
+</html>

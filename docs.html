@@ -460,6 +460,7 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
     <li>Click the file <code>nyx.js</code>, then click the <b>Download raw file</b> button (the arrow pointing down).</li>
     <li>Make a new folder on your computer called <code>my-first-nyx</code> and put <code>nyx.js</code> inside it.</li>
   </ol>
+  <p class="hint-line">Don't want to download anything? You can load Nyx straight from the internet with one line instead. See <button type="button" class="link" data-goto="s-cdn">Loading Nyx from a CDN</button> below.</p>
 
   <h3>Step 2: Create the page</h3>
   <p>In the same folder, create a file called <code>index.html</code>. Your folder should now look like this:</p>
@@ -6325,10 +6326,18 @@ nyx("#jq-box").fadeOut(400, () => print("Faded"));</textarea>
 <script src="nyx.js"></script>
 <script>
 nyx(() => {
-  const pages = nyx(".page").map((p) => ({
-    id: p.attr("data-page"), title: p.attr("data-title"), group: p.attr("data-group"),
-    icon: p.attr("data-icon"), keys: p.attr("data-keys"), el: p,
-  }));
+  // On the website each chapter is its own page: scripts/build-pages.js sets window.nyxSite to
+  // { root, current, pages: [{ id, slug, title, group, icon, keys }] }. Without it (docs.html on its
+  // own), every chapter is in this one file and #hash links switch between them.
+  const site = window.nyxSite || null;
+  const pages = site
+    ? site.pages.map((p) => Object.assign({}, p, { el: nyx(`.page[data-page="${p.id}"]`) }))
+    : nyx(".page").map((p) => ({
+      id: p.attr("data-page"), title: p.attr("data-title"), group: p.attr("data-group"),
+      icon: p.attr("data-icon"), keys: p.attr("data-keys"), el: p,
+    }));
+  const pageHref = (p) => (site ? site.root + (p.slug ? p.slug + "/" : "") : "#" + p.id);
+  const go = (p) => { if (site) location.href = pageHref(p); else location.hash = p.id; };
 
   /* ---------- Sidebar ---------- */
   function drawNav(list) {
@@ -6336,7 +6345,7 @@ nyx(() => {
     nyx("#nav").html(list.length ? groups.map((g) => `
       <h4>${g}</h4>
       <ul>${list.filter((p) => p.group === g).map((p) => `
-        <li><a href="#${p.id}" data-id="${p.id}"><svg aria-hidden="true"><use href="#i-${p.icon}"/></svg>${p.title}</a></li>`).join("")}
+        <li><a href="${pageHref(p)}" data-id="${p.id}"><svg aria-hidden="true"><use href="#i-${p.icon}"/></svg>${p.title}</a></li>`).join("")}
       </ul>`).join("") : `<p class="none">No topics match.</p>`);
     markCurrent();
   }
@@ -6351,7 +6360,7 @@ nyx(() => {
   });
   nyx("#nav-search").key("Enter", () => {
     const first = nyx("#nav a").first();
-    if (first.exists()) location.hash = first.attr("href");
+    if (first.exists()) go(pages.find((p) => p.id === first.attr("data-id")));
   });
   nyx("#nav-search").key("Escape", (event, box) => { box.value("").trigger("input"); });
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -6382,27 +6391,36 @@ nyx(() => {
 
   /* ---------- Routing ---------- */
   function current() {
-    const id = location.hash.slice(1);
+    const id = site ? site.current : location.hash.slice(1);
     return pages.find((p) => p.id === id) || pages[0];
   }
+  // Old links like /nyx/#animate still work: they move to the chapter's own page
+  function followOldLink() {
+    const old = site && pages.find((p) => p.id === location.hash.slice(1));
+    if (old && old.id !== site.current) { location.replace(pageHref(old)); return true; }
+    return false;
+  }
   function route() {
+    if (followOldLink()) return;
     const page = current();
     const i = pages.indexOf(page);
-    pages.forEach((p) => p.el.toggle(p === page));
+    if (!site) {
+      pages.forEach((p) => p.el.toggle(p === page));
+      document.title = page.title + " · Nyx Documentation";
+    }
     refitCode();
     nyx("#crumb").html(`<span>${page.group} › </span>${page.title}`);
-    document.title = page.title + " · Nyx Documentation";
     const prev = pages[i - 1];
     const next = pages[i + 1];
     nyx("#prev-btn").prop("disabled", !prev).data("go", prev ? prev.id : "");
     nyx("#next-btn").prop("disabled", !next).data("go", next ? next.id : "");
     nyx("#pager").html(
-      (prev ? `<a href="#${prev.id}"><small>Previous</small><b>${prev.title}</b></a>` : "") +
-      (next ? `<a class="next" href="#${next.id}"><small>Next</small><b>${next.title}</b></a>` : ""));
+      (prev ? `<a href="${pageHref(prev)}"><small>Previous</small><b>${prev.title}</b></a>` : "") +
+      (next ? `<a class="next" href="${pageHref(next)}"><small>Next</small><b>${next.title}</b></a>` : ""));
     markCurrent();
-    nyx("#pane").get().scrollTop = 0;
+    if (!site) nyx("#pane").get().scrollTop = 0;
   }
-  nyx("#prev-btn, #next-btn").on("click", (event, btn) => { location.hash = btn.data("go"); });
+  nyx("#prev-btn, #next-btn").on("click", (event, btn) => { go(pages.find((p) => p.id === btn.data("go"))); });
   nyx(window).on("hashchange", route);
 
   /* ---------- Code highlighting ---------- */
@@ -6657,7 +6675,12 @@ ${code}
     if (path.startsWith("demo-wp/")) {
       return demoWordPress(new URL(path, "https://demo.invalid/"), (init.method || "GET").toUpperCase(), readBody(init.body), init.headers || {});
     }
-    if (!path.startsWith("demo-api/")) return realFetch(input, init);
+    if (!path.startsWith("demo-api/")) {
+      // On a chapter page (/nyx/ajax/), "examples/students.json" means the site's examples folder
+      const relative = typeof input === "string" && !/^([a-z][a-z\d+.-]*:|\/)/i.test(raw);
+      if (site && relative) return realFetch(new URL(path, new URL(site.root, location.href)).href, init);
+      return realFetch(input, init);
+    }
     const url = new URL(path, "https://demo.invalid/");
     const route = url.pathname.replace(/^\/demo-api\//, "");
     const method = (init.method || "GET").toUpperCase();
