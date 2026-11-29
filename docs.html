@@ -200,6 +200,7 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .play-stage textarea { font: 14px var(--font); color: var(--label); background: var(--window); padding: 6px 8px; border: 1px solid var(--separator); border-radius: 6px; width: 100%; }
 .play-stage select { font: 14px var(--font); padding: 4px; justify-self: start; }
 .play-stage form { display: grid; gap: 8px; }
+.play-stage form.row-btns { display: flex; }
 .play-stage .row-btns input { flex: 1; width: auto; }
 .play-stage #v-bar { background: #cfe3ff; }
 .play-stage #m-basket { list-style: none; padding: 0; display: grid; gap: 6px; }
@@ -214,6 +215,12 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .v-q.v-open { color: var(--accent); }
 /* Chapter 7 examples */
 .a-question { cursor: pointer; font-weight: 600; }
+/* Chapter 12 examples */
+.st-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; border-radius: 10px; background: var(--accent-tint); }
+.st-bar { height: 10px; border-radius: 5px; background: var(--group); overflow: hidden; margin: 6px 0; }
+.st-bar div { height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
+.st-tasks li { cursor: pointer; padding: 2px 0; }
+.st-tasks li.done { text-decoration: line-through; color: var(--label-2); }
 /* Chapter 11 examples */
 .fm-receipt { border: 1px solid var(--separator); border-radius: 10px; padding: 12px 16px; background: var(--window); }
 .fm-receipt h3 { margin: 0 0 4px; }
@@ -4219,48 +4226,375 @@ nyx("#fm-due").text("Due " + due);</textarea>
 </article>
 
 <!-- =============================== STATE =============================== -->
-<article class="page" data-page="state" data-title="Smart state" data-group="Beyond the DOM" data-icon="state" data-keys="state remember forget localstorage undo redo reset watch data save persist">
-  <p class="eyebrow">Beyond the DOM</p>
-  <h1>Data that remembers</h1>
-  <p class="lede">Keep your app's data in one place. Change it like a normal object and the page updates itself. It can survive a refresh and undo mistakes.</p>
+<article class="page" data-page="state" data-title="Smart state" data-group="Beyond the DOM" data-icon="state" data-keys="state remember forget localstorage storage save load refresh reload persist undo redo reset watch stop data tojson preference cart todo">
+  <p class="eyebrow">Chapter 12 · Beyond the DOM</p>
+  <h1>Saving data and smart state</h1>
+  <p class="lede">Refresh a page and everything you typed or clicked is gone. In this chapter you'll learn to <b>save data in the visitor's browser</b> so it's still there tomorrow, and to keep your data in a <b>smart state</b> that updates the page by itself and can undo mistakes.</p>
 
-  <h2>Remember one value</h2>
-  <div class="code"><pre><code>nyx.remember("name", "Asha");   // save
-nyx.remember("name");           // → "Asha", even after a refresh
-nyx.forget("name");             // delete</code></pre></div>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="st-forget">Why pages forget</button></li>
+      <li><button type="button" data-goto="st-storage">Where the browser keeps data</button></li>
+      <li><button type="button" data-goto="st-remember">Saving and reading: nyx.remember</button></li>
+      <li><button type="button" data-goto="st-default">When nothing is saved yet</button></li>
+      <li><button type="button" data-goto="st-what">What you can save</button></li>
+      <li><button type="button" data-goto="st-delete">Deleting: nyx.forget</button></li>
+      <li><button type="button" data-goto="st-devtools">Seeing saved data</button></li>
+      <li><button type="button" data-goto="st-state">Smart state: nyx.state</button></li>
+      <li><button type="button" data-goto="st-change">Changing state</button></li>
+      <li><button type="button" data-goto="st-undo">Undo, redo and reset</button></li>
+      <li><button type="button" data-goto="st-keep">State that survives a refresh</button></li>
+      <li><button type="button" data-goto="st-more">More state tools</button></li>
+      <li><button type="button" data-goto="st-together">Putting it together</button></li>
+      <li><button type="button" data-goto="st-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="st-exercise">Exercise</button></li>
+    </ol>
+  </nav>
 
-  <h2>Smart state</h2>
-  <div class="code"><pre><code>const cart = nyx.state({ items: [] }, { remember: "cart" });
-
-// Runs now, and again after every change
-cart.watch((c) =&gt; nyx("#count").text(c.items.length));
-
-cart.items.push({ name: "Notebook", price: 120 });   // page updates by itself
-cart.undo();
-cart.redo();</code></pre></div>
-  <div class="group">
-    <div class="row"><code>.watch(fn)</code><span>Run <code>fn</code> now and after every change.</span></div>
-    <div class="row"><code>.undo()</code> <code>.redo()</code><span>Step back or forward through changes (up to 100).</span></div>
-    <div class="row"><code>.canUndo()</code> <code>.canRedo()</code><span>Use these to grey out buttons.</span></div>
-    <div class="row"><code>.reset()</code><span>Go back to the starting data.</span></div>
-    <div class="row"><code>.toJSON()</code><span>A plain copy, ready to send to a server.</span></div>
-    <div class="row"><code>{ remember: "key" }</code><span>Save to this browser and load it back next visit.</span></div>
-  </div>
-  <p>Several changes in a row, like adding three items in one click, count as one step for undo, and the page redraws once.</p>
-
-  <h2>Try it: a score with undo</h2>
+  <!-- ---------- Forget ---------- -->
+  <h2 id="st-forget">Why pages forget</h2>
+  <p>Variables live only while the page is open. Click <b>+1</b> a few times, then press <b>Run</b> again (just like refreshing a page):</p>
   <div class="play" data-play>
-    <div class="play-stage"><p>Score: <b id="score">0</b></p><div class="row-btns"><button id="plus">+1</button><button id="plus5">+5</button><button id="undo">Undo</button></div></div>
-    <textarea>const game = nyx.state({ score: 0 });
+    <div class="play-stage"><p>Clicks: <b id="st-clicks">0</b></p><button id="st-plus">+1</button></div>
+    <textarea>let clicks = 0;
 
-game.watch(g => {
-  nyx("#score").text(g.score);
-  nyx("#undo").prop("disabled", !g.canUndo());
+nyx("#st-plus").on("click", () => {
+  clicks++;
+  nyx("#st-clicks").text(clicks);
+});</textarea>
+  </div>
+  <p>Back to 0. Each time the page loads, the code starts again from the top, and <code>let clicks = 0</code> starts again too. To keep something, you have to <b>save</b> it somewhere that lasts.</p>
+
+  <!-- ---------- Storage ---------- -->
+  <h2 id="st-storage">Where the browser keeps data</h2>
+  <p>Every browser has a small store for each website, called <b>localStorage</b>. What you save there stays after a refresh, after closing the browser, even after restarting the computer, until it's deleted.</p>
+  <div class="group">
+    <div class="row head"><b>Kept in</b><span>How long it lasts, and who sees it</span></div>
+    <div class="row"><b>A variable</b><span>Until the page is refreshed or closed.</span></div>
+    <div class="row"><b>The browser (localStorage)</b><span>Until it's deleted. Only on <b>this</b> browser on <b>this</b> computer, and only for your website.</span></div>
+    <div class="row"><b>A server</b><span>Until it's deleted. Everywhere: other computers, phones, other people. You learned this in <a href="#ajax">Servers and AJAX</a>.</span></div>
+  </div>
+  <p>The browser is perfect for <b>preferences</b> and <b>work in progress</b>: a visitor's name, a "don't show this again" choice, a half-written form, a shopping list.</p>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Not for secrets</b><p>Anyone using the same computer can see what's saved, and so can any script on your page. Never save passwords or card numbers in the browser.</p></div></div>
+
+  <!-- ---------- Remember ---------- -->
+  <h2 id="st-remember">Saving and reading: nyx.remember</h2>
+  <p>Give <code>nyx.remember()</code> a <b>name</b> and a <b>value</b> to save. Give it just the name to read the value back:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx.remember(</code><small>save</small></span>
+    <span class="syn-part"><code>"name",</code><small>under this name</small></span>
+    <span class="syn-part"><code>"Asha"</code><small>this value</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
+  <div class="code"><pre><code>nyx.remember("name", "Asha");   // save
+nyx.remember("name");           // read: "Asha"</code></pre></div>
+  <p>Type your name and press <b>Save</b>. Then press <b>Run</b> again, or even refresh this whole page and come back: your name is still there.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><input id="st-name" placeholder="Your name" aria-label="Your name"><button id="st-save">Save</button></div><p id="st-hello"></p></div>
+    <textarea>function greet() {
+  const name = nyx.remember("student-name");
+  if (name) {
+    nyx("#st-hello").text("Welcome back, " + name + "!");
+  } else {
+    nyx("#st-hello").text("Hello, stranger.");
+  }
+}
+
+nyx("#st-save").on("click", () => {
+  nyx.remember("student-name", nyx("#st-name").value());
+  greet();
 });
 
-nyx("#plus").on("click", () => game.score++);
-nyx("#plus5").on("click", () => game.score += 5);
-nyx("#undo").on("click", () => game.undo());</textarea>
+greet();</textarea>
+  </div>
+  <p class="hint-line">Names are up to you. Use clear ones like <code>"student-name"</code>, and use the exact same spelling to read the value back.</p>
+
+  <!-- ---------- Default ---------- -->
+  <h2 id="st-default">When nothing is saved yet</h2>
+  <p>On a visitor's first visit, nothing is saved, so reading gives <code>undefined</code>. Add <code>??</code> and a starting value. It means "if there's nothing, use this instead":</p>
+  <div class="code"><pre><code>const size = nyx.remember("text-size") ?? "medium";
+const visits = nyx.remember("visits") ?? 0;</code></pre></div>
+  <p>A visit counter that keeps counting across refreshes. Press <b>Run</b> a few times:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="st-visits"></p></div>
+    <textarea>const visits = (nyx.remember("visits") ?? 0) + 1;
+nyx.remember("visits", visits);
+
+const times = nyx.plural(visits, "time");
+nyx("#st-visits").text("You've run this " + times + ".");</textarea>
+  </div>
+  <p class="hint-line">Why <code>??</code> and not <code>||</code>? <code>||</code> also replaces <code>0</code>, <code>false</code> and empty text, which are real saved values. <code>??</code> only replaces "nothing".</p>
+
+  <!-- ---------- What ---------- -->
+  <h2 id="st-what">What you can save</h2>
+  <p>Nyx saves your value as text (in the JSON format from <a href="#ajax">Servers and AJAX</a>) and turns it back when you read it, so it comes back the same type:</p>
+  <div class="group">
+    <div class="row head"><b>Value</b><span>Can it be saved?</span></div>
+    <div class="row"><b>Text, numbers, true / false</b><span>Yes: <code>nyx.remember("age", 15)</code> gives back the number <code>15</code>.</span></div>
+    <div class="row"><b>Lists</b><span>Yes: <code>nyx.remember("marks", [90, 85, 77])</code></span></div>
+    <div class="row"><b>Objects</b><span>Yes: <code>nyx.remember("profile", { name: "Asha", class: 8 })</code></span></div>
+    <div class="row"><b>Dates</b><span>They come back as text, like <code>"2026-11-29T10:15:00.000Z"</code>. <code>nyx.date()</code> and <code>nyx.ago()</code> read that text fine.</span></div>
+    <div class="row"><b>Functions and page elements</b><span>No. Save the data you need instead, like an element's text. Nyx tells you if you try.</span></div>
+  </div>
+  <p class="hint-line">Each website gets about 5 MB, which is plenty for preferences and lists. If it fills up, Nyx tells you.</p>
+
+  <!-- ---------- Forget ---------- -->
+  <h2 id="st-delete">Deleting: nyx.forget</h2>
+  <p><code>nyx.forget()</code> deletes a saved value. A "Don't show again" notice stays hidden once it's closed; the second button brings it back:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="st-notice" class="st-notice"><span>The library is closed on Saturday.</span><button id="st-close">Don't show again</button></div><button id="st-bring">Bring the notice back</button></div>
+    <textarea>if (nyx.remember("notice-closed")) {
+  nyx("#st-notice").hide();
+}
+
+nyx("#st-close").on("click", () => {
+  nyx.remember("notice-closed", true);
+  nyx("#st-notice").fadeOut();
+});
+
+nyx("#st-bring").on("click", () => {
+  nyx.forget("notice-closed");
+  nyx("#st-notice").fadeIn();
+});</textarea>
+  </div>
+  <p class="hint-line">Close the notice, then press <b>Run</b>: it stays hidden. Visitors can also delete everything a site saved, from their browser's settings, so always have a sensible starting value.</p>
+
+  <!-- ---------- DevTools ---------- -->
+  <h2 id="st-devtools">Seeing saved data</h2>
+  <p>You can look inside the browser's store. Open the developer tools (<kbd>F12</kbd>), choose the <b>Application</b> tab (<b>Storage</b> in Firefox), then <b>Local storage</b> and this website. Nyx's values have names starting with <code>nyx:</code>, like <code>nyx:student-name</code>, so they never mix with other scripts' data. You can edit or delete them there too.</p>
+  <p>In plain JavaScript, saving and reading takes a few more steps:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">Plain JavaScript</p>
+      <div class="code"><pre><code>localStorage.setItem("marks", JSON.stringify([90, 85]));
+const marks = JSON.parse(localStorage.getItem("marks"));</code></pre></div>
+      <p class="small-note">Turn the list into text yourself, and back again. A typo in the text makes <code>JSON.parse</code> crash.</p></div>
+    <div><p class="mini-label good">Nyx</p>
+      <div class="code"><pre><code>nyx.remember("marks", [90, 85]);
+const marks = nyx.remember("marks");</code></pre></div>
+      <p class="small-note">Nyx does the converting, and keeps working even when a browser blocks saving.</p></div>
+  </div>
+
+  <!-- ---------- State ---------- -->
+  <h2 id="st-state">Smart state: nyx.state</h2>
+  <p>As pages grow, the same data appears in several places: a score in the header, a progress bar, a "Well done!" message. Each change means updating every place by hand, and it's easy to forget one.</p>
+  <p><code>nyx.state()</code> keeps your data in one object, called the <b>state</b>. You describe <b>once</b> how the page should look, using <code>.watch()</code>, and Nyx runs it again whenever the data changes:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Score: <b id="st-score">0</b></p><div class="st-bar"><div id="st-fill"></div></div><p id="st-praise"></p><div class="row-btns"><button id="st-one">+1</button><button id="st-five">+5</button></div></div>
+    <textarea>const game = nyx.state({ score: 0 });
+
+game.watch((g) => {
+  nyx("#st-score").text(g.score);
+  nyx("#st-fill").css("width", Math.min(g.score, 20) * 5 + "%");
+  nyx("#st-praise").text(g.score >= 20 ? "Well done!" : "");
+});
+
+nyx("#st-one").on("click", () => game.score++);
+nyx("#st-five").on("click", () => game.score += 5);</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>nyx.state({ score: 0 })</code><span>Make a state with one value, <code>score</code>, starting at 0.</span></li>
+    <li><code>game.watch((g) =&gt; { ... })</code><span>Draw the page from the data. It runs straight away, and again after every change. <code>g</code> is the state.</span></li>
+    <li><code>game.score++</code><span>Just change the data. You never touch the page here: <code>.watch()</code> does that.</span></li>
+  </ol>
+  <p class="hint-line">The buttons only change the score. The number, the bar and the message all follow by themselves.</p>
+
+  <!-- ---------- Change ---------- -->
+  <h2 id="st-change">Changing state</h2>
+  <p>Change a state exactly like a normal object or list. Every kind of change is noticed:</p>
+  <div class="code"><pre><code>const cart = nyx.state({ items: [], coupon: "", open: false });
+
+cart.open = true;                                // change a value
+cart.items.push({ name: "Notebook", price: 60 }); // add to a list
+cart.items[0].price = 55;                        // change something inside
+cart.items.splice(0, 1);                         // remove from a list
+cart.coupon = "";                                // the same value: nothing happens</code></pre></div>
+  <p>Several changes in a row, like everything in one click, are gathered up, and <code>.watch()</code> runs <b>once</b> after them, not once per line. That keeps pages fast.</p>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>A state holds plain data</b><p>Text, numbers, true/false, lists and objects. Not functions or page elements: keep those in normal variables. And the state itself must be an object in <code>{ }</code>: write <code>nyx.state({ count: 0 })</code>, not <code>nyx.state(0)</code>.</p></div></div>
+
+  <!-- ---------- Undo ---------- -->
+  <h2 id="st-undo">Undo, redo and reset</h2>
+  <p>A state remembers its last 100 changes, so undo comes free. <code>.canUndo()</code> and <code>.canRedo()</code> tell you whether there's anything to undo or redo, which is handy for greying out buttons:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p class="t-big" id="st-total">0</p><div class="row-btns"><button id="st-add">+10</button><button id="st-undo-btn">Undo</button><button id="st-redo-btn">Redo</button><button id="st-reset">Reset</button></div></div>
+    <textarea>const counter = nyx.state({ total: 0 });
+
+counter.watch((c) => {
+  nyx("#st-total").text(c.total);
+  nyx("#st-undo-btn").prop("disabled", !c.canUndo());
+  nyx("#st-redo-btn").prop("disabled", !c.canRedo());
+});
+
+nyx("#st-add").on("click", () => counter.total += 10);
+nyx("#st-undo-btn").on("click", () => counter.undo());
+nyx("#st-redo-btn").on("click", () => counter.redo());
+nyx("#st-reset").on("click", () => counter.reset());</textarea>
+  </div>
+  <div class="group">
+    <div class="row head"><b>Tool</b><span>What it does</span></div>
+    <div class="row"><code>state.undo()</code><span>Go back one change.</span></div>
+    <div class="row"><code>state.redo()</code><span>Go forward again, after an undo. Making a new change clears the redo steps.</span></div>
+    <div class="row"><code>state.canUndo()</code><span><code>true</code> if there's something to undo.</span></div>
+    <div class="row"><code>state.canRedo()</code><span><code>true</code> if there's something to redo.</span></div>
+    <div class="row"><code>state.reset()</code><span>Back to the starting data. Reset can be undone too.</span></div>
+  </div>
+
+  <!-- ---------- Keep ---------- -->
+  <h2 id="st-keep">State that survives a refresh</h2>
+  <p>Add <code>{ remember: "a name" }</code>, and the state saves itself in the browser after every change, and loads itself back next time. It's <code>nyx.remember()</code> and <code>nyx.state()</code> working together:</p>
+  <div class="code"><pre><code>const cart = nyx.state({ items: [] }, { remember: "cart" });</code></pre></div>
+  <p>A packing list. Add a few things, then press <b>Run</b> again or refresh the page:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="st-pack-form" class="row-btns" onsubmit="return false"><input name="thing" placeholder="Something to pack" aria-label="Something to pack"><button>Add</button></form><ul id="st-pack"></ul><button id="st-clear">Clear the list</button></div>
+    <textarea>const trip = nyx.state({ things: [] }, { remember: "trip" });
+
+trip.watch((t) => {
+  const list = nyx("#st-pack").empty();
+  t.things.forEach((thing) => {
+    list.append(nyx.create("li", { text: thing }));
+  });
+});
+
+nyx("#st-pack-form").on("submit", (event, form) => {
+  event.preventDefault();
+  const box = form.find("[name=thing]");
+  if (box.value().trim()) trip.things.push(box.value().trim());
+  box.value("");
+});
+
+nyx("#st-clear").on("click", () => trip.reset());</textarea>
+  </div>
+  <p class="hint-line"><code>trip.reset()</code> goes back to the starting data, an empty list, and that's saved too. To delete the saved copy completely, use <code>nyx.forget("trip")</code>.</p>
+
+  <!-- ---------- More ---------- -->
+  <h2 id="st-more">More state tools</h2>
+  <div class="group">
+    <div class="row head"><b>Tool</b><span>What it does</span></div>
+    <div class="row"><code>state.toJSON()</code><span>A plain copy of the data, not connected to the state. Use it to send to a server: <code>nyx.post("/api/cart", cart.toJSON())</code>.</span></div>
+    <div class="row"><code>const w = state.watch(fn)</code><span>Gives back a watcher. <code>w.stop()</code> stops it, like the timers in <a href="#time">Timers and delays</a>.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Watch the Output below.</p></div>
+    <textarea>const quiz = nyx.state({ answered: 0, right: 0 });
+
+const watcher = quiz.watch((q) => {
+  print(q.right + " right out of " + q.answered);
+});
+
+quiz.answered++;
+quiz.right++;
+await nyx.wait("100ms");
+
+watcher.stop();
+quiz.answered++;
+await nyx.wait("100ms");
+
+print("The data now:", quiz.toJSON());</textarea>
+  </div>
+  <p class="hint-line">The watcher printed the start and the first change, but not the last one: it had been stopped. The <code>await nyx.wait()</code> lines give Nyx a moment to run the watcher, because it waits until a batch of changes is finished.</p>
+  <p>A state's own tools use these names, so your data can't: <code>watch</code>, <code>undo</code>, <code>redo</code>, <code>canUndo</code>, <code>canRedo</code>, <code>reset</code> and <code>toJSON</code>. Nyx tells you if you try.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="st-together">Putting it together</h2>
+  <p>A homework planner that remembers your tasks, ticks them off, counts what's left and lets you undo:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="st-hw-form" class="row-btns" onsubmit="return false"><input name="task" placeholder="New homework" aria-label="New homework"><button>Add</button></form><ul id="st-hw" class="st-tasks"></ul><p id="st-left"></p><button id="st-hw-undo">Undo</button></div>
+    <textarea>const start = { tasks: [] };
+const planner = nyx.state(start, { remember: "homework" });
+
+planner.watch((p) => {
+  const list = nyx("#st-hw").empty();
+  p.tasks.forEach((task, i) => {
+    const item = nyx.create("li", { text: task.text });
+    item.data("index", i);
+    item.toggleClass("done", task.done);
+    list.append(item);
+  });
+  const left = p.tasks.filter((task) => !task.done).length;
+  nyx("#st-left").text(nyx.plural(left, "task") + " left");
+  nyx("#st-hw-undo").prop("disabled", !p.canUndo());
+});
+
+nyx("#st-hw-form").on("submit", (event, form) => {
+  event.preventDefault();
+  const box = form.find("[name=task]");
+  const text = box.value().trim();
+  if (text) planner.tasks.push({ text, done: false });
+  box.value("");
+});
+
+nyx("#st-hw").on("click", "li", (event, item) => {
+  const task = planner.tasks[item.data("index")];
+  task.done = !task.done;
+});
+
+nyx("#st-hw-undo").on("click", () => planner.undo());</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>nyx.state(start, { remember: "homework" })</code><span>The tasks live in one state, saved in the browser.</span></li>
+    <li><code>item.data("index", i)</code><span>Each list item remembers its position in the list, so a click knows which task it is.</span></li>
+    <li><code>p.tasks.filter((task) =&gt; !task.done).length</code><span>Count the tasks that aren't done. <code>.filter()</code> keeps the items that pass the test; <code>!</code> means "not".</span></li>
+    <li><code>planner.tasks.push({ text, done: false })</code><span>Add a task. <code>{ text }</code> is short for <code>{ text: text }</code>.</span></li>
+    <li><code>task.done = !task.done;</code><span>Clicking a task flips it between done and not done. The page, the count and the saved copy all follow.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="st-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><b>Reading a different name than you saved</b><span><code>"studentName"</code> and <code>"student-name"</code> are different. Use exactly the same name.</span></div>
+    <div class="row"><b>Getting <code>undefined</code> on the first visit</b><span>Nothing is saved yet. Add a starting value: <code>nyx.remember("visits") ?? 0</code>.</span></div>
+    <div class="row"><b>Saving a password</b><span>Never. Anyone with the computer can read the browser's store.</span></div>
+    <div class="row"><b>Expecting it on another device</b><span>The browser's store is only on this browser. To share data between devices, save it on a server.</span></div>
+    <div class="row"><b>nyx.state(0)</b><span>A state is an object: <code>nyx.state({ count: 0 })</code>, then use <code>state.count</code>.</span></div>
+    <div class="row"><b>Updating the page in a click listener</b><span>Change the data only, and let <code>.watch()</code> draw the page.</span></div>
+    <div class="row"><b>The page doesn't change after a change</b><span>Change the state itself (<code>cart.items.push(...)</code>), not a copy from <code>.toJSON()</code>.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="st-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Save the text size as "large".</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 1" data-answer="remember">("text-size", "large");</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Read it back, using "medium" if nothing is saved.</p>
+      <pre class="ex-code">const size = nyx.remember("text-size") <input aria-label="Answer 2" data-answer="??"> "medium";</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Delete the saved text size.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 3" data-answer="forget">("text-size");</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Make a state with a score of 0.</p>
+      <pre class="ex-code">const game = nyx.<input aria-label="Answer 4" data-answer="state">({ score: 0 });</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Show the score now and after every change.</p>
+      <pre class="ex-code">game.<input aria-label="Answer 5" data-answer="watch">((g) => nyx("#score").text(g.score));</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Go back one change.</p>
+      <pre class="ex-code">game.<input aria-label="Answer 6" data-answer="undo">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. Make the cart save itself in the browser.</p>
+      <pre class="ex-code">const cart = nyx.state({ items: [] }, { <input aria-label="Answer 7" data-answer="remember">: "cart" });</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Variables are lost on refresh. The browser's store (localStorage) keeps data until it's deleted, on this browser only.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.remember(name, value)</code> saves; <code>nyx.remember(name)</code> reads; <code>nyx.forget(name)</code> deletes.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Use <code>??</code> for a starting value. Never save passwords.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.state({ ... })</code> keeps data in one place. Change it like a normal object.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.watch()</code> draws the page now and after every change. Change the data; let the watcher update the page.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.undo()</code>, <code>.redo()</code> and <code>.reset()</code> come free. <code>{ remember: "name" }</code> saves the state in the browser.</span></div>
   </div>
 </article>
 

@@ -1376,18 +1376,49 @@
    * ================================================================== */
 
   // nyx.remember("name", "Asha") saves;  nyx.remember("name") reads it back
+  // Saved in this browser (localStorage) under "nyx:name", so it survives a refresh.
+  let storageWarned = false;
+  function storageKey(key, name) {
+    if (typeof key === "string" && key.trim()) return "nyx:" + key;
+    tell("error", `nyx.${name}() needs a name for the value, in quotes.`, `Example: nyx.${name}("theme"${name === "remember" ? ', "dark"' : ""})`);
+    return null;
+  }
   nyx.remember = function (key, value) {
-    try {
-      if (value === undefined) {
-        const raw = localStorage.getItem("nyx:" + key);
+    const k = storageKey(key, "remember");
+    if (!k) return undefined;
+    if (value === undefined) {
+      try {
+        const raw = localStorage.getItem(k);
         return raw == null ? undefined : JSON.parse(raw);
+      } catch (e) {
+        return undefined; // storage blocked, or the saved text was damaged
       }
-      localStorage.setItem("nyx:" + key, JSON.stringify(value));
-    } catch (e) { /* storage blocked: carry on without it */ }
+    }
+    if (typeof value === "function") {
+      tell("error", `nyx.remember("${key}", ...) can't save a function.`, "Save data instead: text, numbers, true/false, lists and objects.");
+      return value;
+    }
+    if (value instanceof NyxList || isElement(value)) {
+      tell("error", `nyx.remember("${key}", ...) can't save a page element.`, `Save what you need from it instead, like its text: nyx.remember("${key}", nyx("#name").text())`);
+      return value;
+    }
+    try {
+      localStorage.setItem(k, JSON.stringify(value));
+    } catch (e) {
+      const full = e && (e.name === "QuotaExceededError" || e.code === 22);
+      if (full) tell("error", `I couldn't save "${key}": this browser's storage for the site is full.`, "Each site gets about 5 MB. Forget values you no longer need with nyx.forget().");
+      else if (!storageWarned) {
+        storageWarned = true;
+        tell("warn", "This browser isn't letting the page save anything, so nyx.remember() won't last after a refresh.",
+          "This happens in some private windows, or when cookies and site data are blocked. Everything else keeps working.");
+      }
+    }
     return value;
   };
   nyx.forget = function (key) {
-    try { localStorage.removeItem("nyx:" + key); } catch (e) { /* ignore */ }
+    const k = storageKey(key, "forget");
+    if (!k) return;
+    try { localStorage.removeItem(k); } catch (e) { /* storage blocked: nothing was saved anyway */ }
   };
 
   const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
@@ -1398,7 +1429,22 @@
    * cart.watch(s => nyx("#count").text(s.items.length))    // runs now and after every change
    * cart.undo()  cart.redo()  cart.reset()
    */
+  const STATE_METHODS = ["watch", "undo", "redo", "canUndo", "canRedo", "reset", "toJSON"];
   nyx.state = function (initial, options = {}) {
+    if (!initial || typeof initial !== "object") {
+      const name = typeof initial === "number" ? "count" : typeof initial === "string" ? "text" : "value";
+      tell("error", "nyx.state() needs an object in { }, with a name for each value.",
+        `Example: nyx.state({ ${name}: ${initial === undefined ? 0 : JSON.stringify(initial)} }), then use state.${name}.`);
+      initial = {};
+    }
+    Object.keys(options).forEach((k) => {
+      if (k !== "remember") tell("warn", `"${k}" is not a nyx.state() option.`, (closest(k, ["remember"]) ? 'Did you mean "remember"? ' : "") + 'Example: nyx.state({ score: 0 }, { remember: "game" })');
+    });
+    const clash = Object.keys(initial).filter((k) => STATE_METHODS.includes(k));
+    if (clash.length) {
+      tell("error", `"${clash[0]}" can't be a name in nyx.state(), because .${clash[0]}() is one of its tools.`,
+        `Choose another name, like "${clash[0]}Value". Reserved names: ${STATE_METHODS.join(", ")}.`);
+    }
     const start = clone(initial);
     const data = clone(initial);
     if (options.remember) {
@@ -1425,12 +1471,22 @@
       }
     }
     function replaceWith(snapshot) {
+      if (Array.isArray(data)) { data.length = 0; data.push(...snapshot); return; }
       Object.keys(data).forEach((k) => delete data[k]);
       Object.assign(data, snapshot);
     }
 
     const api = {
-      watch(fn) { watchers.push(fn); fn(root); return root; },
+      // Runs fn now and after every change. Returns { stop } to stop watching.
+      watch(fn) {
+        if (typeof fn !== "function") {
+          tell("error", ".watch() needs a function to run after every change.", "Example: cart.watch((c) => nyx(\"#count\").text(c.items.length));");
+          return { stop() {} };
+        }
+        watchers.push(fn);
+        fn(root);
+        return { stop() { const i = watchers.indexOf(fn); if (i >= 0) watchers.splice(i, 1); } };
+      },
       undo() {
         if (!past.length) return false;
         future.push(clone(data));

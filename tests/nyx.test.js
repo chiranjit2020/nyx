@@ -183,6 +183,32 @@ server.listen(0, async () => {
       nyx.locale = undefined;
       ok(nyx.ago(Date.now() - nyx.time("3 hours")) === "3 hours ago" && nyx.ago(Date.now() - nyx.time("1 day")) === "yesterday", "ago");
     }
+    { // remember / forget / state
+      const tick = () => new Promise((r) => setTimeout(r, 0));
+      nyx.remember("theme", "dark"); ok(nyx.remember("theme") === "dark" && w.localStorage.getItem("nyx:theme") === '"dark"', "remember text");
+      nyx.remember("marks", [90, 80]); ok(nyx.remember("marks").join() === "90,80", "remember list");
+      nyx.forget("theme"); ok(nyx.remember("theme") === undefined, "forget");
+      nyx.remember(() => 1); ok(/needs a name/.test(last().message), "remember no name");
+      nyx.remember("fn", () => 1); ok(/can't save a function/.test(last().message), "remember function");
+      nyx.remember("el", nyx("#btn")); ok(/can't save a page element/.test(last().message) && /\.text\(\)/.test(last().hint), "remember element");
+      const bad = nyx.state(0); ok(/needs an object/.test(last().message) && /count: 0/.test(last().hint) && typeof bad.watch === "function", "state number " + last().hint);
+      nyx.state({ reset: false }); ok(/"reset" can't be a name/.test(last().message), "state reserved name");
+      nyx.state({ a: 1 }, { remeber: "x" }); ok(/Did you mean "remember"/.test(last().hint), "state option typo");
+      const list = nyx.state([1, 2, 3]);
+      list.pop(); await tick(); list.undo(); await tick(); ok(list.toJSON().join() === "1,2,3", "array undo " + JSON.stringify(list.toJSON()));
+      list.redo(); await tick(); ok(JSON.stringify(list.toJSON()) === "[1,2]", "array redo " + JSON.stringify(list.toJSON()));
+      const game = nyx.state({ score: 0 }, { remember: "game" });
+      let seen = [];
+      const watcher = game.watch((g) => seen.push(g.score));
+      game.score++; game.score += 5; await tick();
+      ok(seen.join() === "0,6", "watch batches " + seen);
+      ok(nyx.remember("game").score === 6, "state remembered");
+      watcher.stop(); game.score = 10; await tick(); ok(seen.join() === "0,6", "watch stop");
+      ok(game.canUndo() && game.undo() && game.score === 6, "undo");
+      game.reset(); await tick(); ok(game.score === 0 && nyx.remember("game").score === 0, "reset");
+      const again = nyx.state({ score: 0 }, { remember: "game" }); ok(again.score === 0, "state loads saved");
+      nyx.forget("game");
+    }
     ok(nyx.time("2 seconds") === 2000, "time");
     ok(nyx.time("1 minute 30 seconds") === 90000 && nyx.time("1h 30m") === 5400000 && nyx.time("2 minutes and 5 seconds") === 125000, "time combos");
     ok(nyx.time("a week") === 604800000 && nyx.time("500") === 500 && nyx.time(".5s") === 500, "time week/plain/decimal");
