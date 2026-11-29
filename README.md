@@ -44,7 +44,7 @@ nyx.get("/api/postz")   // Nothing found at /api/postz (404). Check the spelling
 | Formatting | `nyx.money(149999, "INR")` `nyx.number` `nyx.plural` `nyx.ago` `nyx.date` `nyx.locale` |
 | State | `nyx.state()` with watch, undo, redo and saving · `nyx.remember()` |
 | Forms | `nyx.check("#form", { email: "required, email" })` `nyx.rule` `.showError` `.ok` |
-| Search | `nyx.search(list, "rahul kumr")` · `nyx.closest()` |
+| Search | `nyx.search(list, "rahul kumr")` · `nyx("#list li").search(text)` · `nyx.closest()` |
 | Helpers | `toast` `copy` `say` `shortcut` `online` `chart` `appear` |
 
 Full guide with live, editable examples: **[chiranjitkarmakar.com/nyx](https://www.chiranjitkarmakar.com/nyx/)**

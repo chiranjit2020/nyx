@@ -209,6 +209,26 @@ server.listen(0, async () => {
       const again = nyx.state({ score: 0 }, { remember: "game" }); ok(again.score === 0, "state loads saved");
       nyx.forget("game");
     }
+    { // search
+      const cities = ["Kolkata", "Mumbai", "Delhi", "Bengalūru", "Howrah"];
+      ok(nyx.search(cities, "kolkta").join() === "Kolkata", "search typo");
+      ok(nyx.search(cities, "bengaluru").join() === "Bengalūru", "search accents");
+      ok(nyx.search(cities, undefined).length === 5 && nyx.search(cities, "  ").length === 5, "search empty query");
+      const people = [{ name: "Rahul Kumar", city: "Kolkata", address: { pin: "700001" } }, { name: "Asha Roy", city: "Howrah", address: { pin: "711101" } }];
+      ok(nyx.search(people, "rahul kumr", ["name"]).length === 1, "search objects");
+      ok(nyx.search(people, "711101", ["address.pin"])[0].name === "Asha Roy", "search nested path");
+      ok(nyx.search(people, "howrah")[0].name === "Asha Roy", "search all fields");
+      nyx.search(people, "x", ["nmae"]); ok(/no item in the list has a field called "nmae"/i.test(last().message) && /"name"/.test(last().hint), "search key typo " + last().hint);
+      ok(nyx.search(people, "asha", "name").length === 1 && /\["name"\]/.test(last().message), "search key as text");
+      ok(nyx.search(null, "x").length === 0 && /needs a list/.test(last().message), "search no list");
+      nyx("body").append('<ul id="sl"><li>Kolkata</li><li>Mumbai</li><li>Howrah</li><li>Kolar</li></ul>');
+      const hits = nyx("#sl li").search("kol");
+      ok(hits.count() === 2 && hits.eq(0).text() === "Kolkata" && hits.eq(1).text() === "Kolar", "element search page order");
+      ok(nyx("#sl li").search("").count() === 4, "element search empty");
+      ok(nyx("#sl li").search("mumbay").text() === "Mumbai", "element search typo");
+      nyx("#sl").remove();
+      ok(nyx.closest("mumbay", cities) === "Mumbai" && nyx.closest("zzz", cities) === null, "closest");
+    }
     ok(nyx.time("2 seconds") === 2000, "time");
     ok(nyx.time("1 minute 30 seconds") === 90000 && nyx.time("1h 30m") === 5400000 && nyx.time("2 minutes and 5 seconds") === 125000, "time combos");
     ok(nyx.time("a week") === 604800000 && nyx.time("500") === 500 && nyx.time(".5s") === 500, "time week/plain/decimal");

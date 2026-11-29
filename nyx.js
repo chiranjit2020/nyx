@@ -1800,31 +1800,82 @@
     return best <= allowed ? 2 + best : null;
   }
 
+  // Lowercase, and ignore accents, so "Bengalūru" matches "bengaluru"
+  const plainText = (v) => String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const searchWords = (query) => plainText(query).trim().split(/\s+/).filter(Boolean);
+
+  // Score every item; items missing a word are dropped. Exact matches push out typo matches.
+  function rank(items, textOf, words) {
+    const scored = [];
+    items.forEach((item, index) => {
+      const text = textOf(item);
+      let total = 0;
+      let exact = true;
+      for (const w of words) {
+        const sc = wordScore(text, w);
+        if (sc === null) return;
+        if (sc > 1) exact = false;
+        total += sc;
+      }
+      scored.push({ item, index, total, exact });
+    });
+    return scored.some((r) => r.exact) ? scored.filter((r) => r.exact) : scored;
+  }
+
+  // Read "city" or "address.city" from an object
+  const readPath = (item, path) => String(path).split(".").reduce((v, k) => (v == null ? v : v[k]), item);
+
   // nyx.search(people, "rahul kumr", ["name", "city"]) -> matching people, best first
   nyx.search = function (list, query, keys) {
-    const words = String(query).toLowerCase().trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return list.slice();
-    const textOf = (item) => (keys ? keys.map((k) => item[k]).join(" ") : String(item)).toLowerCase();
-    const scored = list
-      .map((item) => {
-        const text = textOf(item);
-        let total = 0;
-        let exact = true;
-        for (const w of words) {
-          const s = wordScore(text, w);
-          if (s === null) return null;
-          if (s > 1) exact = false;
-          total += s;
+    if (list instanceof NyxList) {
+      tell("error", "nyx.search() searches a list of data. For elements on the page, use .search() on them.", 'Example: nyx("#cities li").search("kolkata")');
+      return [];
+    }
+    if (!Array.isArray(list)) {
+      tell("error", "nyx.search() needs a list in [ ] to search.", 'Example: nyx.search(["Kolkata", "Delhi"], "kolkta")');
+      return [];
+    }
+    if (typeof keys === "string") {
+      tell("warn", `Put the field names in a list: ["${keys}"].`, `Example: nyx.search(students, "asha", ["${keys}"])`);
+      keys = [keys];
+    }
+    if (keys !== undefined && !Array.isArray(keys)) {
+      tell("error", "The third value of nyx.search() should be a list of field names.", 'Example: nyx.search(students, "asha", ["name", "city"])');
+      return [];
+    }
+    if (keys && list.length && typeof list[0] === "object") {
+      const known = Object.keys(list[0]);
+      keys.forEach((k) => {
+        if (!list.some((item) => item && readPath(item, k) !== undefined)) {
+          const guess = closest(String(k).split(".")[0], known);
+          tell("warn", `No item in the list has a field called "${k}".`, guess ? `Did you mean "${guess}"?` : "Fields in the first item: " + known.join(", "));
         }
-        return { item, total, exact };
-      })
-      .filter(Boolean);
-    // If some items contain every word exactly, typo-matches are just noise: drop them
-    const keep = scored.some((r) => r.exact) ? scored.filter((r) => r.exact) : scored;
-    return keep.sort((a, b) => a.total - b.total).map((r) => r.item);
+      });
+    }
+    const words = searchWords(query);
+    if (!words.length) return list.slice();
+    const textOf = (item) => plainText(keys
+      ? keys.map((k) => readPath(item, k)).filter((v) => v != null).join(" ")
+      : (item && typeof item === "object" ? Object.values(item).join(" ") : item));
+    return rank(list, textOf, words).sort((a, b) => a.total - b.total || a.index - b.index).map((r) => r.item);
   };
 
-  nyx.closest = closest;
+  // nyx("#cities li").search("kolkta") -> the elements whose text matches, in page order
+  NyxList.prototype.search = function (query) {
+    const words = searchWords(query);
+    if (!words.length) return new NyxList(this.elements.slice(), this.selector);
+    const kept = rank(this.elements, (el) => plainText(el.textContent), words).sort((a, b) => a.index - b.index);
+    return new NyxList(kept.map((r) => r.item), this.selector);
+  };
+
+  // nyx.closest("mumbay", cities) -> "Mumbai", or null when nothing is close enough
+  nyx.closest = function (word, choices) {
+    if (!Array.isArray(choices)) {
+      tell("error", "nyx.closest() needs a list of choices in [ ].", 'Example: nyx.closest("mumbay", ["Mumbai", "Delhi"])');
+      return null;
+    }
+    return closest(String(word == null ? "" : word), choices.map(String));
+  };
 
   /* ================================================================== *
    * 12. Everyday helpers
@@ -1961,6 +2012,7 @@
       '  nyx.check("#form", rules)        check a form with short rules',
       '  nyx.rule("name", fn)             make your own form rule',
       "  nyx.search(list, text)           search that forgives typos",
+      '  nyx("li").search(text)           the matching elements on the page',
       '  nyx.toast("Saved")               small pop-up message',
     ].join("\n"));
   };

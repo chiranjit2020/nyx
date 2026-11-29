@@ -4927,31 +4927,303 @@ club.submit(async (data, form) => {
 </article>
 
 <!-- =============================== SEARCH =============================== -->
-<article class="page" data-page="search" data-title="Search" data-group="Beyond the DOM" data-icon="search" data-keys="search fuzzy typo filter closest did you mean list">
-  <p class="eyebrow">Beyond the DOM</p>
-  <h1>Search that forgives typos</h1>
-  <p class="lede">Filter any list, even when people misspell what they type. No server needed.</p>
+<article class="page" data-page="search" data-title="Search" data-group="Beyond the DOM" data-icon="search" data-keys="search fuzzy typo misspell filter find list objects fields keys closest did you mean suggestion results no results elements hide show">
+  <p class="eyebrow">Chapter 14 · Beyond the DOM</p>
+  <h1>Searching lists</h1>
+  <p class="lede">People make typos when they search: "kolkta", "rahul kumr", "mumbay". In this chapter you'll build search boxes that still find the right thing, for lists of words, lists of records, and lists already on the page, and suggest "Did you mean...?" when nothing matches.</p>
 
-  <div class="code"><pre><code>const found = nyx.search(students, "rahul kumr", ["name", "city"]);
-// → [{ name: "Rahul Kumar", city: "Kolkata" }]  best match first</code></pre></div>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="se-how">How Nyx search works</button></li>
+      <li><button type="button" data-goto="se-words">Searching a list of words</button></li>
+      <li><button type="button" data-goto="se-objects">Searching records</button></li>
+      <li><button type="button" data-goto="se-page">Filtering a list on the page</button></li>
+      <li><button type="button" data-goto="se-none">Counts and "no results"</button></li>
+      <li><button type="button" data-goto="se-closest">"Did you mean...?": nyx.closest</button></li>
+      <li><button type="button" data-goto="se-big">Very big lists</button></li>
+      <li><button type="button" data-goto="se-together">Putting it together</button></li>
+      <li><button type="button" data-goto="se-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="se-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- How ---------- -->
+  <h2 id="se-how">How Nyx search works</h2>
+  <p>A plain search only finds exact text, so one wrong letter finds nothing. Nyx's search is more forgiving, and follows a few simple rules:</p>
   <div class="group">
-    <div class="row"><code>nyx.search(list, text)</code><span>For a list of words.</span></div>
-    <div class="row"><code>nyx.search(list, text, ["name"])</code><span>For a list of objects: which fields to search.</span></div>
-    <div class="row"><code>nyx.closest(word, choices)</code><span>The closest choice, or <code>null</code>. Build your own "Did you mean…?".</span></div>
+    <div class="row head"><b>Rule</b><span>Example</span></div>
+    <div class="row"><b>Capitals and accents don't matter</b><span><code>"KOLKATA"</code> and <code>"bengaluru"</code> find "Kolkata" and "Bengalūru".</span></div>
+    <div class="row"><b>Part of a word is enough</b><span><code>"kol"</code> finds "Kolkata" and "Kolar".</span></div>
+    <div class="row"><b>Small typos are forgiven</b><span><code>"kolkta"</code> finds "Kolkata". Longer words may have more mistakes: about one for every four letters.</span></div>
+    <div class="row"><b>Short words must be exact</b><span>Words of one or two letters, like <code>"de"</code>, aren't corrected, or they'd match almost everything.</span></div>
+    <div class="row"><b>Every word must match</b><span><code>"rahul kol"</code> finds Rahul from Kolkata, not every Rahul.</span></div>
+    <div class="row"><b>Best matches come first</b><span>Exact matches beat typo matches, and if anything matches exactly, typo matches are left out.</span></div>
   </div>
 
+  <!-- ---------- Words ---------- -->
+  <h2 id="se-words">Searching a list of words</h2>
+  <p>Give <code>nyx.search()</code> a list and the text to look for. It gives back a new list of the matches, best first:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx.search(</code><small>search</small></span>
+    <span class="syn-part"><code>cities,</code><small>this list</small></span>
+    <span class="syn-part"><code>"kolkta"</code><small>for this</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
+  </div>
+  <p>Type a city, with or without mistakes:</p>
   <div class="play" data-play>
-    <div class="play-stage"><input id="city" value="kolkta" aria-label="City"><ul id="cities"></ul></div>
-    <textarea>const cities = ["Kolkata", "Mumbai", "Delhi", "Chennai", "Bengaluru", "Hyderabad", "Howrah"];
+    <div class="play-stage"><input id="se-city" value="kolkta" aria-label="Search cities"><ul id="se-cities"></ul></div>
+    <textarea>const cities = ["Kolkata", "Mumbai", "Delhi", "Chennai",
+  "Bengaluru", "Hyderabad", "Howrah", "Kolar", "Pune"];
 
-function show() {
-  const found = nyx.search(cities, nyx("#city").value());
-  nyx("#cities").html(found.map(c => "<li>" + c + "</li>").join(""));
+function showCities() {
+  const found = nyx.search(cities, nyx("#se-city").value());
+  const list = nyx("#se-cities").empty();
+  found.forEach((city) => {
+    list.append(nyx.create("li", { text: city }));
+  });
 }
-nyx("#city").on("input", show);
-show();
 
-print(nyx.closest("mumbay", cities));</textarea>
+nyx("#se-city").on("input", showCities);
+showCities();</textarea>
+  </div>
+  <p class="hint-line">Empty the box and the whole list comes back: searching for nothing matches everything. Try "pne", "hydrabad" and "del".</p>
+
+  <!-- ---------- Objects ---------- -->
+  <h2 id="se-objects">Searching records</h2>
+  <p>Real data is usually a list of records, like students with a name, a city and marks. Add a list of the <b>fields to search</b> as the third value:</p>
+  <div class="code"><pre><code>nyx.search(students, "rahul kumr", ["name", "city"]);</code></pre></div>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="se-q" value="rahul kumr" aria-label="Search students"><ul id="se-students"></ul></div>
+    <textarea>const students = [
+  { name: "Ananya Ghosh", city: "Howrah", marks: 92 },
+  { name: "Rahul Kumar", city: "Kolkata", marks: 81 },
+  { name: "Rahul Sen", city: "Delhi", marks: 77 },
+  { name: "Priya Sharma", city: "Delhi", marks: 88 },
+  { name: "Meera Iyer", city: "Chennai", marks: 95 }
+];
+
+function showStudents() {
+  const q = nyx("#se-q").value();
+  const found = nyx.search(students, q, ["name", "city"]);
+  const list = nyx("#se-students").empty();
+  found.forEach((s) => {
+    const line = s.name + ", " + s.city;
+    list.append(nyx.create("li", { text: line }));
+  });
+}
+
+nyx("#se-q").on("input", showStudents);
+showStudents();</textarea>
+  </div>
+  <p class="hint-line">Try "rahul" (both Rahuls), "rahul delhi" (just one), and "dehli" (a typo in a city).</p>
+  <div class="group">
+    <div class="row head"><b>Fields</b><span>What's searched</span></div>
+    <div class="row"><code>["name"]</code><span>Only the name.</span></div>
+    <div class="row"><code>["name", "city"]</code><span>The name and the city together.</span></div>
+    <div class="row"><code>["address.city"]</code><span>A field inside another field, with a dot: <code>{ address: { city: "Pune" } }</code>.</span></div>
+    <div class="row"><b>No list at all</b><span>Every field of each record.</span></div>
+  </div>
+  <p class="hint-line">Spell a field wrong, like <code>["nmae"]</code>, and Nyx tells you which fields the records really have.</p>
+
+  <!-- ---------- Page ---------- -->
+  <h2 id="se-page">Filtering a list on the page</h2>
+  <p>Sometimes the list is already on the page, written in HTML. Use <code>.search()</code> on the elements: it gives back the ones whose text matches, in their page order. Hide everything, then show the matches:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="se-filter" placeholder="Search the questions" aria-label="Search the questions"><ul id="se-faq"><li>When does the library open?</li><li>How do I join the science club?</li><li>Where is the lost and found?</li><li>When are the half-yearly exams?</li><li>How do I get a new ID card?</li></ul></div>
+    <textarea>const questions = nyx("#se-faq li");
+
+nyx("#se-filter").on("input", (event, box) => {
+  questions.hide();
+  questions.search(box.value()).show();
+});</textarea>
+  </div>
+  <div class="compare-2">
+    <div><p class="mini-label">nyx.search(list, text)</p>
+      <div class="code"><pre><code>nyx.search(cities, "kol")</code></pre></div>
+      <p class="small-note">Searches <b>data</b> in JavaScript. Gives back data, best match first.</p></div>
+    <div><p class="mini-label">elements.search(text)</p>
+      <div class="code"><pre><code>nyx("#faq li").search("kol")</code></pre></div>
+      <p class="small-note">Searches <b>elements on the page</b> by their text. Gives back elements, in page order.</p></div>
+  </div>
+
+  <!-- ---------- None ---------- -->
+  <h2 id="se-none">Counts and "no results"</h2>
+  <p>A search that finds nothing should say so, rather than showing an empty space. <code>.length</code> tells you how many matches there are, and <code>nyx.plural()</code> from <a href="#format">Formatting</a> words the count:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="se-book" value="harry" aria-label="Search books"><p id="se-count"></p><ul id="se-books"></ul></div>
+    <textarea>const books = ["Harry Potter", "The Hobbit", "Matilda",
+  "Charlotte's Web", "The Jungle Book", "Malgudi Days",
+  "Wings of Fire", "The Secret Garden"];
+
+function showBooks() {
+  const found = nyx.search(books, nyx("#se-book").value());
+  const list = nyx("#se-books").empty();
+
+  if (found.length === 0) {
+    nyx("#se-count").text("No books match. Try another word.");
+    return;
+  }
+  nyx("#se-count").text(nyx.plural(found.length, "book"));
+  found.slice(0, 5).forEach((book) => {
+    list.append(nyx.create("li", { text: book }));
+  });
+}
+
+nyx("#se-book").on("input", showBooks);
+showBooks();</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>found.length === 0</code><span>Nothing matched, so show a message and stop. <code>return</code> leaves the function early.</span></li>
+    <li><code>found.slice(0, 5)</code><span>Show at most the five best matches. <code>.slice(0, 5)</code> takes the first five items of a list.</span></li>
+  </ol>
+  <p class="hint-line">Empty the box to see all eight books counted, but only five shown.</p>
+
+  <!-- ---------- Closest ---------- -->
+  <h2 id="se-closest">"Did you mean...?": nyx.closest</h2>
+  <p><code>nyx.closest()</code> picks the one choice closest to what was typed, or gives <code>null</code> if nothing is close. It's how Nyx itself suggests fixes for your typos. Here it offers a button that fixes the word:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><input id="se-state" value="maharastra" aria-label="Your state"><button id="se-go">Check</button></div><p id="se-answer"></p></div>
+    <textarea>const states = ["West Bengal", "Maharashtra", "Karnataka",
+  "Tamil Nadu", "Kerala", "Gujarat", "Rajasthan", "Punjab"];
+
+nyx("#se-go").on("click", () => {
+  const typed = nyx("#se-state").value();
+  const answer = nyx("#se-answer").empty();
+
+  if (states.includes(typed)) {
+    answer.text(typed + " is a state. Thank you!");
+    return;
+  }
+  const guess = nyx.closest(typed, states);
+  if (!guess) {
+    answer.text("I don't know that state.");
+    return;
+  }
+  const fix = nyx.create("button", { text: guess });
+  fix.on("click", () => {
+    nyx("#se-state").value(guess);
+    nyx("#se-go").click();
+  });
+  answer.append("Did you mean ").append(fix).append("?");
+});</textarea>
+  </div>
+  <div class="group">
+    <div class="row head"><b>Tool</b><span>Gives back</span></div>
+    <div class="row"><code>nyx.search(list, text)</code><span>Every match, best first. For search boxes.</span></div>
+    <div class="row"><code>nyx.closest(text, list)</code><span>The single closest choice, or <code>null</code>. For "Did you mean...?".</span></div>
+  </div>
+
+  <!-- ---------- Big ---------- -->
+  <h2 id="se-big">Very big lists</h2>
+  <p>Searching in the browser is fast for lists of a few thousand items, which covers most school and shop websites. For bigger data, like every book in a city library, let the server search, and ask it as the person types. You did exactly that in <a href="#ajax">Servers and AJAX</a>, with <code>nyx.debounce()</code> and <code>{ latest: "search" }</code>.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="se-together">Putting it together</h2>
+  <p>A "Find a classmate" box: it searches names and cities, counts the matches, and suggests a name when nothing matches:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><input id="se-mate" placeholder="Name or city" aria-label="Find a classmate"><p id="se-mate-count"></p><ul id="se-mates"></ul></div>
+    <textarea>const classmates = [
+  { name: "Ananya Ghosh", city: "Howrah" },
+  { name: "Arjun Das", city: "Kolkata" },
+  { name: "Farhan Ali", city: "Kolkata" },
+  { name: "Ishita Bose", city: "Salt Lake" },
+  { name: "Kabir Singh", city: "Howrah" },
+  { name: "Riya Paul", city: "Barasat" },
+  { name: "Sneha Roy", city: "Kolkata" }
+];
+const names = classmates.map((c) => c.name);
+
+function showMates() {
+  const q = nyx("#se-mate").value();
+  const found = nyx.search(classmates, q, ["name", "city"]);
+  const list = nyx("#se-mates").empty();
+  const count = nyx("#se-mate-count");
+
+  found.forEach((c) => {
+    const line = c.name + " · " + c.city;
+    list.append(nyx.create("li", { text: line }));
+  });
+
+  if (found.length) {
+    count.text(nyx.plural(found.length, "classmate"));
+    return;
+  }
+  const guess = nyx.closest(q, names);
+  if (guess) {
+    count.text("No one found. Did you mean " + guess + "?");
+  } else {
+    count.text("No one found.");
+  }
+}
+
+nyx("#se-mate").on("input", showMates);
+showMates();</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>classmates.map((c) =&gt; c.name)</code><span>A list of just the names, for <code>nyx.closest()</code>. <code>.map()</code> makes a new list by changing each item.</span></li>
+    <li><code>nyx.search(classmates, q, ["name", "city"])</code><span>Search both fields, so "kolkata" finds everyone from Kolkata.</span></li>
+    <li><code>nyx.closest(q, names)</code><span>When the search finds no one, look for the closest whole name, and mention it if there is one.</span></li>
+  </ol>
+  <p class="hint-line">Try "kolkata", "kabeer" and "ishita salt". Then "snea ry": too many typos for the search, but close enough for a suggestion. And "xyz", which is close to nothing at all.</p>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="se-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><b>Searching records without fields</b><span>That searches every field, even ones you don't show. List the fields: <code>["name", "city"]</code>.</span></div>
+    <div class="row"><b>One field without a list</b><span>Write <code>["name"]</code>, not <code>"name"</code>.</span></div>
+    <div class="row"><b>A field name with a typo</b><span>It must match the records exactly. Nyx tells you the real field names.</span></div>
+    <div class="row"><b>Using nyx.search() on page elements</b><span>Use <code>nyx("#list li").search(text)</code> for elements, and <code>nyx.search()</code> for data.</span></div>
+    <div class="row"><b>An empty space when nothing matches</b><span>Check <code>found.length === 0</code> and show a message.</span></div>
+    <div class="row"><b>Expecting two-letter typos to be fixed</b><span>Very short words must be exact, or they'd match almost everything.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="se-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Search the list <code>fruits</code> for "banan".</p>
+      <pre class="ex-code">const found = nyx.<input aria-label="Answer 1" data-answer="search">(fruits, "banan");</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Search the students' names and cities.</p>
+      <pre class="ex-code">nyx.search(students, q, ["name", "<input aria-label="Answer 2" data-answer="city">"]);</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Search a field inside <code>address</code>.</p>
+      <pre class="ex-code">nyx.search(people, q, ["address.<input aria-label="Answer 3" data-answer="city">"]); // { address: { city: "Pune" } }</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Show only the list items on the page that match.</p>
+      <pre class="ex-code">items.hide();
+items.<input aria-label="Answer 4" data-answer="search">(box.value()).show();</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Did the search find nothing?</p>
+      <pre class="ex-code">if (found.<input aria-label="Answer 5" data-answer="length"> === 0) { ... }</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Keep only the first five matches.</p>
+      <pre class="ex-code">found.<input aria-label="Answer 6" data-answer="slice">(0, 5);</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. Find the one city closest to "mumbay".</p>
+      <pre class="ex-code">const guess = nyx.<input aria-label="Answer 7" data-answer="closest">("mumbay", cities);</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Nyx search ignores capitals and accents, matches parts of words, and forgives small typos.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.search(list, text)</code> gives back the matching data, best first. Empty text gives back everything.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>For records, list the fields to search: <code>["name", "city"]</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx("#list li").search(text)</code> finds matching elements on the page, in page order.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Show a message when <code>found.length === 0</code>, and use <code>.slice(0, 5)</code> to show only the best few.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.closest(text, list)</code> gives the closest choice for "Did you mean...?", or <code>null</code>.</span></div>
   </div>
 </article>
 
