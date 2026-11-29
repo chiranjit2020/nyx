@@ -586,43 +586,262 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
 </article>
 
 <!-- =============================== SELECT =============================== -->
-<article class="page" data-page="select" data-title="Finding elements" data-group="Basics" data-icon="select" data-keys="selector query id class tag find get first last each count eq">
-  <p class="eyebrow">Basics</p>
+<article class="page" data-page="select" data-title="Finding elements" data-group="Basics" data-icon="select" data-keys="selector query id class tag find get first last each count eq exists inside attribute">
+  <p class="eyebrow">Chapter 2 · Basics</p>
   <h1>Finding elements</h1>
-  <p class="lede">Give <code>nyx()</code> a CSS selector and it finds every matching element on the page. Everything else starts here.</p>
+  <p class="lede">Before Nyx can change anything on a page, you have to tell it <i>which</i> part of the page you mean. In this chapter you'll learn every common way to find elements, how to check what you found, and how to pick just one of them.</p>
 
-  <h2>Selectors</h2>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="f-what">What "finding" means</button></li>
+      <li><button type="button" data-goto="f-id">Find one element by its id</button></li>
+      <li><button type="button" data-goto="f-class">Find a group by its class</button></li>
+      <li><button type="button" data-goto="f-tag">Find every element of one kind</button></li>
+      <li><button type="button" data-goto="f-inside">Find elements inside other elements</button></li>
+      <li><button type="button" data-goto="f-attr">Find by an attribute</button></li>
+      <li><button type="button" data-goto="f-count">How many did I find?</button></li>
+      <li><button type="button" data-goto="f-pick">Picking just one</button></li>
+      <li><button type="button" data-goto="f-each">Doing something to each one</button></li>
+      <li><button type="button" data-goto="f-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="f-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- What finding means ---------- -->
+  <h2 id="f-what">What "finding" means</h2>
+  <p>Think of a classroom. A teacher can call out to students in different ways:</p>
   <div class="group">
-    <div class="row head"><b>Write</b><span>Finds</span></div>
-    <div class="row"><code>nyx("#menu")</code><span>The element with <code>id="menu"</code>.</span></div>
-    <div class="row"><code>nyx(".card")</code><span>Every element with <code>class="card"</code>.</span></div>
-    <div class="row"><code>nyx("button")</code><span>Every <code>&lt;button&gt;</code>.</span></div>
-    <div class="row"><code>nyx("#menu a")</code><span>Every link inside <code>#menu</code>.</span></div>
-    <div class="row"><code>nyx("[name=email]")</code><span>The field with <code>name="email"</code>.</span></div>
-    <div class="row"><code>nyx(".card", "#shop")</code><span>Cards inside <code>#shop</code> only.</span></div>
-    <div class="row"><code>nyx(this)</code><span>An element you already have.</span></div>
-    <div class="row"><code>nyx("&lt;li&gt;New&lt;/li&gt;")</code><span>Makes a new element from HTML.</span></div>
+    <div class="row"><b>"Asha, please stand up."</b><span>One student, by name. In Nyx this is an <b>id</b>.</span></div>
+    <div class="row"><b>"Blue team, stand up."</b><span>A group that shares a label. In Nyx this is a <b>class</b>.</span></div>
+    <div class="row"><b>"Everyone, stand up."</b><span>Everyone of one kind. In Nyx this is a <b>tag</b>.</span></div>
   </div>
+  <p>The text you put inside <code>nyx("...")</code> is called a <b>selector</b>. It describes which elements you want. Nyx looks through the page and collects every element that matches.</p>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Good news if you know CSS</b><p>Nyx selectors are exactly the same as CSS selectors. If you've written <code>.card { color: red; }</code> in a stylesheet, you already know how to write <code>nyx(".card")</code>.</p></div></div>
 
-  <h2>Working with what you found</h2>
-  <p>A result can hold zero, one or many elements. Most actions apply to all of them at once.</p>
-  <div class="group">
-    <div class="row"><code>.count()</code><span>How many were found.</span></div>
-    <div class="row"><code>.exists()</code><span><code>true</code> if at least one was found.</span></div>
-    <div class="row"><code>.first()</code> <code>.last()</code><span>Just the first or last one.</span></div>
-    <div class="row"><code>.eq(2)</code><span>The third one (counting starts at 0). <code>.eq(-1)</code> is the last.</span></div>
-    <div class="row"><code>.each((item, i) =&gt; ...)</code><span>Run code for each one. <code>item</code> is ready to use.</span></div>
-    <div class="row"><code>.map((item) =&gt; ...)</code><span>Turn each one into a value and get an array.</span></div>
-    <div class="row"><code>.get()</code><span>The plain browser element, for code that needs one.</span></div>
+  <!-- ---------- ID ---------- -->
+  <h2 id="f-id">Find one element by its id</h2>
+  <p>An id is a unique name for <b>one</b> element. To find it, write <b>#</b> followed by the id.</p>
+  <div class="compare-2">
+    <div><p class="mini-label">HTML</p>
+      <div class="code" data-lang="html"><pre><code>&lt;h3 id="greeting"&gt;Good morning&lt;/h3&gt;</code></pre></div></div>
+    <div><p class="mini-label">Nyx</p>
+      <div class="code"><pre><code>nyx("#greeting")</code></pre></div></div>
   </div>
-
-  <h2>Try it: a typo</h2>
-  <p>This code has a typo. Run it to see what Nyx says, fix it, and run it again.</p>
+  <p>Read <code>#greeting</code> out loud as "the element whose id is greeting". The <code>#</code> is not part of the id; it only tells Nyx "this is an id".</p>
   <div class="play" data-play>
-    <div class="play-stage"><p id="message">Waiting…</p><p class="note">I'm a note.</p></div>
-    <textarea>nyx("#mesage").text("Found me!");
+    <div class="play-stage"><h3 id="greeting">Good morning</h3><p id="today">Today is a school day.</p></div>
+    <textarea>nyx("#greeting").text("Good evening");</textarea>
+  </div>
+  <p class="hint-line">Now change <code>#greeting</code> to <code>#today</code> and run it again. Which line changed?</p>
 
-// Also try: nyx("#note")  or  nyx("message")</textarea>
+  <!-- ---------- Class ---------- -->
+  <h2 id="f-class">Find a group by its class</h2>
+  <p>A class is a label that many elements can share. To find them, write a <b>dot</b> followed by the class name. Nyx finds <b>all</b> of them, and whatever you do next happens to every one.</p>
+  <div class="compare-2">
+    <div><p class="mini-label">HTML</p>
+      <div class="code" data-lang="html"><pre><code>&lt;li class="done"&gt;Maths&lt;/li&gt;
+&lt;li&gt;Science&lt;/li&gt;
+&lt;li class="done"&gt;English&lt;/li&gt;</code></pre></div></div>
+    <div><p class="mini-label">Nyx</p>
+      <div class="code"><pre><code>nyx(".done")</code></pre></div>
+      <p class="small-note">Finds Maths and English, but not Science.</p></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><p>Homework this week:</p><ul><li class="done">Maths</li><li>Science</li><li class="done">English</li><li>History</li></ul></div>
+    <textarea>nyx(".done").css("text-decoration", "line-through");</textarea>
+  </div>
+  <p class="hint-line">One line crossed out two items. You never have to write a loop to change a whole group.</p>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>An element can have several classes</b><p><code>&lt;li class="done urgent"&gt;</code> has two classes, separated by a space. Both <code>nyx(".done")</code> and <code>nyx(".urgent")</code> will find it.</p></div></div>
+
+  <!-- ---------- Tag ---------- -->
+  <h2 id="f-tag">Find every element of one kind</h2>
+  <p>Write a tag name with no symbol in front to find every element of that kind: <code>nyx("p")</code> for paragraphs, <code>nyx("button")</code> for buttons, <code>nyx("img")</code> for images.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><h3>Class rules</h3><p>Be on time.</p><p>Bring your notebook.</p><button>I agree</button></div>
+    <textarea>nyx("p").css("color", "#007aff");</textarea>
+  </div>
+  <p class="hint-line">Try <code>nyx("button")</code> or <code>nyx("h3")</code> instead of <code>nyx("p")</code>.</p>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>Be careful with tags on a real page</b><p><code>nyx("p")</code> finds <b>every</b> paragraph on the whole page, including ones you forgot about. Tags are fine for small pages; on bigger pages, a class is usually safer. (On this site, each example only searches inside its own box.)</p></div></div>
+
+  <h3>The three basic selectors side by side</h3>
+  <div class="group">
+    <div class="row head"><b>You write</b><span>Nyx finds</span></div>
+    <div class="row"><code>nyx("#menu")</code><span>The one element with <code>id="menu"</code>.</span></div>
+    <div class="row"><code>nyx(".card")</code><span>Every element with <code>class="card"</code>.</span></div>
+    <div class="row"><code>nyx("button")</code><span>Every <code>&lt;button&gt;</code> element.</span></div>
+  </div>
+
+  <!-- ---------- Inside ---------- -->
+  <h2 id="f-inside">Find elements inside other elements</h2>
+  <p>Put a <b>space</b> between two selectors to mean "inside". Read it from right to left: <code>"#menu a"</code> means "links that are inside #menu".</p>
+  <div class="syntax">
+    <span class="syn-part"><code>#menu</code><small>Look inside this</small></span>
+    <span class="syn-part"><code>&nbsp;</code><small>A space</small></span>
+    <span class="syn-part"><code>a</code><small>Find these</small></span>
+  </div>
+  <p>This is useful when the same kind of element appears in several places. Here, only the links in the menu should turn bold:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><nav id="menu"><a href="#select">Home</a> · <a href="#select">Courses</a> · <a href="#select">Contact</a></nav><p>Read the <a href="#select">school rules</a> before you join.</p></div>
+    <textarea>nyx("#menu a").css("font-weight", "bold");</textarea>
+  </div>
+  <p class="hint-line">Change it to <code>nyx("a")</code> and run it. Now the link in the paragraph turns bold too.</p>
+
+  <h3>Another way: tell Nyx where to look</h3>
+  <p>You can also pass a second value to <code>nyx()</code>: <i>where</i> to search. These two lines find exactly the same elements:</p>
+  <div class="code"><pre><code>nyx("#menu a");
+nyx("a", "#menu");   // find "a", but only inside #menu</code></pre></div>
+  <p>Use whichever you find easier to read.</p>
+
+  <!-- ---------- Attribute ---------- -->
+  <h2 id="f-attr">Find by an attribute</h2>
+  <p>An <b>attribute</b> is any extra setting written inside a tag, like <code>name="email"</code> or <code>type="checkbox"</code>. Put it in square brackets to find elements by it. This is handy for form fields, which often have a <code>name</code> but no id or class.</p>
+  <div class="group">
+    <div class="row head"><b>You write</b><span>Nyx finds</span></div>
+    <div class="row"><code>nyx("[name=email]")</code><span>The element with <code>name="email"</code>.</span></div>
+    <div class="row"><code>nyx("[type=checkbox]")</code><span>Every checkbox.</span></div>
+    <div class="row"><code>nyx("input[required]")</code><span>Every <code>&lt;input&gt;</code> that has the <code>required</code> attribute.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><input name="student" placeholder="Your name"><input name="email" placeholder="Your email"></div>
+    <textarea>nyx("[name=email]").value("asha@example.com");</textarea>
+  </div>
+  <p class="hint-line"><code>.value()</code> fills in a form field. You'll learn more about it in the next chapter.</p>
+
+  <!-- ---------- Count ---------- -->
+  <h2 id="f-count">How many did I find?</h2>
+  <p>A search can find zero, one or many elements. Two methods tell you what you got:</p>
+  <div class="group">
+    <div class="row"><code>.count()</code><span>A number: how many elements were found.</span></div>
+    <div class="row"><code>.exists()</code><span><code>true</code> if at least one was found, <code>false</code> if none.</span></div>
+  </div>
+  <p>In these examples, <code>print()</code> shows a value in the <b>Output</b> box. On your own page, use <code>console.log()</code> instead and look in the console.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul><li class="present">Asha</li><li class="present">Ravi</li><li class="absent">Meera</li><li class="present">John</li></ul></div>
+    <textarea>print("Present:", nyx(".present").count());
+print("Absent:", nyx(".absent").count());</textarea>
+  </div>
+  <p><code>.exists()</code> is most useful with <code>if</code>, to run code only when something is on the page:</p>
+  <div class="code"><pre><code>if (nyx("#cookie-banner").exists()) {
+  nyx("#cookie-banner").show();
+}</code></pre></div>
+
+  <!-- ---------- Pick ---------- -->
+  <h2 id="f-pick">Picking just one</h2>
+  <p>Sometimes you find many elements but only want one of them.</p>
+  <div class="group">
+    <div class="row"><code>.first()</code><span>Just the first one.</span></div>
+    <div class="row"><code>.last()</code><span>Just the last one.</span></div>
+    <div class="row"><code>.eq(n)</code><span>The one at position <code>n</code>. Counting starts at <b>0</b>.</span></div>
+  </div>
+  <h3>Counting starts at 0</h3>
+  <p>This surprises everyone at first. In JavaScript, the first item is number 0, the second is number 1, and so on.</p>
+  <div class="group">
+    <div class="row head"><b>Item</b><span>Position</span></div>
+    <div class="row"><b>1st: Gold</b><span><code>.eq(0)</code>, the same as <code>.first()</code></span></div>
+    <div class="row"><b>2nd: Silver</b><span><code>.eq(1)</code></span></div>
+    <div class="row"><b>3rd: Bronze</b><span><code>.eq(2)</code></span></div>
+    <div class="row"><b>Last</b><span><code>.eq(-1)</code>, the same as <code>.last()</code>. Negative numbers count from the end.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><ol><li class="medal">Gold: Asha</li><li class="medal">Silver: Ravi</li><li class="medal">Bronze: Meera</li></ol></div>
+    <textarea>nyx(".medal").first().css("background", "#ffe58a");
+nyx(".medal").eq(1).css("background", "#e5e5ea");</textarea>
+  </div>
+  <p class="hint-line">Add a line that colours Bronze. Try it with <code>.eq(2)</code>, then with <code>.last()</code>.</p>
+
+  <!-- ---------- Each ---------- -->
+  <h2 id="f-each">Doing something to each one</h2>
+  <p>Most methods, like <code>.text()</code> or <code>.css()</code>, already change every element you found. But sometimes each element needs something <b>different</b>, like its own number. For that, use <code>.each()</code>.</p>
+  <div class="code"><pre><code>nyx(".student").each((item, i) =&gt; {
+  item.text((i + 1) + ". " + item.text());
+});</code></pre></div>
+  <ol class="explain">
+    <li><code>nyx(".student")</code><span>Find every element with the class <code>student</code>.</span></li>
+    <li><code>.each(...)</code><span>Run the function below once for every element found.</span></li>
+    <li><code>(item, i) =&gt; { ... }</code><span>Each time, <code>item</code> is the current element (ready to use with Nyx methods) and <code>i</code> is its position, starting at 0.</span></li>
+    <li><code>item.text((i + 1) + ". " + item.text())</code><span>Put a number in front of the text. We use <code>i + 1</code> so the list starts at 1, not 0.</span></li>
+  </ol>
+  <div class="play" data-play>
+    <div class="play-stage"><ul><li class="student">Asha</li><li class="student">Ravi</li><li class="student">Meera</li></ul></div>
+    <textarea>nyx(".student").each((item, i) => {
+  item.text((i + 1) + ". " + item.text());
+});</textarea>
+  </div>
+  <p class="hint-line">You can call the two names anything you like. <code>(student, number)</code> works just as well.</p>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="f-mistakes">Common mistakes</h2>
+  <p>When a selector finds nothing, your code does nothing. These are the usual reasons:</p>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><code>nyx("title")</code><span>Forgot the symbol, so Nyx looked for a <code>&lt;title&gt;</code> tag. Write <code>nyx("#title")</code>.</span></div>
+    <div class="row"><code>nyx("#card")</code><span>Used <code>#</code> for a class. If the HTML says <code>class="card"</code>, write <code>nyx(".card")</code>.</span></div>
+    <div class="row"><code>nyx("#Title")</code><span>Wrong capital letter. Names are case-sensitive: <code>Title</code> and <code>title</code> are different.</span></div>
+    <div class="row"><code>nyx("# title")</code><span>Extra space. Write <code>#title</code> with no gap.</span></div>
+    <div class="row"><code>nyx(#title)</code><span>Missing quotes. A selector is a string, so it always needs quotes.</span></div>
+  </div>
+  <p>Nyx spots most of these and tells you the fix. Run this example and read the Output, then try the other two lines:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><h3 id="notice">Exam on Friday</h3><p class="reminder">Bring two pencils.</p></div>
+    <textarea>nyx("notice").css("color", "red");
+
+// Then try these, one at a time:
+// nyx("#reminder").hide();
+// nyx("#notise").hide();</textarea>
+  </div>
+  <p class="hint-line">To try a line that starts with <code>//</code>, delete the <code>//</code>. Two slashes turn a line into a note that the browser ignores.</p>
+
+  <h3>Good to know</h3>
+  <p><code>nyx()</code> can do a few more things that you'll meet in later chapters:</p>
+  <div class="group">
+    <div class="row"><code>nyx("h1, h2")</code><span>A comma means "and also": every <code>&lt;h1&gt;</code> and every <code>&lt;h2&gt;</code>.</span></div>
+    <div class="row"><code>nyx("&lt;li&gt;New&lt;/li&gt;")</code><span>When the text starts with <code>&lt;</code>, Nyx makes a brand-new element instead of searching. See <a href="#change">Changing content</a>.</span></div>
+    <div class="row"><code>nyx(this)</code><span>Wraps an element you already have so you can use Nyx methods on it. See <a href="#events">Events</a>.</span></div>
+    <div class="row"><code>.get()</code><span>The plain browser element, for code written without Nyx.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="f-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Find the element with the id <code>score</code>.</p>
+      <pre class="ex-code">nyx("<input aria-label="Answer 1" data-answer="#" size="2">score").text("10");</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Find every element with the class <code>student</code>.</p>
+      <pre class="ex-code">nyx("<input aria-label="Answer 2" data-answer=".student" size="9">").show();</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Find every link (<code>&lt;a&gt;</code>) inside the element with id <code>footer</code>.</p>
+      <pre class="ex-code">nyx("#footer <input aria-label="Answer 3" data-answer="a" size="2">").hide();</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Show how many <code>.card</code> elements are on the page.</p>
+      <pre class="ex-code">console.log(nyx(".card").<input aria-label="Answer 4" data-answer="count" size="6">());</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Pick the <b>third</b> <code>.photo</code>.</p>
+      <pre class="ex-code">nyx(".photo").eq(<input aria-label="Answer 5" data-answer="2" size="2">).show();</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Pick the last <code>.message</code>.</p>
+      <pre class="ex-code">nyx(".message").<input aria-label="Answer 6" data-answer="last" size="5">().hide();</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>#name</code> finds by id, <code>.name</code> finds by class, a plain word finds by tag.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>A space means "inside": <code>"#menu a"</code> is the links inside #menu.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Square brackets find by attribute: <code>"[name=email]"</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Methods change <b>every</b> element found, no loop needed.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.count()</code> and <code>.exists()</code> tell you what was found.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.first()</code>, <code>.last()</code> and <code>.eq(n)</code> pick one. Counting starts at 0.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.each((item, i) =&gt; { ... })</code> runs code for each element separately.</span></div>
   </div>
 </article>
 
@@ -1425,8 +1644,22 @@ nyx(() => {
   function highlight(src, lang) {
     if (lang === "text") return esc(src);
     if (lang === "html") {
-      return esc(src).replace(/(&lt;\/?)([\w-]+)([^&]*?)(\/?&gt;)/g, (m, open, tag, attrs, close) =>
-        `${open}<span class="t-tag">${tag}</span>${attrs.replace(/([\w-]+)(=)(&quot;[^&]*?&quot;|"[^"]*")/g, '<span class="t-attr">$1</span>$2<span class="t-s">$3</span>')}${close}`);
+      // Work on the raw code and escape each piece, so quotes inside attributes don't break the match
+      const paint = (text, re, fn) => {
+        let html = "";
+        let at = 0;
+        text.replace(re, (...m) => {
+          const idx = m[m.length - 2];
+          html += esc(text.slice(at, idx)) + fn(...m);
+          at = idx + m[0].length;
+          return m[0];
+        });
+        return html + esc(text.slice(at));
+      };
+      const attrs = (text) => paint(text, /([\w:-]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'>]+))?/g, (m, name, eq, value) =>
+        `<span class="t-attr">${esc(name)}</span>` + (eq ? esc(eq) + `<span class="t-s">${esc(value)}</span>` : ""));
+      return paint(src, /<(\/|!)?([\w-]+)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g, (m, open, tag, rest, close) =>
+        esc("<" + (open || "")) + `<span class="t-tag">${esc(tag)}</span>` + attrs(rest) + esc(close + ">"));
     }
     const kw = lang === "php"
       ? "function|return|if|else|array|echo|new|isset|true|false|null|add_action|add_filter"
@@ -1469,12 +1702,12 @@ nyx(() => {
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 
   // Run code through a <script> tag, for pages whose security rules block new Function
-  function runViaScript(code, print) {
+  function runViaScript(code, print, scoped) {
     return new Promise((resolve, reject) => {
       const id = "__nyxPlay" + Date.now();
-      const box = (window[id] = { print, resolve, reject, started: false });
+      const box = (window[id] = { print, nyx: scoped, resolve, reject, started: false });
       const s = document.createElement("script");
-      s.textContent = `(async () => { const box = window["${id}"]; box.started = true; const print = box.print;
+      s.textContent = `(async () => { const box = window["${id}"]; box.started = true; const print = box.print; const nyx = box.nyx;
         try {
 ${code}
 ; box.resolve(); } catch (e) { box.reject(e); } finally { delete window["${id}"]; } })();`;
@@ -1516,15 +1749,18 @@ ${code}
       const print = (...v) => out.append(nyx.create("li", { text: v.map(show).join(" ") }));
       const code = textarea.value();
       const typo = (e) => out.append(`<li class="error">There's a typo in your code: ${esc(e.message)}<span class="hint">Look for a missing bracket, quote or comma.</span></li>`);
+      // Searches only look inside this example's box, not the whole docs page
+      const local = new Proxy(nyx, { apply: (t, self, [what, inside]) =>
+        typeof what === "string" && inside === undefined && !what.trim().startsWith("<") ? nyx(what, stage) : nyx(what, inside) });
       let fn = null;
       try {
-        fn = new AsyncFunction("print", code);
+        fn = new AsyncFunction("print", "nyx", code);
       } catch (e) {
         if (e instanceof SyntaxError) return typo(e);
         fn = null; // this page blocks new Function: fall back to a script tag
       }
       try {
-        await (fn ? fn(print) : runViaScript(code, print));
+        await (fn ? fn(print, local) : runViaScript(code, print, local));
       } catch (e) {
         if (e instanceof SyntaxError) return typo(e);
         if (e && e.blocked) return out.append(`<li class="error">This browser blocked running edited code on this page.</li>`);
@@ -1552,6 +1788,11 @@ ${code}
     const inputs = ex.find("input[data-answer]");
     const clean = (v) => v.trim().replace(/^["']|["']$/g, "");
     inputs.attr({ autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+    // Make each blank exactly as wide as its answer, so the box size doesn't hint at a longer one
+    inputs.each((input) => {
+      const longest = Math.max(...input.attr("data-answer").split("|").map((a) => a.length));
+      input.css("width", `calc(${longest}ch + 12px)`);
+    });
     inputs.key("Enter", () => ex.find("[data-check]").click());
     ex.find("[data-check]").on("click", () => {
       let right = 0;
