@@ -232,6 +232,18 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .v-q.v-open { color: var(--accent); }
 /* Chapter 7 examples */
 .a-question { cursor: pointer; font-weight: 600; }
+/* Chapter 16 examples */
+.er-red { color: var(--red); }
+.er-yellow { color: #a05a00; }
+.er-blue { color: var(--accent); }
+.er-console { background: #fbfbfd; border: 1px solid var(--separator); border-radius: 10px; padding: 10px 0; font: 13px/1.6 var(--mono); overflow-x: auto; }
+.er-console .er-line { margin: 0; padding: 2px 14px; white-space: pre; max-width: none; }
+.er-line.warn { background: #fffbe6; color: #7a4d00; border-block: 1px solid #f5e6a8; }
+.er-line.hint { color: #7a4d00; background: #fffbe6; }
+.er-log { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 4px; font: 13px/1.5 var(--mono); }
+.er-log li { padding: 4px 8px; border-radius: 6px; background: var(--group); }
+.er-log li.warn { background: #fffbe6; color: #7a4d00; }
+.er-log li.error { background: #fff0f0; color: var(--red); }
 /* Chapter 15 examples */
 .he-banner { padding: 8px 12px; border-radius: 8px; background: #fff4e5; color: #8a4b00; font-weight: 600; margin: 0 0 8px; }
 .he-scroller { height: 170px; overflow-y: auto; border: 1px solid var(--separator); border-radius: 10px; padding: 10px 12px 60px; display: grid; gap: 70px; align-content: start; }
@@ -5545,29 +5557,371 @@ nyx.online((online) => nyx("#he-off").toggle(!online));</textarea>
 </article>
 
 <!-- =============================== MISTAKES =============================== -->
-<article class="page" data-page="mistakes" data-title="Friendly errors" data-group="Reference" data-icon="mistakes" data-keys="errors messages console help listen quiet debug explain">
-  <p class="eyebrow">Reference</p>
-  <h1>Friendly errors</h1>
-  <p class="lede">Nyx watches for the mistakes beginners make most and explains them in the console, with a suggested fix.</p>
+<article class="page" data-page="mistakes" data-title="Friendly errors" data-group="Reference" data-icon="mistakes" data-keys="errors error messages mistakes console devtools debug debugging help listen quiet quietmode explain explainerrors explainmissing not defined undefined not a function syntax typo where line">
+  <p class="eyebrow">Chapter 16 · Reference</p>
+  <h1>Finding and fixing mistakes</h1>
+  <p class="lede">Everyone's code goes wrong, every day, including experts'. What matters is finding out <b>what</b> went wrong and <b>where</b>. In this chapter you'll learn to read the browser's console, understand Nyx's messages and JavaScript's own errors, and fix problems quickly.</p>
 
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="er-console">Opening the console</button></li>
+      <li><button type="button" data-goto="er-read">Reading a Nyx message</button></li>
+      <li><button type="button" data-goto="er-try">Making mistakes on purpose</button></li>
+      <li><button type="button" data-goto="er-js">JavaScript's own errors</button></li>
+      <li><button type="button" data-goto="er-explain">Explaining errors on the page: nyx.explain</button></li>
+      <li><button type="button" data-goto="er-silent">When nothing happens, and nothing is said</button></li>
+      <li><button type="button" data-goto="er-habits">Good debugging habits</button></li>
+      <li><button type="button" data-goto="er-listen">Showing messages on the page: nyx.listen</button></li>
+      <li><button type="button" data-goto="er-settings">Settings</button></li>
+      <li><button type="button" data-goto="er-all">Every Nyx message</button></li>
+      <li><button type="button" data-goto="er-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- Console ---------- -->
+  <h2 id="er-console">Opening the console</h2>
+  <p>Browsers have a hidden panel for developers called the <b>console</b>. It's where error messages appear, both from JavaScript and from Nyx. A visitor never sees it, so a page can be broken without anything showing on the screen. Get used to keeping it open while you work.</p>
   <div class="group">
-    <div class="row head"><b>You write</b><span>Nyx says</span></div>
-    <div class="row"><code>nyx("#sumbit")</code><span>Nothing matches "#sumbit". Did you mean "#submit"?</span></div>
-    <div class="row"><code>nyx("#card")</code><span>No element has the id "card", but some have the class. Use ".card".</span></div>
-    <div class="row"><code>nyx("menu")</code><span>"menu" has no # or . in front, so I looked for a &lt;menu&gt; tag. Did you mean "#menu"?</span></div>
-    <div class="row"><code>.on("clik", fn)</code><span>"clik" is not an event I know. Did you mean "click"?</span></div>
-    <div class="row"><code>nyx("#menu")</code> in <code>&lt;head&gt;</code><span>Nothing matches yet, because the page is still loading. Wrap your code in nyx(() =&gt; { ... }).</span></div>
-    <div class="row"><code>"requird, email"</code><span>"requird" is not a rule I know. Did you mean "required"?</span></div>
-    <div class="row"><code>nyx.get("/api/postz")</code><span>Nothing found at /api/postz (404). Check the spelling of the URL.</span></div>
-    <div class="row"><code>nyx.wp.ajax("like")</code><span>WordPress has no handler for the action "like". Add add_action("wp_ajax_like", …).</span></div>
+    <div class="row head"><b>Browser</b><span>How to open the console</span></div>
+    <div class="row"><b>Chrome, Edge</b><span><kbd>F12</kbd>, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>. On a Mac: <kbd>⌘</kbd>+<kbd>Option</kbd>+<kbd>J</kbd>.</span></div>
+    <div class="row"><b>Firefox</b><span><kbd>F12</kbd>, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>. On a Mac: <kbd>⌘</kbd>+<kbd>Option</kbd>+<kbd>K</kbd>.</span></div>
+    <div class="row"><b>Safari</b><span>First turn on <b>Settings → Advanced → Show features for web developers</b>. Then <kbd>⌘</kbd>+<kbd>Option</kbd>+<kbd>C</kbd>.</span></div>
+    <div class="row"><b>Any browser</b><span>Right-click the page, choose <b>Inspect</b>, then the <b>Console</b> tab.</span></div>
+  </div>
+  <p>Messages come in three colours:</p>
+  <div class="group">
+    <div class="row head"><b>Colour</b><span>Meaning</span></div>
+    <div class="row"><b class="er-red">Red: error</b><span>Something failed. Fix these first.</span></div>
+    <div class="row"><b class="er-yellow">Yellow: warning</b><span>Probably a mistake, but the page kept going.</span></div>
+    <div class="row"><b class="er-blue">Grey or blue: info</b><span>A tip or a note. Nothing broke.</span></div>
+  </div>
+  <p class="hint-line">Your own <code>console.log(value)</code> lines appear here too, which is the quickest way to check what a variable holds. On this website, <code>print()</code> does the same job inside the examples, as you learned in <a href="#start">Getting started</a>.</p>
+
+  <!-- ---------- Read ---------- -->
+  <h2 id="er-read">Reading a Nyx message</h2>
+  <p>When Nyx spots a mistake, it writes a message in the console that answers three questions: <b>what</b> is wrong, <b>where</b> it happened, and <b>how</b> to fix it.</p>
+  <div class="er-console" aria-label="A Nyx message in the console">
+    <p class="er-line warn"><span>Nyx: Nothing matches "#sumbit". (app.js, line 4)</span></p>
+    <p class="er-line hint"><span>  -&gt; Did you mean "#submit"?</span></p>
+  </div>
+  <div class="group">
+    <div class="row head"><b>Part</b><span>What it tells you</span></div>
+    <div class="row"><code>Nyx:</code><span>This message comes from Nyx, not from JavaScript itself.</span></div>
+    <div class="row"><code>Nothing matches "#sumbit".</code><span><b>What</b> went wrong, in plain English.</span></div>
+    <div class="row"><code>(app.js, line 4)</code><span><b>Where</b>: the file and line in your own code. Open that file and go to that line.</span></div>
+    <div class="row"><code>-&gt; Did you mean "#submit"?</code><span><b>How</b> to fix it. Often it spots the exact typo.</span></div>
+  </div>
+  <p class="hint-line">The file and line appear when your code is in its own <code>.js</code> file, or in a <code>&lt;script&gt;</code> on a page opened through a server like Live Server. Examples on this website don't have a file of their own, so their messages appear without a line.</p>
+
+  <!-- ---------- Try ---------- -->
+  <h2 id="er-try">Making mistakes on purpose</h2>
+  <p>The best way to learn the messages is to cause them. Each line below has one mistake. Press <b>Run</b> and read what Nyx says about each one:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><button id="er-submit">Send</button><p class="er-card">A card</p></div>
+    <textarea>nyx("#er-sumbit").text("Go");      // a typo in the id
+nyx("#er-card").hide();            // it's a class, not an id
+nyx("button").on("clik", () => {}); // a typo in the event
+nyx.after(() => {}, "2 seconds");  // time and function swapped
+nyx.money("₹500", "INR");          // a symbol inside the number
+nyx.date("29/11/2026");            // day/month/year</textarea>
+  </div>
+  <p class="hint-line">Fix the lines one at a time and press <b>Run</b> again, until the Output is empty.</p>
+
+  <!-- ---------- JS ---------- -->
+  <h2 id="er-js">JavaScript's own errors</h2>
+  <p>Some mistakes break the JavaScript language itself, not Nyx: a misspelled variable, a missing bracket. JavaScript reports these in red, in short, technical English. Nyx adds a <b>"That error means..."</b> note under the most common ones, with the file and line.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="er-score">Score: 0</p><button id="er-add">+1</button></div>
+    <textarea>let score = 0;
+
+nyx("#er-add").on("click", () => {
+  score++;
+  nyx("#er-score").text("Score: " + scroe);
+});</textarea>
+  </div>
+  <p class="hint-line">Click <b>+1</b>: the Output shows JavaScript's error and Nyx's explanation. Find the typo and fix it.</p>
+  <p>Here's every JavaScript error Nyx explains, and how to fix each one:</p>
+  <div class="group">
+    <div class="row head"><b>JavaScript says</b><span>It means, and how to fix it</span></div>
+    <div class="row"><code>scroe is not defined</code><span>That name doesn't exist. Check the spelling (capitals count), create it with <code>const</code> or <code>let</code> first, or put quotes around text.</span></div>
+    <div class="row"><code>Cannot read properties of undefined (reading 'text')</code><span>You used <code>.text</code> on something empty. Usually a typo in a name, a search that found nothing, or data that hasn't arrived (a missing <code>await</code>).</span></div>
+    <div class="row"><code>nyx.tost is not a function</code><span>That isn't a function, so you can't call it with <code>( )</code>. Check the spelling of the method.</span></div>
+    <div class="row"><code>await is only valid in async functions</code><span>Add <code>async</code> to the function around the <code>await</code>.</span></div>
+    <div class="row"><code>Assignment to constant variable</code><span>You changed a <code>const</code>. Use <code>let</code> for values that change.</span></div>
+    <div class="row"><code>Cannot access 'score' before initialization</code><span>You used a name before the line that creates it. Move that <code>const</code> or <code>let</code> line up.</span></div>
+    <div class="row"><code>... is not iterable</code><span>You looped over something that isn't a list. Check it's an array, and that server data was awaited.</span></div>
+    <div class="row"><code>Unexpected end of input</code><span>A <code>{</code>, <code>(</code> or <code>[</code> is never closed. Count your brackets.</span></div>
+    <div class="row"><b><code>Unexpected token</code>, <code>missing ) after argument list</code></b><span>JavaScript couldn't read the code: a missing or extra comma, quote or bracket near that line.</span></div>
+  </div>
+  <p class="hint-line">Firefox and Safari word some errors a little differently, like <code>box is undefined</code>. Nyx recognises those too.</p>
+
+  <!-- ---------- Explain ---------- -->
+  <h2 id="er-explain">Explaining errors on the page: nyx.explain</h2>
+  <p><code>nyx.explain(error)</code> gives you Nyx's plain-English version of an error, as <code>{ message, hint }</code>, or <code>null</code> if it doesn't recognise it. Use it in a <code>catch</code> to show something friendlier than the technical text. Type <code>name</code> or <code>city</code>, then something that isn't there, like <code>nmae</code>:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div class="row-btns"><input id="er-field" value="nmae" aria-label="A field name"><button id="er-go">Show it in capitals</button></div><p id="er-answer"></p></div>
+    <textarea>const student = { name: "Asha Roy", city: "Howrah" };
+
+nyx("#er-go").on("click", () => {
+  const field = nyx("#er-field").value();
+  try {
+    const text = student[field].toUpperCase();
+    nyx("#er-answer").text(text);
+  } catch (error) {
+    const help = nyx.explain(error);
+    const text = help ? help.message : error.message;
+    nyx("#er-answer").text("Hmm: " + text);
+  }
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>student[field]</code><span>Reads the field whose name is in <code>field</code>. With <code>"city"</code> it's the same as <code>student.city</code>. A name that isn't there gives <code>undefined</code>.</span></li>
+    <li><code>.toUpperCase()</code><span>Turns text into capital letters. On <code>undefined</code>, JavaScript throws "Cannot read properties of undefined".</span></li>
+    <li><code>nyx.explain(error)</code><span>Turns that into "You used .toUpperCase on a value that is empty (undefined)."</span></li>
+  </ol>
+  <p class="hint-line">Errors from Nyx's own requests (from <a href="#ajax">Servers and AJAX</a>) work too: you get their message and hint.</p>
+
+  <!-- ---------- Silent ---------- -->
+  <h2 id="er-silent">When nothing happens, and nothing is said</h2>
+  <p>The hardest problems are silent: you click, nothing happens, and the console is empty. Go through this list from the top:</p>
+  <div class="group">
+    <div class="row head"><b>Check</b><span>How</span></div>
+    <div class="row"><b>Is your script loaded at all?</b><span>Open the <b>Network</b> tab and refresh. A red line or <code>404</code> means a wrong file name or folder. Or write <code>console.log("loaded")</code> at the top of your file and look for it.</span></div>
+    <div class="row"><b>Is Nyx loaded before your script?</b><span>"nyx is not defined" means Nyx's <code>&lt;script&gt;</code> must come first, as in <a href="#start">Getting started</a>.</span></div>
+    <div class="row"><b>Are you seeing an old copy?</b><span>Browsers keep files to load faster. Refresh with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on a Mac) to fetch fresh ones.</span></div>
+    <div class="row"><b>Does the code run before the element exists?</b><span>Wrap it in <code>nyx(() =&gt; { ... })</code>, or put your script at the end of the page.</span></div>
+    <div class="row"><b>Is the listener on the right element?</b><span>Add <code>console.log("clicked")</code> inside it. No message means the click never reached it.</span></div>
+    <div class="row"><b>Did it work, but you can't see it?</b><span>Use <b>Inspect</b> on the element: CSS may hide it, or it may be off the screen.</span></div>
+    <div class="row"><b>Did you turn messages off?</b><span>Check for <code>nyx.quietMode = true</code> left in your code.</span></div>
   </div>
 
-  <h2>Settings</h2>
+  <!-- ---------- Habits ---------- -->
+  <h2 id="er-habits">Good debugging habits</h2>
+  <ol class="explain">
+    <li><b>Read the first red message first</b><span>One mistake often causes several messages after it. Fixing the first can make the rest disappear.</span></li>
+    <li><b>Go to the line it names</b><span>Then look at the line just above too: a missing bracket is often noticed one line late.</span></li>
+    <li><b>Check what values really are</b><span><code>console.log(value)</code> (or <code>print()</code> on this website) shows what a variable holds right now. Guessing is slower.</span></li>
+    <li><b>Change one thing at a time</b><span>Then test. If you change five things at once and it works, you won't know which one fixed it.</span></li>
+    <li><b>Make the problem small</b><span>Delete or comment out code until the mistake is obvious, then add it back.</span></li>
+    <li><b>Explain your code out loud</b><span>Line by line, to a friend, or to a rubber duck. You'll often hear the mistake as you say it.</span></li>
+  </ol>
+
+  <!-- ---------- Listen ---------- -->
+  <h2 id="er-listen">Showing messages on the page: nyx.listen</h2>
+  <p><code>nyx.listen()</code> runs your function for every message Nyx gives, even when the console is closed. It's handy for a debug panel on a phone, where the console is hard to reach. This is how the Output in this website's examples shows Nyx's messages.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="er-log" class="er-log"></ul><button id="er-oops">Make a mistake</button></div>
+    <textarea>const listener = nyx.listen((m) => {
+  const item = nyx.create("li", { text: m.message, class: m.level });
+  nyx("#er-log").append(item);
+});
+
+nyx("#er-oops").on("click", () => {
+  nyx("#er-sbmit");
+});</textarea>
+  </div>
   <div class="group">
-    <div class="row"><code>nyx.help()</code><span>Print a cheat sheet in the console.</span></div>
-    <div class="row"><code>nyx.listen((m) =&gt; ...)</code><span>Get every message as <code>{ level, message, hint }</code>, to show them on the page.</span></div>
-    <div class="row"><code>nyx.explainMissing = false</code><span>Stop the "Nothing matches" messages, for pages that check on purpose.</span></div>
-    <div class="row"><code>nyx.quietMode = true</code><span>Stop writing to the console (listeners still get messages).</span></div>
+    <div class="row head"><b>Each message has</b><span>What it holds</span></div>
+    <div class="row"><code>m.level</code><span><code>"error"</code>, <code>"warn"</code> or <code>"tip"</code>.</span></div>
+    <div class="row"><code>m.message</code><span>What went wrong.</span></div>
+    <div class="row"><code>m.hint</code><span>How to fix it, or empty text.</span></div>
+    <div class="row"><code>m.where</code><span><code>{ file, line }</code> in your code, or <code>null</code> when it isn't known.</span></div>
+    <div class="row"><code>m.time</code><span>When it happened, as a Date.</span></div>
+  </div>
+  <p class="hint-line">Like the timers, <code>nyx.listen()</code> gives back something with <code>.stop()</code>: <code>listener.stop()</code> stops listening.</p>
+
+  <!-- ---------- Settings ---------- -->
+  <h2 id="er-settings">Settings</h2>
+  <div class="group">
+    <div class="row head"><b>Setting</b><span>What it does</span></div>
+    <div class="row"><code>nyx.help()</code><span>Prints a cheat sheet of Nyx's most useful tools in the console.</span></div>
+    <div class="row"><code>nyx.explainMissing = false</code><span>Stops the "Nothing matches" messages, for pages that check on purpose whether an element exists.</span></div>
+    <div class="row"><code>nyx.explainErrors = false</code><span>Stops the "That error means..." notes under JavaScript's own errors.</span></div>
+    <div class="row"><code>nyx.quietMode = true</code><span>Stops Nyx writing in the console at all. <code>nyx.listen()</code> still gets every message.</span></div>
+  </div>
+  <p class="hint-line">Leave all of these as they are while you're learning. The messages only appear in the console, so visitors never see them.</p>
+
+  <!-- ---------- All ---------- -->
+  <h2 id="er-all">Every Nyx message</h2>
+  <p>Here's every message Nyx can give, grouped by chapter, with what to do. Messages are shortened: the real ones name your exact selector, field or value.</p>
+
+  <h3>Finding elements</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>Nothing matches "#sumbit". Did you mean "#submit"?</b><span>Fix the spelling of the selector.</span></div>
+    <div class="row"><b>No element has the id "card", but some have the class "card".</b><span>Use <code>.card</code> instead of <code>#card</code>, or the other way round.</span></div>
+    <div class="row"><b>"menu" has no # or . in front, so I looked for a &lt;menu&gt; tag.</b><span>Add <code>#</code> for an id or <code>.</code> for a class.</span></div>
+    <div class="row"><b>Nothing matches yet, because the page is still loading.</b><span>Wrap your code in <code>nyx(() =&gt; { ... })</code>.</span></div>
+    <div class="row"><b>"div >" is not a valid selector.</b><span>Fix the CSS selector: something is missing or extra.</span></div>
+    <div class="row"><b>I don't know how to find ...</b><span>Give <code>nyx()</code> a selector in quotes, an element or a list of elements.</span></div>
+  </div>
+
+  <h3>Changing content, styles and events</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>A file box can't be filled in by code.</b><span>Only the visitor can choose a file. <code>.value("")</code> clears it.</span></div>
+    <div class="row"><b>.show() is instant, so it doesn't take a speed or a function.</b><span>For an animation use <code>.fadeIn()</code> or <code>.slideDown()</code>, and <code>.done()</code> to run code after.</span></div>
+    <div class="row"><b>.on("click") needs a function to run.</b><span>Give it <code>() =&gt; { ... }</code>.</span></div>
+    <div class="row"><b>"clik" is not an event I know. Did you mean "click"?</b><span>Fix the event name.</span></div>
+    <div class="row"><b>You added a "click" listener, but "#btn" matched nothing.</b><span>The listener will never run. Check the selector.</span></div>
+    <div class="row"><b>.picker() needs to know which children can be picked.</b><span>Give it a selector: <code>.picker("li")</code>.</span></div>
+    <div class="row"><b>.appear() needs a function.</b><span>Give it the code to run when the element scrolls into view.</span></div>
+  </div>
+
+  <h3>Animation</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>An animation stopped early.</b><span>The browser couldn't finish it, often because the element was removed during the animation.</span></div>
+  </div>
+
+  <h3>Servers and AJAX</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>No URL was given.</b><span>Give the address: <code>nyx.get("/api/posts")</code>.</span></div>
+    <div class="row"><b>Nothing found at ... (404).</b><span>Check the address's spelling, and that the file or route exists.</span></div>
+    <div class="row"><b>The server refused the request (403) / You need to be logged in (401).</b><span>Log in, or check permissions. In WordPress, reload the page.</span></div>
+    <div class="row"><b>... doesn't accept this kind of request (405).</b><span>Use <code>nyx.get()</code> instead of <code>nyx.post()</code>, or the other way round.</span></div>
+    <div class="row"><b>The server couldn't use the data you sent (400, 422).</b><span>Check the data's names and required fields. The server's own words follow.</span></div>
+    <div class="row"><b>Too many requests, too fast (429).</b><span>Send fewer requests, for example with <code>nyx.debounce()</code>.</span></div>
+    <div class="row"><b>The server had a problem (500).</b><span>A bug on the server, not in your JavaScript.</span></div>
+    <div class="row"><b>... took longer than 30 seconds to answer.</b><span>Try again, or allow more time: <code>{ timeout: "60 seconds" }</code>.</span></div>
+    <div class="row"><b>I couldn't reach ...</b><span>Check the internet connection. Another website may not allow requests from yours (CORS).</span></div>
+    <div class="row"><b>... sent back a web page instead of data.</b><span>The address is wrong, or the server hit an error.</span></div>
+    <div class="row"><b>... sent data that isn't valid JSON.</b><span>The server code has a bug, or prints something extra.</span></div>
+    <div class="row"><b>... loaded, but nothing in it matches "#part".</b><span>Check the selector after the address in <code>.load()</code>.</span></div>
+    <div class="row"><b>.formData() / .send() works on a &lt;form&gt; element.</b><span>Select the form itself, not an input inside it.</span></div>
+  </div>
+
+  <h3>WordPress</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>WordPress has no handler for the action "like" (it answered 0).</b><span>Add <code>add_action( 'wp_ajax_like', ... )</code>, plus <code>wp_ajax_nopriv_like</code> for visitors.</span></div>
+    <div class="row"><b>WordPress rejected the security check (it answered -1).</b><span>The page is old or cached. Reload it.</span></div>
+    <div class="row"><b>WordPress sent a web page instead of data. It said: "Warning: ..."</b><span>A PHP warning. Fix the line it names, or turn on <code>WP_DEBUG</code>.</span></div>
+    <div class="row"><b>The answer has an extra 0 at the end.</b><span>Use <code>wp_send_json_success()</code> instead of <code>echo</code>.</span></div>
+    <div class="row"><b>WordPress said: ...</b><span>Your PHP's own <code>wp_send_json_error()</code> message.</span></div>
+    <div class="row"><b>rest_no_route, rest_cookie_invalid_nonce, rest_not_logged_in, rest_forbidden, rest_invalid_param ...</b><span>Each is explained in plain English. See <a href="#wordpress">Using Nyx in WordPress</a>.</span></div>
+    <div class="row"><b>nyx.wp.ajax needs an action name.</b><span>Give the action first: <code>nyx.wp.ajax("like_post", data)</code>.</span></div>
+  </div>
+
+  <h3>Timers</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>I can't read the time "5 minuts".</b><span>Fix the spelling: <code>"5 minutes"</code>.</span></div>
+    <div class="row"><b>nyx.after() takes the time first, then the function.</b><span>Swap them: <code>nyx.after("2 seconds", fn)</code>.</span></div>
+    <div class="row"><b>nyx.after() needs a function to run later.</b><span>Wrap the code in <code>() =&gt; { ... }</code>.</span></div>
+    <div class="row"><b>nyx.after(5, ...) means 5 milliseconds.</b><span>Write <code>"5 seconds"</code>.</span></div>
+    <div class="row"><b>nyx.countdown() can't read the date.</b><span>Write year-month-day: <code>"2027-02-15T10:00"</code>.</span></div>
+  </div>
+
+  <h3>Formatting</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>nyx.money() needs a number, but got "₹500".</b><span>Give just the digits. From an input, use <code>Number()</code> and check it isn't empty.</span></div>
+    <div class="row"><b>"IRN" is not a currency code I know. Did you mean "INR"?</b><span>Use the three-letter code.</span></div>
+    <div class="row"><b>Use the 3-letter code "INR" instead of "Rs".</b><span>Write <code>"INR"</code>.</span></div>
+    <div class="row"><b>nyx.money()'s third value should be options in { }.</b><span>Write <code>{ decimals: 0 }</code>.</span></div>
+    <div class="row"><b>"compact" is not a style nyx.number() knows.</b><span>Use one of the styles it lists.</span></div>
+    <div class="row"><b>nyx.date() can't read the date "29/11/2026".</b><span>Write year-month-day: <code>"2026-11-29"</code>.</span></div>
+    <div class="row"><b>nyx.plural() needs the word to count.</b><span>Write <code>nyx.plural(3, "student")</code>.</span></div>
+  </div>
+
+  <h3>Saving data and smart state</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>nyx.remember() needs a name for the value, in quotes.</b><span>Write <code>nyx.remember("theme", "large")</code>.</span></div>
+    <div class="row"><b>nyx.remember() can't save a function / a page element.</b><span>Save data instead, like the element's text.</span></div>
+    <div class="row"><b>I couldn't save: this browser's storage for the site is full.</b><span>Forget values you no longer need.</span></div>
+    <div class="row"><b>This browser isn't letting the page save anything.</b><span>A private window or blocked site data. The page keeps working, but forgets on refresh.</span></div>
+    <div class="row"><b>nyx.state() needs an object in { }.</b><span>Write <code>nyx.state({ count: 0 })</code>.</span></div>
+    <div class="row"><b>"reset" can't be a name in nyx.state().</b><span>Choose another name: it's one of the state's tools.</span></div>
+    <div class="row"><b>"remeber" is not a nyx.state() option.</b><span>Write <code>{ remember: "name" }</code>.</span></div>
+    <div class="row"><b>.watch() needs a function.</b><span>Give it the code that draws the page.</span></div>
+  </div>
+
+  <h3>Checking forms</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>The form has no field named "emial". Did you mean "email"?</b><span>Use the field's <code>name</code>, spelled exactly.</span></div>
+    <div class="row"><b>"requird" is not a rule I know. Did you mean "required"?</b><span>Fix the rule's spelling.</span></div>
+    <div class="row"><b>The rule "min" needs a number after it.</b><span>Write <code>"min 8"</code>.</span></div>
+    <div class="row"><b>The form has no field named "newpasword" (same as).</b><span>Write the other field's name exactly.</span></div>
+    <div class="row"><b>The rules for "email" should be text in quotes.</b><span>Write <code>email: "required, email"</code>.</span></div>
+    <div class="row"><b>nyx.check() works on a &lt;form&gt;.</b><span>Select the <code>&lt;form&gt;</code>, not a <code>&lt;div&gt;</code>.</span></div>
+    <div class="row"><b>nyx.check() needs the rules in { }.</b><span>Give one line per field name.</span></div>
+    <div class="row"><b>.submit() needs a function.</b><span>Give it the code to run when the form is right.</span></div>
+    <div class="row"><b>nyx.rule() needs a name and a function.</b><span>Write <code>nyx.rule("no spaces", (value) =&gt; ...)</code>.</span></div>
+    <div class="row"><b>The rule "..." already exists. Your version replaces it.</b><span>Choose another name, unless you meant to replace it.</span></div>
+  </div>
+
+  <h3>Searching lists</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>nyx.search() needs a list in [ ] to search.</b><span>Give it an array.</span></div>
+    <div class="row"><b>For elements on the page, use .search() on them.</b><span>Write <code>nyx("#list li").search(text)</code>.</span></div>
+    <div class="row"><b>Put the field names in a list: ["name"].</b><span>Add the square brackets.</span></div>
+    <div class="row"><b>No item in the list has a field called "nmae".</b><span>Use the real field name it suggests.</span></div>
+    <div class="row"><b>nyx.closest() needs a list of choices in [ ].</b><span>Give it an array.</span></div>
+  </div>
+
+  <h3>Everyday helpers</h3>
+  <div class="group">
+    <div class="row head"><b>Nyx says</b><span>What to do</span></div>
+    <div class="row"><b>"sucess" is not a toast type. Did you mean "success"?</b><span>Use info, success, warn or error.</span></div>
+    <div class="row"><b>nyx.copy() copies text, not an element.</b><span>Copy its text: <code>nyx.copy(nyx("#code").text())</code>.</span></div>
+    <div class="row"><b>This browser can't read text aloud.</b><span>Offer the text another way.</span></div>
+    <div class="row"><b>"contrl" in "contrl+k" is not a key I know.</b><span>Use ctrl, cmd, mod, shift or alt.</span></div>
+    <div class="row"><b>nyx.shortcut() / nyx.online() / nyx.listen() needs a function.</b><span>Give it the code to run.</span></div>
+    <div class="row"><b>nyx.chart(): the value for "Maths" is "92", not a number.</b><span>Use numbers: <code>Number(...)</code> for text from inputs.</span></div>
+    <div class="row"><b>nyx.chart() needs the data as an object.</b><span>Write <code>{ Maths: 92, Science: 85 }</code>.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="er-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Show a value in the console while you work.</p>
+      <pre class="ex-code">console.<input aria-label="Answer 1" data-answer="log">(score);</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. JavaScript says <code>scroe is not defined</code>. Which word did you probably mean?</p>
+      <pre class="ex-code"><input aria-label="Answer 2" data-answer="score"></pre>
+    </div>
+    <div class="ex-q">
+      <p>3. <code>await is only valid in async functions</code>. Add the missing word.</p>
+      <pre class="ex-code">nyx("#load").on("click", <input aria-label="Answer 3" data-answer="async"> () => { await nyx.get(url); });</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. <code>Assignment to constant variable</code>. Fix the first word.</p>
+      <pre class="ex-code"><input aria-label="Answer 4" data-answer="let"> count = 0;
+count++;</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Get Nyx's plain-English version of an error.</p>
+      <pre class="ex-code">const help = nyx.<input aria-label="Answer 5" data-answer="explain">(error);</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Run a function for every Nyx message.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 6" data-answer="listen">((m) => showOnPage(m.message));</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. Print Nyx's cheat sheet in the console.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 7" data-answer="help">();</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Keep the console open while you work: <kbd>F12</kbd>, then the Console tab.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Nyx's messages say what's wrong, where (file and line), and how to fix it.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Under JavaScript's own errors, Nyx adds "That error means..." in plain English.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Fix the first red message first, and change one thing at a time.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Silent problems: check the Network tab, the script order, an old cached copy, and <code>console.log()</code> inside listeners.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.explain()</code> translates an error; <code>nyx.listen()</code> shows every message on the page.</span></div>
   </div>
 </article>
 
@@ -6074,11 +6428,13 @@ ${code}
       // Searches only look inside this example's box, not the whole docs page
       // and timers are remembered so they can be stopped
       const TIMERS = ["after", "every", "countdown", "shortcut", "online"];
+      // (The __nyx names tell Nyx these wrappers aren't the student's code, so messages don't point at this page.)
       const local = new Proxy(nyx, {
-        apply: (t, self, [what, inside]) =>
-          typeof what === "string" && inside === undefined && !what.trim().startsWith("<") ? nyx(what, stage) : nyx(what, inside),
+        apply: function __nyxPlayFind(t, self, [what, inside]) {
+          return typeof what === "string" && inside === undefined && !what.trim().startsWith("<") ? nyx(what, stage) : nyx(what, inside);
+        },
         get: (t, key) => (TIMERS.includes(key)
-          ? (...args) => { const timer = nyx[key](...args); if (thisRun === ctx.runs) ctx.timers.push(timer); else timer.stop(); return timer; }
+          ? function __nyxPlayTimer(...args) { const timer = nyx[key](...args); if (thisRun === ctx.runs) ctx.timers.push(timer); else timer.stop(); return timer; }
           : t[key]),
       });
       let fn = null;
@@ -6096,9 +6452,10 @@ ${code}
         if (e instanceof SyntaxError) return typo(e);
         if (e && e.blocked) return out.append(`<li class="error">This browser blocked running edited code on this page.</li>`);
         if (e && e.name === "NyxRequestError") return; // Nyx already explained it
-        const hint = e instanceof ReferenceError ? "Check the spelling of that name. Capital letters count."
-          : e instanceof TypeError ? "Something you used is empty (undefined or null) or isn't a function." : "";
-        out.append(`<li class="error">${esc(e.message)}${hint ? `<span class="hint">${hint}</span>` : ""}</li>`);
+        // Nyx translates JavaScript's own error into plain English
+        const help = nyx.explain(e);
+        const hint = help ? help.message + " " + help.hint : "";
+        out.append(`<li class="error">${esc(e.message)}${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</li>`);
       }
     }
     play.find("[data-run]").on("click", run);

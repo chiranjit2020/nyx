@@ -262,6 +262,29 @@ server.listen(0, async () => {
       ok(seen.length === 2 && seen[1] === false, "online + stop " + seen);
       nyx("#btn").appear(); ok(/needs a function/.test(last().message), "appear no fn");
     }
+    { // plain-English JavaScript errors, listen().stop()
+      const ex = (msg) => (nyx.explain(new Error(msg)) || {}).message || "";
+      ok(/"totl" doesn't exist/.test(ex("totl is not defined")), "explain not defined");
+      ok(/\.text on a value that is empty \(undefined\)/.test(ex("Cannot read properties of undefined (reading 'text')")), "explain undefined chrome");
+      ok(/\.text on a value that is empty/.test(ex(`can't access property "text", box is undefined`)), "explain undefined firefox");
+      ok(/nyx\.tost is not a function/.test(ex("nyx.tost is not a function")), "explain not a function");
+      ok(/outside an async function/.test(ex("await is only valid in async functions and the top level bodies of modules")), "explain await");
+      ok(/const was given a new value/.test(ex("Assignment to constant variable.")), "explain const");
+      ok(/before the line that creates it/.test(ex("Cannot access 'score' before initialization")), "explain TDZ");
+      ok(/couldn't read this code/.test(ex("missing ) after argument list")), "explain syntax");
+      ok(/ends too early/.test(ex("Unexpected end of input")), "explain end of input");
+      ok(nyx.explain(new Error("Something else entirely")) === null, "explain unknown");
+      const before = msgs.length;
+      w.dispatchEvent(new w.ErrorEvent("error", { error: new Error("scroe is not defined"), message: "scroe is not defined", filename: base + "/app.js", lineno: 12 }));
+      const tip = msgs[msgs.length - 1];
+      ok(msgs.length === before + 1 && tip.level === "tip" && /"scroe" doesn't exist/.test(tip.message) && tip.where && tip.where.file === "app.js" && tip.where.line === 12, "uncaught error explained " + JSON.stringify(tip));
+      nyx.explainErrors = false;
+      w.dispatchEvent(new w.ErrorEvent("error", { error: new Error("x is not defined"), message: "x is not defined" }));
+      ok(msgs.length === before + 1, "explainErrors off");
+      nyx.explainErrors = true;
+      const got = []; const l = nyx.listen((m) => got.push(m)); nyx("#nope-1"); l.stop(); nyx("#nope-2");
+      ok(got.length === 1, "listen stop");
+    }
     ok(nyx.time("2 seconds") === 2000, "time");
     ok(nyx.time("1 minute 30 seconds") === 90000 && nyx.time("1h 30m") === 5400000 && nyx.time("2 minutes and 5 seconds") === 125000, "time combos");
     ok(nyx.time("a week") === 604800000 && nyx.time("500") === 500 && nyx.time(".5s") === 500, "time week/plain/decimal");

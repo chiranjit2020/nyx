@@ -27,7 +27,10 @@ nyx("#sumbit-btn")      // Nothing matches "#sumbit-btn". Did you mean "#submit-
 nyx("#card")            // No element has the id "card", but some have the class. Use ".card".
 .on("clik", fn)         // "clik" is not an event I know. Did you mean "click"?
 nyx.get("/api/postz")   // Nothing found at /api/postz (404). Check the spelling of the URL.
+scroe++                 // That error means: "scroe" doesn't exist here. (app.js, line 7)
 ```
+
+Messages name the file and line in your own code. `nyx.explain(error)` translates JavaScript's own errors, and `nyx.listen()` shows every message on the page.
 
 ## What's inside
 

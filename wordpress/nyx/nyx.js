@@ -33,11 +33,39 @@
 
   const messageListeners = [];
 
+  // Where nyx.js itself lives, so messages can point at YOUR file and line instead
+  const ownScript = (() => {
+    const cur = typeof document !== "undefined" && document.currentScript;
+    return cur && cur.src ? cur.src.split(/[?#]/)[0] : "";
+  })();
+  const FRAME_URL = /((?:https?|file):\/\/[^\s()]+?):(\d+):\d+/;
+  // The first line of the stack that isn't inside Nyx: { file, line }, or null
+  function callerLocation(stack) {
+    if (!ownScript || !stack) return null;
+    let leftNyx = false;
+    for (const frame of String(stack).split("\n")) {
+      // Code made from text (like the docs' examples) has no real file: Chrome writes "eval at ... <anonymous>:3:5",
+      // Firefox writes "... > AsyncFunction:3:5"
+      const madeFromText = /\beval at\b|<anonymous>:\d|\s>\s/.test(frame);
+      const m = madeFromText ? null : frame.match(FRAME_URL);
+      // Functions named __nyx... count as Nyx's own too (the docs' examples wrap Nyx in them)
+      const inNyx = (m && m[1].split(/[?#]/)[0] === ownScript) || /__nyx/.test(frame);
+      if (inNyx) { leftNyx = true; continue; }
+      if (!leftNyx) continue;
+      if (madeFromText) return null;
+      if (!m) continue;
+      return { file: m[1].split(/[?#]/)[0].split("/").pop() || m[1], line: Number(m[2]), url: m[1] };
+    }
+    return null;
+  }
+
   // level: "tip" | "warn" | "error"
-  function tell(level, message, hint) {
-    const entry = { level, message, hint: hint || "", time: new Date() };
+  function tell(level, message, hint, where) {
+    if (where === undefined) where = callerLocation(new Error().stack);
+    const entry = { level, message, hint: hint || "", where: where || null, time: new Date() };
     if (!nyx.quietMode) {
-      const text = "Nyx: " + message + (hint ? "\n  -> " + hint : "");
+      const place = where ? ` (${where.file}, line ${where.line})` : "";
+      const text = "Nyx: " + message + place + (hint ? "\n  -> " + hint : "");
       if (level === "error") console.error(text);
       else if (level === "warn") console.warn(text);
       else console.info(text);
@@ -2058,8 +2086,69 @@
     return nyx(box);
   };
 
-  // Listen to Nyx's own messages (great for showing them on the page)
-  nyx.listen = function (fn) { messageListeners.push(fn); };
+  // Listen to Nyx's own messages (great for showing them on the page). Returns { stop }.
+  nyx.listen = function (fn) {
+    if (typeof fn !== "function") {
+      tell("error", "nyx.listen() needs a function to run for each message.", "Example: nyx.listen((m) => nyx(\"#log\").append(nyx.create(\"li\", { text: m.message })))");
+      return { stop() {} };
+    }
+    messageListeners.push(fn);
+    return { stop() { const i = messageListeners.indexOf(fn); if (i >= 0) messageListeners.splice(i, 1); } };
+  };
+
+  /*
+   * JavaScript's own errors, in plain English.
+   * nyx.explain(error) -> { message, hint } or null.  Uncaught errors are explained in the console
+   * automatically; turn that off with nyx.explainErrors = false.
+   */
+  const JS_ERRORS = [
+    [/^(?:ReferenceError: )?([\w$]+) is not defined/, (m) => [`"${m[1]}" doesn't exist here.`,
+      `Check the spelling (capital letters count), and that you created it with const or let before using it. Text needs quotes: "${m[1]}".`]],
+    [/Cannot read propert(?:y|ies) of (undefined|null)(?: \(reading '([^']+)'\))?|can't access property "([^"]+)",? .* is (undefined|null)|(\S+) is (undefined|null)$/, (m) => {
+      const prop = m[2] || m[3];
+      return [`You used ${prop ? "." + prop : "something"} on a value that is empty (${m[1] || m[4] || m[6]}).`,
+        "Usually: a name with a typo, a selector or search that found nothing, or data that hasn't arrived yet (a missing await)."];
+    }],
+    [/([\w$.]+) is not a function/, (m) => [`${m[1]} is not a function, so it can't be called with ( ).`,
+      "Check the method's spelling and capitals, and that you're calling it on the right thing."]],
+    [/await is only valid in async functions|await is a reserved word|await.* only valid/, () => ["await was used outside an async function.",
+      "Add async to the function around it: async () => { ... }"]],
+    [/Assignment to constant variable|invalid assignment to const/, () => ["A const was given a new value.",
+      "Use let instead of const for values that change, like counters."]],
+    [/Cannot access '([^']+)' before initialization|can't access lexical declaration '([^']+)' before initialization/, (m) => [`"${m[1] || m[2]}" was used before the line that creates it.`,
+      "Move the const or let line above the place where it's used."]],
+    [/is not iterable/, () => ["You tried to loop over something that isn't a list.", "Check that the value is an array, like [1, 2, 3]. Data from a server may need await."]],
+    [/Unexpected end of input|missing \} after|expected '}'/, () => ["The code ends too early: a { ( or [ is never closed.", "Count your brackets: every { needs a }, every ( needs a )."]],
+    [/missing \) after argument list|Unexpected token|expected expression|Unexpected identifier|Unexpected string|unterminated string|Invalid or unexpected token/, () => ["JavaScript couldn't read this code: something is missing or extra.",
+      "Look near the line it names for a missing comma, quote or bracket, or an extra one."]],
+  ];
+  nyx.explain = function (error) {
+    if (!error) return null;
+    if (error.name === "NyxRequestError") return { message: error.message, hint: error.hint || "" };
+    const text = String(error.message || error);
+    for (const [pattern, describe] of JS_ERRORS) {
+      const m = text.match(pattern);
+      if (m) { const [message, hint] = describe(m); return { message, hint }; }
+    }
+    return null;
+  };
+  nyx.explainErrors = true;
+  function explainUncaught(error, where) {
+    if (!nyx.explainErrors || !error || error.name === "NyxRequestError") return; // Nyx already explained its own
+    const help = nyx.explain(error);
+    if (help) tell("tip", "That error means: " + help.message, help.hint, where || callerLocation(error.stack) || null);
+  }
+  if (typeof global.addEventListener === "function") {
+    global.addEventListener("error", (e) => {
+      if (e.filename && !/^(https?|file):/.test(e.filename)) return; // browser extensions: not your code
+      // Errors in code made from text (like the docs' examples) have no real file to point at
+      const frames = String((e.error && e.error.stack) || "").split("\n").filter((l) => /:\d+:\d+|\s>\s/.test(l));
+      const fromText = frames.length && /\beval at\b|<anonymous>:\d|\s>\s/.test(frames[0]);
+      const where = !fromText && e.filename && e.lineno ? { file: e.filename.split(/[?#]/)[0].split("/").pop(), line: e.lineno, url: e.filename } : null;
+      explainUncaught(e.error || { message: e.message }, where);
+    });
+    global.addEventListener("unhandledrejection", (e) => explainUncaught(e.reason));
+  }
 
   // Settings
   nyx.explainMissing = true; // set to false to stop "Nothing matches" messages
@@ -2086,6 +2175,7 @@
       "  nyx.search(list, text)           search that forgives typos",
       '  nyx("li").search(text)           the matching elements on the page',
       '  nyx.toast("Saved")               small pop-up message',
+      '  nyx.explain(error)               an error in plain English',
     ].join("\n"));
   };
 
