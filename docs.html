@@ -208,6 +208,8 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .ball { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); }
 .tree-figure { background: var(--group); border-radius: 10px; padding: 16px; overflow-x: auto; }
 .tree-figure svg { display: block; width: 100%; min-width: 460px; height: auto; }
+figure.tree-figure { margin: 0; display: grid; gap: 10px; }
+figure.tree-figure figcaption { max-width: 68ch; }
 
 /* ---------- Prev / next ---------- */
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 36px; }
@@ -347,6 +349,7 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
       <li><button type="button" data-goto="s-what">What is Nyx?</button></li>
       <li><button type="button" data-goto="s-before">Before you start</button></li>
       <li><button type="button" data-goto="s-first">Your first Nyx page</button></li>
+      <li><button type="button" data-goto="s-boxes">How the Try it Yourself boxes work</button></li>
       <li><button type="button" data-goto="s-syntax">How Nyx code is written</button></li>
       <li><button type="button" data-goto="s-click">Making things happen on a click</button></li>
       <li><button type="button" data-goto="s-ready">Wait for the page to load</button></li>
@@ -440,6 +443,33 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
     <textarea>nyx("#title").text("Hello, Nyx!");</textarea>
   </div>
   <p class="hint-line">Change <code>"Hello, Nyx!"</code> to your own name and press <b>Run</b>.</p>
+
+  <h3 id="s-boxes">How the Try it Yourself boxes work</h3>
+  <p>You'll find a box like this in every chapter. Here's everything it can do:</p>
+  <div class="group">
+    <div class="row"><b>The code side</b><span>On the left. You can change any of it. It's your own copy, so you can't break anything.</span></div>
+    <div class="row"><b>Run</b><span>Runs your code. You can also press <kbd>Ctrl</kbd> <kbd>Enter</kbd> (<kbd>⌘</kbd> <kbd>Enter</kbd> on a Mac) while typing in the code.</span></div>
+    <div class="row"><b>Reset</b><span>Puts the original code and example back, if you want to start again.</span></div>
+    <div class="row"><b>The example</b><span>On the right, at the top: a small piece of page for your code to work on. It starts fresh every time you press Run.</span></div>
+    <div class="row"><b>Output</b><span>Underneath the example. Shows Nyx's messages, mistakes in your code, and anything you <code>print()</code>.</span></div>
+  </div>
+
+  <h3>print(): seeing a value</h3>
+  <p>Sometimes you want to <b>see</b> a value rather than change the page: how many items Nyx found, or what someone typed. Inside these boxes, <code>print()</code> writes it in the Output:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="s-print-me">Nyx is fun</p></div>
+    <textarea>print("Hello from print!");
+print("The text is:", nyx("#s-print-me").text());
+print("2 + 3 =", 2 + 3);</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>print("Hello from print!");</code><span>Shows a piece of text.</span></li>
+    <li><code>print("The text is:", ...)</code><span>Give it several values, separated by commas, and it shows them on one line with spaces between.</span></li>
+    <li><code>print("2 + 3 =", 2 + 3);</code><span>It works out sums and anything else first, then shows the answer: <code>2 + 3 = 5</code>.</span></li>
+  </ol>
+  <p><code>print()</code> also understands things that are hard to show as text. A Nyx result shows as <code>nyx(2 elements): &lt;p&gt;, &lt;p&gt;</code>, and an event shows its useful details. You'll see this in later chapters.</p>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>print() only works on this website</b><p><code>print()</code> isn't part of Nyx or JavaScript. It's a helper built into these boxes so you don't have to open the console. On your own pages, use <code>console.log()</code> instead. It takes the same values, like <code>console.log("The text is:", nyx("#title").text());</code>, and shows them in the browser's console. You'll learn how to open the console <button type="button" class="link" data-goto="s-errors">later in this chapter</button>.</p></div></div>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Each box only looks inside itself</b><p>On a real page, <code>nyx("p")</code> finds every paragraph on the whole page. In these boxes, it only searches the example above the Output, so your code can't change the rest of this guide.</p></div></div>
 
   <!-- ---------- Syntax ---------- -->
   <h2 id="s-syntax">How Nyx code is written</h2>
@@ -592,6 +622,7 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
     <div class="row"><svg><use href="#i-check"/></svg><span><code>.on("click", () =&gt; { ... })</code> runs code when something is clicked.</span></div>
     <div class="row"><svg><use href="#i-check"/></svg><span>Wrap your code in <code>nyx(() =&gt; { ... });</code> so it waits for the page.</span></div>
     <div class="row"><svg><use href="#i-check"/></svg><span>When something doesn't work, open the console and read Nyx's message.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>print()</code> shows values in this website's boxes. On your own pages, use <code>console.log()</code>.</span></div>
   </div>
   <div class="callout"><svg><use href="#i-info"/></svg><div><b>Using WordPress?</b><p>You don't need to download anything. Install the Nyx plugin and it loads on every page. See <a href="#wordpress">WordPress</a>.</p></div></div>
 </article>
@@ -726,7 +757,7 @@ nyx("a", "#menu");   // find "a", but only inside #menu</code></pre></div>
     <div class="row"><code>.count()</code><span>A number: how many elements were found.</span></div>
     <div class="row"><code>.exists()</code><span><code>true</code> if at least one was found, <code>false</code> if none.</span></div>
   </div>
-  <p>In these examples, <code>print()</code> shows a value in the <b>Output</b> box. On your own page, use <code>console.log()</code> instead and look in the console.</p>
+  <p>To see the answers, we'll use <code>print()</code>, which shows values in the <b>Output</b> box. Remember, it only works on this website; on your own page, use <code>console.log()</code>. (See <a href="#start">Getting started</a> for how <code>print()</code> works.)</p>
   <div class="play" data-play>
     <div class="play-stage"><ul><li class="present">Asha</li><li class="present">Ravi</li><li class="absent">Meera</li><li class="present">John</li></ul></div>
     <textarea>print("Present:", nyx(".present").count());
@@ -1820,71 +1851,282 @@ nyx("#e-tabs li").eq(2).pick("active");</code></pre></div>
 </article>
 
 <!-- =============================== TRAVERSE =============================== -->
-<article class="page" data-page="traverse" data-title="Moving around" data-group="Core" data-icon="traverse" data-keys="traversal parent parents closest children siblings next prev find filter not is has index">
-  <p class="eyebrow">Core</p>
+<article class="page" data-page="traverse" data-title="Moving around" data-group="Core" data-icon="traverse" data-keys="traversal parent parents closest children siblings next prev find filter not is has index family tree up down sideways active">
+  <p class="eyebrow">Chapter 6 · Core</p>
   <h1>Moving around the page</h1>
-  <p class="lede">Start from one element and step to the ones around it. This is how a button finds the card it belongs to.</p>
+  <p class="lede">So far you've found elements by their id, class or tag. In this chapter you'll learn to start from one element and step to the ones around it: up to its parent, down to its children, or sideways to its neighbours. This is how a "Remove" button finds the card it belongs to.</p>
 
-  <div class="tree-figure" role="img" aria-label="A list with three items. The middle item is selected. Its parent is the list, its siblings are the first and last items, and find goes down to the button inside it.">
-    <svg viewBox="0 0 560 230">
-      <g font-family="ui-monospace, Menlo, monospace" font-size="13">
-        <rect x="215" y="10" width="130" height="36" rx="8" fill="var(--window)" stroke="var(--separator)"/>
-        <text x="280" y="33" text-anchor="middle" fill="var(--label)">&lt;ul id="cart"&gt;</text>
-        <rect x="30" y="100" width="130" height="36" rx="8" fill="var(--window)" stroke="var(--separator)"/>
-        <text x="95" y="123" text-anchor="middle" fill="var(--label)">&lt;li&gt; Pen</text>
-        <rect x="215" y="100" width="130" height="36" rx="8" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
-        <text x="280" y="123" text-anchor="middle" fill="var(--label)">&lt;li&gt; Ruler</text>
-        <rect x="400" y="100" width="130" height="36" rx="8" fill="var(--window)" stroke="var(--separator)"/>
-        <text x="465" y="123" text-anchor="middle" fill="var(--label)">&lt;li&gt; Eraser</text>
-        <rect x="215" y="184" width="130" height="36" rx="8" fill="var(--window)" stroke="var(--separator)"/>
-        <text x="280" y="207" text-anchor="middle" fill="var(--label)">&lt;button&gt;</text>
-      </g>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="m-why">Why move around?</button></li>
+      <li><button type="button" data-goto="m-family">The page is a family tree</button></li>
+      <li><button type="button" data-goto="m-up">Going up</button></li>
+      <li><button type="button" data-goto="m-down">Going down</button></li>
+      <li><button type="button" data-goto="m-side">Going sideways</button></li>
+      <li><button type="button" data-goto="m-narrow">Narrowing a group</button></li>
+      <li><button type="button" data-goto="m-active">The active class, by hand</button></li>
+      <li><button type="button" data-goto="m-together">Putting it together</button></li>
+      <li><button type="button" data-goto="m-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="m-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- Why ---------- -->
+  <h2 id="m-why">Why move around?</h2>
+  <p>Imagine a shopping cart with three items. Each item has its own <b>Remove</b> button, and all three buttons have the same class:</p>
+  <div class="code" data-lang="html"><pre><code>&lt;ul id="cart"&gt;
+  &lt;li&gt;Pen &lt;button class="remove"&gt;Remove&lt;/button&gt;&lt;/li&gt;
+  &lt;li&gt;Ruler &lt;button class="remove"&gt;Remove&lt;/button&gt;&lt;/li&gt;
+  &lt;li&gt;Eraser &lt;button class="remove"&gt;Remove&lt;/button&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre></div>
+  <p>When a Remove button is clicked, you want to remove <b>its own</b> item, not all of them. Giving every item an id would be tiring, and impossible for items added later. Instead, you start from the button that was clicked and step <b>up</b> to the <code>&lt;li&gt;</code> around it. That's what this chapter is about.</p>
+
+  <!-- ---------- Family ---------- -->
+  <h2 id="m-family">The page is a family tree</h2>
+  <p>Elements inside other elements are like a family. People who build websites even use family words for them:</p>
+  <div class="group">
+    <div class="row"><b>Parent</b><span>The element directly around another one. In the cart, <code>&lt;ul&gt;</code> is the parent of each <code>&lt;li&gt;</code>.</span></div>
+    <div class="row"><b>Child</b><span>An element directly inside another one. Each <code>&lt;li&gt;</code> is a child of the <code>&lt;ul&gt;</code>.</span></div>
+    <div class="row"><b>Siblings</b><span>Elements with the same parent. The three <code>&lt;li&gt;</code> items are siblings.</span></div>
+    <div class="row"><b>Ancestors</b><span>The parent, the parent's parent, and so on, all the way up to <code>&lt;body&gt;</code>.</span></div>
+    <div class="row"><b>Descendants</b><span>Children, their children, and so on, all the way down.</span></div>
+  </div>
+  <p>Here's the cart as a tree, inside a card. We start from the <b>Ruler</b> item, and each arrow shows where a method takes you:</p>
+  <figure class="tree-figure">
+    <svg viewBox="0 0 640 290" role="img" aria-label="Family tree: a card div contains the cart list, which contains three list items, Pen, Ruler and Eraser. Ruler contains a button. Starting from Ruler: parent goes up to the list, closest card goes up two levels to the card, prev goes to Pen, next goes to Eraser, and find button goes down to the button.">
+      <defs>
+        <marker id="m-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="var(--accent)"/>
+        </marker>
+      </defs>
+      <!-- tree lines -->
       <g stroke="var(--label-3)" stroke-width="1.2" fill="none">
-        <path d="M280 46V100M250 46L95 100M310 46L465 100M280 136V184"/>
+        <path d="M320 48V94"/>
+        <path d="M320 128V151M130 151H510M130 151V174M320 151V174M510 151V174"/>
+        <path d="M320 208V250"/>
       </g>
-      <g font-family="-apple-system, Inter, sans-serif" font-size="12" font-weight="600">
-        <text x="292" y="78" fill="var(--accent)">.parent()</text>
-        <text x="165" y="150" fill="var(--accent)" text-anchor="middle">.prev()</text>
-        <text x="395" y="150" fill="var(--accent)" text-anchor="middle">.next()</text>
-        <text x="292" y="166" fill="var(--accent)">.find("button")</text>
-        <text x="30" y="160" fill="var(--label-2)" font-weight="400">.siblings() = both</text>
+      <!-- boxes -->
+      <g font-family="ui-monospace, Menlo, monospace" font-size="13" text-anchor="middle">
+        <rect x="245" y="14" width="150" height="34" rx="8" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="320" y="36" fill="var(--label)">&lt;div class="card"&gt;</text>
+        <rect x="245" y="94" width="150" height="34" rx="8" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="320" y="116" fill="var(--label)">&lt;ul id="cart"&gt;</text>
+        <rect x="60" y="174" width="140" height="34" rx="8" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="130" y="196" fill="var(--label)">&lt;li&gt; Pen</text>
+        <rect x="250" y="174" width="140" height="34" rx="8" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="320" y="196" fill="var(--label)">&lt;li&gt; Ruler</text>
+        <rect x="440" y="174" width="140" height="34" rx="8" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="510" y="196" fill="var(--label)">&lt;li&gt; Eraser</text>
+        <rect x="250" y="250" width="140" height="34" rx="8" fill="var(--window)" stroke="var(--separator)"/>
+        <text x="320" y="272" fill="var(--label)">&lt;button&gt;</text>
+      </g>
+      <!-- method arrows, all starting from Ruler -->
+      <g stroke="var(--accent)" stroke-width="1.6" fill="none" marker-end="url(#m-arrow)">
+        <path d="M290 172V131"/>
+        <path d="M382 172V161H428V31H398"/>
+        <path d="M248 191H203"/>
+        <path d="M392 191H437"/>
+        <path d="M370 210V247"/>
+      </g>
+      <g font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="600" fill="var(--accent)">
+        <text x="284" y="166" text-anchor="end">.parent()</text>
+        <text x="436" y="75">.closest(".card")</text>
+        <text x="225" y="230" text-anchor="middle">.prev()</text>
+        <text x="415" y="230" text-anchor="middle">.next()</text>
+        <text x="398" y="272">.find("button")</text>
+      </g>
+      <g font-family="-apple-system, Inter, sans-serif" font-size="12" fill="var(--label-2)" text-anchor="middle">
+        <text x="130" y="230">sibling</text>
+        <text x="510" y="230">sibling</text>
       </g>
     </svg>
-  </div>
+    <figcaption class="small-note">Starting from the highlighted Ruler item: <code>.parent()</code> goes one step up, <code>.closest(".card")</code> keeps going up until it finds a match, <code>.prev()</code> and <code>.next()</code> go sideways, and <code>.find()</code> searches inside.</figcaption>
+  </figure>
+  <p>Every method in this chapter gives you a <b>new</b> Nyx result, so you can keep chaining: <code>button.closest("li").find(".price").text()</code>.</p>
 
-  <h2>Steps</h2>
+  <!-- ---------- Up ---------- -->
+  <h2 id="m-up">Going up</h2>
   <div class="group">
-    <div class="row head"><b>Method</b><span>Goes to</span></div>
-    <div class="row"><code>.parent()</code><span>The element directly around it.</span></div>
-    <div class="row"><code>.closest(".card")</code><span>The nearest one going up that matches, starting with itself. The most useful step.</span></div>
-    <div class="row"><code>.parents()</code><span>Every element above it, up to the page.</span></div>
-    <div class="row"><code>.children()</code><span>The elements directly inside it.</span></div>
-    <div class="row"><code>.find("img")</code><span>Matches anywhere inside it.</span></div>
-    <div class="row"><code>.siblings()</code><span>Others with the same parent.</span></div>
-    <div class="row"><code>.next()</code> <code>.prev()</code><span>The neighbour after or before it.</span></div>
+    <div class="row"><code>.parent()</code><span>The element directly around it: exactly one step up.</span></div>
+    <div class="row"><code>.closest("li")</code><span>Go up step by step until an element matches, and stop there. It checks the element itself first.</span></div>
+    <div class="row"><code>.parents()</code><span>Every ancestor, all the way up to <code>&lt;html&gt;</code>. Give it a selector to keep only the ones that match: <code>.parents(".box")</code>.</span></div>
   </div>
-  <p>Every step can take a selector to narrow it: <code>.children(".active")</code>, <code>.next("li")</code>.</p>
-
-  <h2>Narrowing a list</h2>
-  <div class="group">
-    <div class="row"><code>.filter(".sale")</code><span>Keep only the ones that match. Also takes a function.</span></div>
-    <div class="row"><code>.not(".sold-out")</code><span>Drop the ones that match.</span></div>
-    <div class="row"><code>.has("img")</code><span>Keep the ones with a match inside.</span></div>
-    <div class="row"><code>.is(".active")</code><span><code>true</code> if any of them match.</span></div>
-    <div class="row"><code>.index()</code><span>Its position among its siblings, from 0.</span></div>
-  </div>
-
-  <h2>Try it: remove from cart</h2>
+  <p><code>.closest()</code> is the one you'll use most, because you don't need to count steps. Even if you later wrap the button in a <code>&lt;span&gt;</code>, <code>.closest("li")</code> still finds the item.</p>
   <div class="play" data-play>
-    <div class="play-stage"><ul id="cart"><li>Pen <button class="remove">Remove</button></li><li>Ruler <button class="remove">Remove</button></li><li>Eraser <button class="remove">Remove</button></li></ul></div>
-    <textarea>nyx("#cart").on("click", ".remove", (event, button) => {
-  const row = button.closest("li");
-
-  row.slideUp().done(() => {
-    row.remove();
-    print("Items left: " + nyx("#cart li").count());
-  });
+    <div class="play-stage"><ul id="m-cart"><li>Pen <button class="m-remove">Remove</button></li><li>Ruler <button class="m-remove">Remove</button></li><li>Eraser <button class="m-remove">Remove</button></li></ul></div>
+    <textarea>nyx("#m-cart").on("click", ".m-remove", (event, button) => {
+  const item = button.closest("li");
+  item.remove();
 });</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>nyx("#m-cart").on("click", ".m-remove", ...)</code><span>Listen for clicks on any Remove button in the cart (event delegation, from <a href="#events">Events</a>).</span></li>
+    <li><code>button.closest("li")</code><span>From the clicked button, go up to the nearest <code>&lt;li&gt;</code>: its own item.</span></li>
+    <li><code>item.remove();</code><span>Remove just that item.</span></li>
+  </ol>
+  <p class="hint-line">Press <b>Run</b>, then remove items one by one. Try changing <code>.closest("li")</code> to <code>.parent()</code>: it works too, because the button sits directly inside the <code>li</code>.</p>
+
+  <!-- ---------- Down ---------- -->
+  <h2 id="m-down">Going down</h2>
+  <div class="group">
+    <div class="row"><code>.children()</code><span>The elements directly inside it, one level down only.</span></div>
+    <div class="row"><code>.children(".done")</code><span>Only the children that match the selector.</span></div>
+    <div class="row"><code>.find(".price")</code><span>Search everywhere inside it, at any depth.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="m-card" class="demo-card"><h3>Science kit</h3><p>Price: <b class="m-price">₹450</b></p><p>In stock: <b class="m-stock">12</b></p></div></div>
+    <textarea>const card = nyx("#m-card");
+
+print("Children:", card.children().count());
+print("Price:", card.find(".m-price").text());
+print("Stock:", card.find(".m-stock").text());</textarea>
+  </div>
+  <p class="hint-line">The card has three children: the heading and two paragraphs. The prices are inside the paragraphs, a level deeper, so <code>.children(".m-price")</code> wouldn't find them, but <code>.find()</code> does.</p>
+
+  <!-- ---------- Side ---------- -->
+  <h2 id="m-side">Going sideways</h2>
+  <div class="group">
+    <div class="row"><code>.next()</code><span>The sibling right after it.</span></div>
+    <div class="row"><code>.prev()</code><span>The sibling right before it.</span></div>
+    <div class="row"><code>.siblings()</code><span>All the other children of the same parent, before and after.</span></div>
+    <div class="row"><code>.siblings(".done")</code><span>Only the siblings that match.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><ol><li>Asha</li><li id="m-ravi">Ravi</li><li>Meera</li><li>John</li></ol></div>
+    <textarea>const ravi = nyx("#m-ravi");
+
+ravi.prev().css("color", "crimson");
+ravi.next().css("color", "teal");
+
+print("Ravi has", ravi.siblings().count(), "classmates in this list.");</textarea>
+  </div>
+  <p class="hint-line">Asha (before Ravi) turns red and Meera (after Ravi) turns teal. John is a sibling too, but not the very next one.</p>
+
+  <!-- ---------- Narrow ---------- -->
+  <h2 id="m-narrow">Narrowing a group</h2>
+  <p>These methods start from a group you already found and keep only some of it:</p>
+  <div class="group">
+    <div class="row"><code>.filter(".sale")</code><span>Keep only the elements that match.</span></div>
+    <div class="row"><code>.not(".sold-out")</code><span>Keep only the elements that <b>don't</b> match.</span></div>
+    <div class="row"><code>.has("img")</code><span>Keep only the elements that have a match somewhere inside them.</span></div>
+    <div class="row"><code>.is(".active")</code><span>A question, not a group: <code>true</code> if any of them match.</span></div>
+    <div class="row"><code>.index()</code><span>A number: its position among its siblings, counting from 0.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="m-books"><li class="sale">Maths guide</li><li>Atlas</li><li class="sale sold-out">Dictionary</li><li class="sale">Story book</li></ul></div>
+    <textarea>const books = nyx("#m-books li");
+
+books.filter(".sale").css("font-weight", "bold");
+books.filter(".sale").not(".sold-out").addClass("v-highlight");
+
+print("Is the Atlas on sale?", books.eq(1).is(".sale"));</textarea>
+  </div>
+  <p class="hint-line">Three books are on sale, so three turn bold. The Dictionary is sold out, so only two get highlighted.</p>
+  <p><code>.filter()</code> can also take a function. Return <code>true</code> to keep an element:</p>
+  <div class="code"><pre><code>// Keep only the items with more than 5 letters
+nyx("#m-books li").filter((item) =&gt; item.text().length &gt; 5);</code></pre></div>
+
+  <!-- ---------- Active by hand ---------- -->
+  <h2 id="m-active">The active class, by hand</h2>
+  <p>In <a href="#events">Events</a> you met <code>.pick()</code>, which makes one item active. Now that you know <code>.siblings()</code>, you can see exactly how it works:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="m-tabs" class="e-menu"><li class="active">Home</li><li>Courses</li><li>Results</li></ul></div>
+    <textarea>nyx("#m-tabs").on("click", "li", (event, item) => {
+  item.addClass("active");
+  item.siblings().removeClass("active");
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>item.addClass("active");</code><span>Give the clicked item the class.</span></li>
+    <li><code>item.siblings().removeClass("active");</code><span>Step sideways to every other item, and take the class off them.</span></li>
+  </ol>
+  <p>That's the whole idea: two lines. <code>item.pick("active")</code> does the same thing in one, and also sets <code>aria-current</code> for screen readers. Now you know what's happening inside it.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="m-together">Putting it together</h2>
+  <p>A cart where every item has its own + and − buttons. Each button finds its own item with <code>.closest()</code>, then the number inside it with <code>.find()</code>.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><ul id="m-basket" style="list-style: none; padding: 0; display: grid; gap: 6px"><li data-price="20">Pen · ₹20 × <b class="m-qty">1</b> <button class="m-less">−</button> <button class="m-more">+</button></li><li data-price="45">Notebook · ₹45 × <b class="m-qty">2</b> <button class="m-less">−</button> <button class="m-more">+</button></li></ul><p>Total: <b id="m-total">₹110</b></p></div>
+    <textarea>function updateTotal() {
+  let total = 0;
+  nyx("#m-basket li").each((item) => {
+    total = total + item.data("price") * Number(item.find(".m-qty").text());
+  });
+  nyx("#m-total").text("₹" + total);
+}
+
+nyx("#m-basket").on("click", "button", (event, button) => {
+  const item = button.closest("li");
+  const qty = item.find(".m-qty");
+  let count = Number(qty.text());
+
+  if (button.is(".m-more")) count = count + 1;
+  if (button.is(".m-less") && count > 0) count = count - 1;
+
+  qty.text(count);
+  updateTotal();
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>function updateTotal() { ... }</code><span>A named function that adds up the cart. Naming it means we can run it whenever we like, by writing <code>updateTotal()</code>.</span></li>
+    <li><code>item.data("price") * Number(...)</code><span>Price times quantity. <code>Number()</code> turns the text <code>"2"</code> into the number <code>2</code>.</span></li>
+    <li><code>button.closest("li")</code><span>From the clicked button, up to its own item.</span></li>
+    <li><code>item.find(".m-qty")</code><span>From the item, down to its quantity.</span></li>
+    <li><code>button.is(".m-more")</code><span>Was it the + button? <code>.is()</code> answers <code>true</code> or <code>false</code>.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="m-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><b><code>.parent()</code> two levels away</b><span>It only goes one step. Use <code>.closest("li")</code> to keep going until it finds a match.</span></div>
+    <div class="row"><b><code>.children(".price")</code> finds nothing</b><span><code>.children()</code> only looks one level down. Use <code>.find(".price")</code> to search at any depth.</span></div>
+    <div class="row"><b><code>.next(".done")</code> finds nothing</b><span>It only checks the very next sibling, and gives it to you if it matches. It doesn't keep looking further along.</span></div>
+    <div class="row"><code>nyx(".remove").closest("li")</code><span>This finds the items of <b>every</b> Remove button. Inside a click listener, start from the button Nyx gives you.</span></div>
+    <div class="row"><code>.closest("#cart li")</code><span>Fine, but usually <code>.closest("li")</code> is enough. Keep selectors short.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="m-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. From a button, go up to the nearest <code>.card</code>.</p>
+      <pre class="ex-code">button.<input aria-label="Answer 1" data-answer="closest">(".card");</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Go exactly one step up from <code>#price</code>.</p>
+      <pre class="ex-code">nyx("#price").<input aria-label="Answer 2" data-answer="parent">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Search for every <code>img</code> anywhere inside <code>#gallery</code>.</p>
+      <pre class="ex-code">nyx("#gallery").<input aria-label="Answer 3" data-answer="find">("img");</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Get the element right after <code>#question</code>.</p>
+      <pre class="ex-code">nyx("#question").<input aria-label="Answer 4" data-answer="next">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Take the class <code>active</code> off every other item.</p>
+      <pre class="ex-code">item.<input aria-label="Answer 5" data-answer="siblings">().removeClass("active");</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. From all <code>li</code> items, keep only those that <b>don't</b> have the class <code>done</code>.</p>
+      <pre class="ex-code">nyx("li").<input aria-label="Answer 6" data-answer="not">(".done");</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span>Up: <code>.parent()</code> is one step, <code>.closest("li")</code> goes until it finds a match.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Down: <code>.children()</code> is one level, <code>.find()</code> searches at any depth.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Sideways: <code>.next()</code>, <code>.prev()</code> and <code>.siblings()</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Narrow a group with <code>.filter()</code>, <code>.not()</code> and <code>.has()</code>. Ask with <code>.is()</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>In a click listener, start from the element Nyx gives you, then move from there.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.pick()</code> is just <code>.addClass()</code> plus <code>.siblings().removeClass()</code>.</span></div>
   </div>
 </article>
 
