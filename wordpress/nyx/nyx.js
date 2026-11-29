@@ -17,7 +17,7 @@
  *    7. Timers and delays:       nyx.after("2 seconds", ...)
  *    8. Formatting:                  nyx.money() nyx.ago() nyx.number()
  *    9. Memory and smart state:      nyx.remember() nyx.state()
- *   10. Form checking:               nyx.check()
+ *   10. Form checking:               nyx.check() nyx.rule()
  *   11. Typo-proof search:           nyx.search()
  *   12. Everyday helpers:            toast, copy, say, shortcut, online, chart
  */
@@ -1535,46 +1535,123 @@
   };
 
   /* ================================================================== *
-   * 10. Form checking in plain English
+   * 10. Form checking
    * ================================================================== */
 
   const RULES = {
-    "required": (v) => String(v).trim() !== "" || "{field} is required.",
+    "required": (v, arg, form, control) => {
+      if (String(v).trim() !== "") return true;
+      const first = control && fieldElements(control)[0];
+      if (first && first.type === "checkbox" && fieldElements(control).length === 1) return 'Tick "{field}" to continue.';
+      if (first && (first.type === "radio" || first.type === "checkbox" || first.tagName === "SELECT")) return "Choose an option for {field}.";
+      return "{field} is required.";
+    },
     "email": (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || "{field} doesn't look like an email address.",
     "number": (v) => !v || !isNaN(Number(v)) || "{field} must be a number.",
+    "whole number": (v) => !v || /^-?\d+$/.test(v.trim()) || "{field} must be a whole number, without decimals.",
     "phone": (v) => !v || /^\+?[\d\s()-]{7,16}$/.test(v) || "{field} doesn't look like a phone number.",
     "url": (v) => !v || /^https?:\/\/\S+\.\S+/.test(v) || "{field} must start with http:// or https://.",
+    "letters": (v) => !v || /^[\p{L}\s.'-]+$/u.test(v) || "{field} can only have letters and spaces.",
     "min": (v, n) => !v || v.length >= +n || `{field} needs at least ${n} characters.`,
     "max": (v, n) => !v || v.length <= +n || `{field} can have at most ${n} characters.`,
     "at least": (v, n) => !v || Number(v) >= +n || `{field} must be ${n} or more.`,
     "at most": (v, n) => !v || Number(v) <= +n || `{field} must be ${n} or less.`,
     "has number": (v) => !v || /\d/.test(v) || "{field} needs at least one number.",
     "has uppercase": (v) => !v || /[A-Z]/.test(v) || "{field} needs at least one capital letter.",
+    "has lowercase": (v) => !v || /[a-z]/.test(v) || "{field} needs at least one small letter.",
     "has symbol": (v) => !v || /[^\w\s]/.test(v) || "{field} needs at least one symbol, like ! or @.",
     "same as": (v, other, form) => {
       const o = form.elements[other];
-      return !o || v === o.value || `{field} must match ${fieldName(o)}.`;
+      return !o || v === fieldValue(o) || `{field} must match ${fieldName(o)}.`;
     },
   };
-  const RULE_NAMES = Object.keys(RULES).sort((a, b) => b.length - a.length);
+  // Rules that need a number after them, and the one that needs a field name
+  const NUMBER_RULES = ["min", "max", "at least", "at most"];
+  const FIELD_RULES = ["same as"];
+  let RULE_NAMES = [];
+  const sortRules = () => { RULE_NAMES = Object.keys(RULES).sort((a, b) => b.length - a.length); };
+  sortRules();
 
-  function fieldName(input) {
-    const label = input.id && document.querySelector(`label[for="${input.id}"]`);
-    const text = (label && label.textContent) || input.getAttribute("aria-label") || input.placeholder || input.name;
-    return text.trim().replace(/\s*\*$/, "");
+  // nyx.rule("not admin", (value) => value !== "admin" || "{field} can't be admin.")
+  nyx.rule = function (name, fn) {
+    const clean = typeof name === "string" ? name.trim().toLowerCase().replace(/\s+/g, " ") : "";
+    if (!clean || typeof fn !== "function") {
+      tell("error", "nyx.rule() needs a name and a function.",
+        'Example: nyx.rule("not admin", (value) => value !== "admin" || "{field} can\'t be admin.")');
+      return;
+    }
+    if (RULES[clean]) tell("warn", `The rule "${clean}" already exists. Your version replaces it.`);
+    RULES[clean] = fn;
+    sortRules();
+  };
+
+  // The value of a form field. Radio buttons share one name; a ticked box counts as filled in.
+  function fieldValue(control) {
+    if (typeof RadioNodeList !== "undefined" && control instanceof RadioNodeList) {
+      const boxes = Array.from(control);
+      if (boxes.some((b) => b.type === "checkbox")) return boxes.filter((b) => b.checked).map((b) => b.value).join(",");
+      return control.value;
+    }
+    if (control.type === "checkbox") return control.checked ? control.value || "on" : "";
+    if (control.type === "radio") return control.checked ? control.value : "";
+    if (control.multiple && control.selectedOptions) return Array.from(control.selectedOptions).map((o) => o.value).join(",");
+    return control.value;
+  }
+  const fieldElements = (control) =>
+    (typeof RadioNodeList !== "undefined" && control instanceof RadioNodeList ? Array.from(control) : [control]);
+
+  function fieldName(control) {
+    const els = fieldElements(control);
+    const input = els[0];
+    // A group of radio buttons or checkboxes is named by its <fieldset>'s <legend>
+    const legend = els.length > 1 && input.closest("fieldset") && input.closest("fieldset").querySelector("legend");
+    const label = !legend && input.id && document.querySelector(`label[for="${input.id}"]`);
+    const wrap = !legend && !label && els.length === 1 && input.closest("label");
+    const text = (legend && legend.textContent) || (label && label.textContent) || (wrap && wrap.textContent)
+      || input.getAttribute("aria-label") || input.placeholder || input.name;
+    return text.trim().replace(/\s*\*$/, "").replace(/:$/, "");
   }
 
-  function parseRules(text, field) {
-    return text.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).map((token) => {
+  function parseRules(text, field, form) {
+    if (typeof text !== "string") {
+      tell("error", `The rules for "${field}" should be text in quotes.`, `Example: ${field}: "required, min 2"`);
+      return [];
+    }
+    return text.split(",").map((s) => s.trim()).filter(Boolean).map((raw) => {
+      const token = raw.toLowerCase().replace(/\s+/g, " ");
       const name = RULE_NAMES.find((r) => token === r || token.startsWith(r + " "));
       if (!name) {
         const guess = closest(token.replace(/\s+\S*\d\S*$/, ""), RULE_NAMES);
-        tell("error", `"${token}" is not a rule I know (field "${field}").`,
+        tell("error", `"${raw}" is not a rule I know (field "${field}").`,
           guess ? `Did you mean "${guess}"?` : "Rules I know: " + Object.keys(RULES).join(", "));
         return null;
       }
-      return { name, arg: token.slice(name.length).trim() };
+      // Keep the original capitals after the rule name: "same as newPassword"
+      const arg = raw.replace(/\s+/g, " ").slice(name.length).trim();
+      if (NUMBER_RULES.includes(name) && (arg === "" || isNaN(Number(arg)))) {
+        tell("error", `The rule "${name}" needs a number after it (field "${field}").`, `Example: "${name} ${name.startsWith("at") ? 18 : 8}"`);
+        return null;
+      }
+      if (FIELD_RULES.includes(name) && !form.elements[arg]) {
+        const names = Array.from(form.elements).map((el) => el.name).filter(Boolean);
+        const guess = closest(arg, names);
+        tell("error", `"${raw}": the form has no field named "${arg}" (field "${field}").`,
+          guess ? `Did you mean "same as ${guess}"?` : "Write the other field's name, like \"same as password\".");
+        return null;
+      }
+      return { name, arg };
     }).filter(Boolean);
+  }
+
+  let errorStyleAdded = false;
+  function addErrorStyle() {
+    if (errorStyleAdded) return;
+    errorStyleAdded = true;
+    const style = document.createElement("style");
+    // :where() keeps these weak, so any CSS of your own wins
+    style.textContent = ':where(.nyx-error){display:block;color:#d70015;font-size:.85em;margin-top:4px}'
+      + ':where(input,select,textarea)[aria-invalid="true"]{border-color:#d70015}';
+    document.head.prepend(style);
   }
 
   /*
@@ -1583,9 +1660,20 @@
    *   password: "required, min 8, has number",
    * }).submit(data => { ... })   // only runs when everything is valid
    */
+  const noCheck = { ok: () => false, submit() { return this; }, showError() { return this; } };
   nyx.check = function (formSelector, rules) {
     const form = nyx(formSelector).get();
-    if (!form) return { ok: () => false, submit() { return this; } };
+    if (!form) return noCheck;
+    if (form.tagName !== "FORM") {
+      tell("error", `nyx.check() works on a <form>, but "${formSelector}" is a <${form.tagName.toLowerCase()}>.`, "Wrap your inputs in a <form> and check that instead.");
+      return noCheck;
+    }
+    if (!rules || typeof rules !== "object") {
+      tell("error", "nyx.check() needs the rules in { }, one line per field name.", 'Example: nyx.check("#signup", { email: "required, email" })');
+      return noCheck;
+    }
+    form.noValidate = true; // Nyx shows the messages, so the browser's own pop-ups would only get in the way
+    addErrorStyle();
     const parsed = {};
     Object.entries(rules).forEach(([name, text]) => {
       if (!form.elements[name]) {
@@ -1595,57 +1683,101 @@
           guess ? `Did you mean "${guess}"?` : `Give the input a name, like <input name="${name}">.`);
         return;
       }
-      parsed[name] = parseRules(text, name);
+      parsed[name] = parseRules(text, name, form);
     });
 
-    function checkField(name) {
-      const input = form.elements[name];
-      let problem = null;
-      for (const rule of parsed[name]) {
-        const result = RULES[rule.name](input.value, rule.arg, form);
-        if (result !== true) { problem = result.replace("{field}", fieldName(input)); break; }
-      }
-      let note = input.parentElement.querySelector(".nyx-error");
+    // Where a field's message goes: after the field (or its <label>), or at the end of its group's <fieldset>
+    function noteFor(name) {
+      const control = form.elements[name];
+      const els = fieldElements(control);
+      const id = ((els.length === 1 && els[0].id) || "nyx-" + name) + "-error";
+      let note = document.getElementById(id);
       if (!note) {
         note = document.createElement("small");
         note.className = "nyx-error";
-        note.id = (input.id || name) + "-nyx-error";
-        input.setAttribute("aria-describedby", note.id);
-        input.insertAdjacentElement("afterend", note);
+        note.id = id;
+        note.hidden = true;
+        const last = els[els.length - 1];
+        const set = els.length > 1 && last.closest("fieldset");
+        if (set) set.appendChild(note);
+        else (last.closest("label") || last).insertAdjacentElement("afterend", note);
+        els.forEach((el) => el.setAttribute("aria-describedby", id));
       }
+      return note;
+    }
+    function show(name, problem) {
+      const note = noteFor(name);
       note.textContent = problem || "";
       note.hidden = !problem;
-      input.setAttribute("aria-invalid", problem ? "true" : "false");
+      fieldElements(form.elements[name]).forEach((el) => el.setAttribute("aria-invalid", problem ? "true" : "false"));
+    }
+    function checkField(name) {
+      const control = form.elements[name];
+      const value = fieldValue(control);
+      let problem = null;
+      for (const rule of parsed[name]) {
+        const result = RULES[rule.name](value, rule.arg, form, control);
+        if (result !== true && result !== undefined) {
+          problem = String(result === false ? "{field} isn't right." : result).replace("{field}", fieldName(control));
+          break;
+        }
+      }
+      show(name, problem);
       return problem;
     }
 
     const touched = new Set();
     Object.keys(parsed).forEach((name) => {
-      const input = form.elements[name];
-      input.addEventListener("blur", () => { touched.add(name); checkField(name); });
-      input.addEventListener("input", () => {
-        if (touched.has(name)) checkField(name);
-        Object.keys(parsed).forEach((other) => {
-          if (touched.has(other) && parsed[other].some((r) => r.name === "same as" && r.arg === name)) checkField(other);
+      fieldElements(form.elements[name]).forEach((el) => {
+        const recheck = () => { touched.add(name); checkField(name); };
+        el.addEventListener("blur", recheck);
+        el.addEventListener("change", recheck);
+        el.addEventListener("input", () => {
+          if (touched.has(name)) checkField(name);
+          Object.keys(parsed).forEach((other) => {
+            if (touched.has(other) && parsed[other].some((r) => r.name === "same as" && r.arg === name)) checkField(other);
+          });
         });
       });
     });
 
     const api = {
+      // Check every field now. Puts the cursor in the first field with a problem.
       ok(focus = true) {
         let first = null;
         Object.keys(parsed).forEach((name) => {
           touched.add(name);
-          if (checkField(name) && !first) first = form.elements[name];
+          if (checkField(name) && !first) first = fieldElements(form.elements[name])[0];
         });
         if (first && focus) first.focus();
         return !first;
       },
+      // Runs fn(data, form) when the form is sent and every rule passes
       submit(fn) {
+        if (typeof fn !== "function") {
+          tell("error", ".submit() needs a function to run when the form is sent.", "Example: .submit((data) => { print(data); })");
+          return api;
+        }
         form.addEventListener("submit", (e) => {
           e.preventDefault();
           if (api.ok()) fn(nyx(form).formData(), form);
         });
+        return api;
+      },
+      // Show your own message under a field, or the server's answer: showError("email", error). Typing in the field clears it.
+      showError(name, message) {
+        if (!form.elements[name]) {
+          tell("error", `.showError(): the form has no field named "${name}".`);
+          return api;
+        }
+        // Given the error from a failed request, show the server's own words when it sent some
+        if (message && typeof message === "object" && typeof message.message === "string") {
+          const said = message.data && typeof message.data === "object" && (message.data.message || (message.data.data && message.data.data.message));
+          message = said || message.message;
+        }
+        show(name, message);
+        const first = fieldElements(form.elements[name])[0];
+        if (message && first.focus) first.focus();
         return api;
       },
     };
@@ -1826,7 +1958,8 @@
       '  nyx.date(d)  nyx.ago(d)          show dates, "5 minutes ago"',
       '  nyx.plural(3, "student")         "3 students"',
       "  nyx.state({...})                 data that remembers and can undo",
-      '  nyx.check("#form", rules)        check a form with plain-English rules',
+      '  nyx.check("#form", rules)        check a form with short rules',
+      '  nyx.rule("name", fn)             make your own form rule',
       "  nyx.search(list, text)           search that forgives typos",
       '  nyx.toast("Saved")               small pop-up message',
     ].join("\n"));

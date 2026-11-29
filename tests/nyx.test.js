@@ -234,6 +234,32 @@ server.listen(0, async () => {
     ok(/Did you mean "name"/.test(last().hint), "check field typo " + last().hint);
     ok(chk.ok(false) === false && /email address/.test(nyx("#f .nyx-error").text()), "check messages");
     nyx.check("#f", { name: "requird" }); ok(/required/.test(last().hint), "rule typo " + last().hint);
+    { // form rules: groups, checkboxes, separate messages, custom rules, server messages
+      nyx("body").append(`<form id="g"><label for="g-mail">Email</label><input id="g-mail" name="email" type="email" required>
+        <label for="g-pw">New password</label><input id="g-pw" name="newPassword"><label for="g-pw2">Repeat it</label><input id="g-pw2" name="again">
+        <fieldset><legend>Class</legend><label><input type="radio" name="grade" value="8"> 8</label><label><input type="radio" name="grade" value="9"> 9</label></fieldset>
+        <label><input type="checkbox" name="agree"> I agree to the rules</label><input name="user" value="admin"><button>Go</button></form>`);
+      nyx.rule("not admin", (v) => v !== "admin" || "{field} can't be admin.");
+      const g = nyx.check("#g", { email: "required, email", newPassword: "required, min 3", again: "same as newPassword", grade: "required", agree: "required", user: "not admin" });
+      ok(w.document.getElementById("g").noValidate === true, "check turns off browser popups");
+      ok(g.ok(false) === false, "group form invalid");
+      const msg = (id) => (w.document.getElementById(id) || {}).textContent;
+      ok(msg("g-mail-error") === "Email is required." && msg("g-pw-error") === "New password is required.", "separate messages " + msg("g-mail-error") + " | " + msg("g-pw-error"));
+      ok(msg("nyx-grade-error") === "Choose an option for Class." && w.document.getElementById("nyx-grade-error").parentElement.tagName === "FIELDSET", "radio group message " + msg("nyx-grade-error"));
+      ok(msg("nyx-agree-error") === 'Tick "I agree to the rules" to continue.', "checkbox required " + msg("nyx-agree-error"));
+      ok(/can't be admin/.test(msg("nyx-user-error")), "custom rule " + msg("nyx-user-error"));
+      const f2 = w.document.getElementById("g");
+      f2.elements.email.value = "a@b.co"; f2.elements.newPassword.value = "abc"; f2.elements.again.value = "abd";
+      f2.querySelector('[value="9"]').checked = true; f2.elements.agree.checked = true; f2.elements.user.value = "asha";
+      ok(g.ok(false) === false && /must match New password/.test(msg("g-pw2-error")), "same as camelCase " + msg("g-pw2-error"));
+      f2.elements.again.value = "abc"; ok(g.ok(false) === true, "all valid now");
+      g.showError("email", "This email is already registered."); ok(msg("g-mail-error") === "This email is already registered." && f2.elements.email.getAttribute("aria-invalid") === "true", "showError");
+      const serverErr = Object.assign(new Error("The server couldn't use the data you sent (422)."), { data: { message: "Taken already." } });
+      g.showError("email", serverErr); ok(msg("g-mail-error") === "Taken already.", "showError with error " + msg("g-mail-error"));
+      nyx.check("#g", { newPassword: "min" }); ok(/needs a number/.test(last().message), "min without number");
+      nyx.check("#g", { again: "same as newpasword" }); ok(/same as newPassword/.test(last().hint), "same as typo " + last().hint);
+      nyx("#g").remove();
+    }
 
     // pick / picker
     nyx("body").append('<ul id="tabs"><li class="active">A</li><li>B</li><li>C</li></ul>');

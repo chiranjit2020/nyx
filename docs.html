@@ -186,6 +186,10 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .play-stage > * { margin: 0; }
 .play-stage button { font: 500 13px var(--font); color: var(--label); background: var(--control); border: 0.5px solid var(--control-border); box-shadow: var(--shadow); border-radius: 6px; padding: 4px 12px; cursor: pointer; justify-self: start; }
 .play-stage input { font: 13px var(--font); color: var(--label); background: var(--window); border: 1px solid var(--separator); border-radius: 6px; padding: 5px 8px; width: 100%; }
+.play-stage input[type=radio], .play-stage input[type=checkbox] { width: auto; padding: 0; margin: 0; accent-color: var(--accent); }
+.play-stage label:has(> input[type=radio], > input[type=checkbox]) { display: flex; align-items: center; gap: 8px; }
+.play-stage fieldset { border: 1px solid var(--separator); border-radius: 8px; padding: 8px 12px 10px; margin: 0; display: grid; gap: 6px; }
+.play-stage legend { padding: 0 4px; font-weight: 600; }
 .play-stage ul { margin: 0; padding-left: 18px; }
 .play-stage li { padding: 2px 0; }
 .play-stage h3 { font: 600 20px var(--font-display); margin: 0; }
@@ -2550,6 +2554,7 @@ print("Loaded " + students.length + " students");</textarea>
     <div class="row"><code>DELETE demo-api/messages/1</code><span>Deletes message number 1.</span></div>
     <div class="row"><code>GET demo-api/students</code><span>The students. Add <code>{ q: "kol" }</code> to search by name or city.</span></div>
     <div class="row"><code>POST demo-api/upload</code><span>Pretends to save a file, and tells you its name and size.</span></div>
+    <div class="row"><code>POST demo-api/signup</code><span>Pretends to register someone. The email <code>asha@school.in</code> is already taken, so you can practise showing the server's answer.</span></div>
     <div class="row"><code>GET demo-api/slow</code><span>Takes 3 seconds to answer.</span></div>
     <div class="row"><code>GET demo-api/broken</code><span>Always fails, so you can practise handling errors.</span></div>
   </div>
@@ -4599,45 +4604,326 @@ nyx("#st-hw-undo").on("click", () => planner.undo());</textarea>
 </article>
 
 <!-- =============================== FORMS =============================== -->
-<article class="page" data-page="forms" data-title="Form rules" data-group="Beyond the DOM" data-icon="forms" data-keys="check validate validation form rules required email min max password same as phone url formData">
-  <p class="eyebrow">Beyond the DOM</p>
-  <h1>Form rules in plain English</h1>
-  <p class="lede">Write rules the way you'd say them. Nyx checks each field as people type and writes clear error messages under it.</p>
+<article class="page" data-page="forms" data-title="Form rules" data-group="Beyond the DOM" data-icon="forms" data-keys="check validate validation form rules required email phone url number whole letters min max at least at most password has number uppercase lowercase symbol same as confirm checkbox radio select rule custom showerror server error ok submit novalidate">
+  <p class="eyebrow">Chapter 13 · Beyond the DOM</p>
+  <h1>Checking forms</h1>
+  <p class="lede">People make typing mistakes: an email without the @, a password that's too short, a box they forgot to tick. In this chapter you'll check a form before it's sent, with rules written as short phrases, and show a clear message under each field that needs fixing.</p>
 
-  <div class="code"><pre><code>nyx.check("#signup", {
-  name:     "required, min 2",
-  email:    "required, email",
-  password: "required, min 8, has number",
-  confirm:  "required, same as password",
-}).submit((data) =&gt; {
-  // only runs when every rule passes
-  nyx.post("/api/signup", data);
-});</code></pre></div>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="fr-why">Why check a form?</button></li>
+      <li><button type="button" data-goto="fr-first">Your first check: nyx.check</button></li>
+      <li><button type="button" data-goto="fr-write">Writing rules</button></li>
+      <li><button type="button" data-goto="fr-rules">Every rule</button></li>
+      <li><button type="button" data-goto="fr-password">Passwords and "same as"</button></li>
+      <li><button type="button" data-goto="fr-choices">Checkboxes, radio buttons and menus</button></li>
+      <li><button type="button" data-goto="fr-messages">Where the messages go</button></li>
+      <li><button type="button" data-goto="fr-own">Your own rules: nyx.rule</button></li>
+      <li><button type="button" data-goto="fr-server">When the server says no</button></li>
+      <li><button type="button" data-goto="fr-ok">Checking without sending: .ok()</button></li>
+      <li><button type="button" data-goto="fr-together">Putting it together</button></li>
+      <li><button type="button" data-goto="fr-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="fr-exercise">Exercise</button></li>
+    </ol>
+  </nav>
 
-  <h2>Rules</h2>
-  <div class="group">
-    <div class="row"><code>required</code><span>Can't be empty.</span></div>
-    <div class="row"><code>email</code> <code>phone</code> <code>url</code> <code>number</code><span>Must look like one.</span></div>
-    <div class="row"><code>min 8</code> <code>max 20</code><span>At least / at most this many characters.</span></div>
-    <div class="row"><code>at least 18</code> <code>at most 99</code><span>A number this big or small.</span></div>
-    <div class="row"><code>has number</code> <code>has uppercase</code> <code>has symbol</code><span>Must contain one.</span></div>
-    <div class="row"><code>same as password</code><span>Must match another field, by its <code>name</code>.</span></div>
+  <!-- ---------- Why ---------- -->
+  <h2 id="fr-why">Why check a form?</h2>
+  <p>Checking a form in the browser means people find their mistakes <b>straight away</b>, next to the field, instead of after waiting for the server. It's faster and kinder.</p>
+  <div class="callout warn"><svg><use href="#i-warn"/></svg><div><b>The server must check too</b><p>Checks in the browser are for convenience, not security. Anyone can turn off JavaScript or send data without your page. Always check again on the server, as you saw with PHP in <a href="#wordpress">Using Nyx in WordPress</a>.</p></div></div>
+
+  <!-- ---------- First ---------- -->
+  <h2 id="fr-first">Your first check: nyx.check</h2>
+  <p>Give <code>nyx.check()</code> the form and a rule for each field, by the field's <code>name</code>. Then <code>.submit()</code> says what to do once everything is right:</p>
+  <div class="syntax">
+    <span class="syn-part"><code>nyx.check(</code><small>check</small></span>
+    <span class="syn-part"><code>"#join",</code><small>this form</small></span>
+    <span class="syn-part"><code>{ email: "required, email" }</code><small>with these rules</small></span>
+    <span class="syn-part"><code>).submit(...)</code><small>then, if all is well</small></span>
   </div>
-  <p>Messages use the field's <code>&lt;label&gt;</code>, so "Email doesn't look like an email address." reads naturally. Style them with the <code>.nyx-error</code> class and <code>[aria-invalid="true"]</code>.</p>
-
-  <h2>Try it</h2>
+  <p>Press <b>Join</b> with the fields as they are, then fix them one by one:</p>
   <div class="play" data-play>
-    <div class="play-stage"><form id="join" novalidate><label for="j-email">Email</label><input id="j-email" name="email" value="asha@"><label for="j-pass">Password</label><input id="j-pass" name="password" type="password" value="abc"><button type="submit">Join</button></form></div>
-    <textarea>nyx.check("#join", {
-  email: "required, email",
-  password: "required, min 8, has number",
-}).submit(data => {
-  print("Welcome, " + data.email);
+    <div class="play-stage"><form id="fr-join" onsubmit="return false"><label for="fr-name">Your name</label><input id="fr-name" name="name"><label for="fr-email">Email</label><input id="fr-email" name="email" value="asha@"><button type="submit">Join</button></form></div>
+    <textarea>nyx.check("#fr-join", {
+  name: "required, min 2",
+  email: "required, email"
+}).submit((data) => {
+  print("Welcome, " + data.name + "!");
+  print(data);
+});</textarea>
+  </div>
+  <p>Here's what happens, without any extra code:</p>
+  <ol class="explain">
+    <li><b>While typing</b><span>Nothing nags. People can type in peace.</span></li>
+    <li><b>On leaving a field</b><span>That field is checked, and its message appears underneath.</span></li>
+    <li><b>While fixing it</b><span>The message updates with every key and disappears as soon as the field is right.</span></li>
+    <li><b>On pressing Join</b><span>Every field is checked, and the cursor jumps to the first one with a problem.</span></li>
+    <li><b>When everything passes</b><span>Your <code>.submit()</code> function runs with <code>data</code>: all the fields in one object, like <code>.formData()</code> from <a href="#ajax">Servers and AJAX</a>.</span></li>
+  </ol>
+  <p class="hint-line">The page doesn't reload when the form is sent: Nyx stops that for you, so you don't need <code>event.preventDefault()</code>.</p>
+
+  <!-- ---------- Write ---------- -->
+  <h2 id="fr-write">Writing rules</h2>
+  <ul class="plain">
+    <li><b>The left side is the field's <code>name</code></b>, the same as in <code>&lt;input name="email"&gt;</code>. Not its <code>id</code>.</li>
+    <li><b>The right side is a list of rules</b>, in quotes, separated by commas: <code>"required, min 8, has number"</code>.</li>
+    <li><b>Rules are checked in order</b>, and only the first problem is shown, so people fix one thing at a time.</li>
+    <li><b>Messages use the field's label</b>: a field labelled "Your name" gets "Your name is required." If there's no <code>&lt;label&gt;</code>, Nyx uses <code>aria-label</code>, then the placeholder, then the name.</li>
+    <li><b>Empty fields are only checked by "required"</b>. Leave "required" out, and the field is optional: empty is fine, but if something is typed, the other rules apply.</li>
+  </ul>
+  <p class="hint-line">Spell a rule or a field name wrong, like <code>"requird"</code> or <code>emial:</code>, and Nyx tells you what you probably meant.</p>
+
+  <!-- ---------- Rules ---------- -->
+  <h2 id="fr-rules">Every rule</h2>
+  <div class="group">
+    <div class="row head"><b>Rule</b><span>The field must...</span></div>
+    <div class="row"><code>required</code><span>Not be empty. For a checkbox: be ticked. For radio buttons and menus: have something chosen.</span></div>
+    <div class="row"><code>email</code><span>Look like an email address: <code>name@example.com</code>.</span></div>
+    <div class="row"><code>phone</code><span>Look like a phone number: digits, with spaces, dashes, brackets or a <code>+</code> at the start allowed.</span></div>
+    <div class="row"><code>url</code><span>Be a web address starting with <code>http://</code> or <code>https://</code>.</span></div>
+    <div class="row"><code>number</code><span>Be a number. Decimals are fine: <code>12.5</code>.</span></div>
+    <div class="row"><code>whole number</code><span>Be a number without decimals: <code>12</code>.</span></div>
+    <div class="row"><code>letters</code><span>Have only letters and spaces (and <code>. ' -</code>), for names. Letters from any language count.</span></div>
+    <div class="row"><code>min 8</code><span>Have at least 8 characters.</span></div>
+    <div class="row"><code>max 20</code><span>Have at most 20 characters.</span></div>
+    <div class="row"><code>at least 18</code><span>Be a number of 18 or more.</span></div>
+    <div class="row"><code>at most 99</code><span>Be a number of 99 or less.</span></div>
+    <div class="row"><code>has number</code><span>Contain at least one digit.</span></div>
+    <div class="row"><code>has uppercase</code><span>Contain at least one capital letter.</span></div>
+    <div class="row"><code>has lowercase</code><span>Contain at least one small letter.</span></div>
+    <div class="row"><code>has symbol</code><span>Contain at least one symbol, like <code>!</code> or <code>@</code>.</span></div>
+    <div class="row"><code>same as password</code><span>Match another field exactly, by that field's name.</span></div>
+  </div>
+  <div class="compare-2">
+    <div><p class="mini-label">min / max</p>
+      <div class="code"><pre><code>username: "min 3, max 15"</code></pre></div>
+      <p class="small-note">Count the <b>characters</b>: "Asha" has 4.</p></div>
+    <div><p class="mini-label">at least / at most</p>
+      <div class="code"><pre><code>age: "number, at least 5, at most 18"</code></pre></div>
+      <p class="small-note">Compare the <b>number's value</b>: 15 is between 5 and 18.</p></div>
+  </div>
+
+  <!-- ---------- Password ---------- -->
+  <h2 id="fr-password">Passwords and "same as"</h2>
+  <p>A classic sign-up pair: a strong password, and the same password again. Type a password, then a different one in the second box, then fix it:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="fr-pw-form" onsubmit="return false"><label for="fr-pw">Password</label><input id="fr-pw" name="password" type="password"><label for="fr-pw2">Repeat password</label><input id="fr-pw2" name="confirm" type="password"><button type="submit">Set password</button></form></div>
+    <textarea>nyx.check("#fr-pw-form", {
+  password: "required, min 8, has number, has uppercase",
+  confirm: "required, same as password"
+}).submit(() => {
+  print("Password saved.");
+});</textarea>
+  </div>
+  <p class="hint-line">Change the first password after filling in both, and the second field is checked again too, because it depends on the first.</p>
+
+  <!-- ---------- Choices ---------- -->
+  <h2 id="fr-choices">Checkboxes, radio buttons and menus</h2>
+  <p>"required" knows what filled in means for each kind of field, and words its message to match. Press <b>Register</b> straight away to see all three messages:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="fr-club" onsubmit="return false"><fieldset><legend>Your class</legend><label><input type="radio" name="grade" value="8"> Class 8</label><label><input type="radio" name="grade" value="9"> Class 9</label><label><input type="radio" name="grade" value="10"> Class 10</label></fieldset><label for="fr-day">Day</label><select id="fr-day" name="day"><option value="">Choose a day</option><option>Monday</option><option>Wednesday</option><option>Friday</option></select><label><input type="checkbox" name="agree"> I'll attend every week</label><button type="submit">Register</button></form></div>
+    <textarea>nyx.check("#fr-club", {
+  grade: "required",
+  day: "required",
+  agree: "required"
+}).submit((data) => {
+  print("Class " + data.grade + ", every " + data.day);
+});</textarea>
+  </div>
+  <div class="group">
+    <div class="row head"><b>Field</b><span>How to set it up</span></div>
+    <div class="row"><b>Radio buttons</b><span>Give them all the same <code>name</code>, and put them in a <code>&lt;fieldset&gt;</code>. Its <code>&lt;legend&gt;</code> names the group in messages: "Choose an option for Your class."</span></div>
+    <div class="row"><b>A menu (select)</b><span>Make the first option <code>&lt;option value=""&gt;Choose a day&lt;/option&gt;</code>. Its empty value means "nothing chosen yet".</span></div>
+    <div class="row"><b>A checkbox</b><span>Wrap it in its <code>&lt;label&gt;</code>. The message quotes the label: Tick "I'll attend every week" to continue.</span></div>
+  </div>
+
+  <!-- ---------- Messages ---------- -->
+  <h2 id="fr-messages">Where the messages go</h2>
+  <p>Nyx puts each message in a <code>&lt;small class="nyx-error"&gt;</code> right after its field (or after the field's label, for a checkbox, or at the end of the <code>&lt;fieldset&gt;</code>, for radio buttons). It also marks the field, so the page works for everyone:</p>
+  <div class="group">
+    <div class="row head"><b>Nyx adds</b><span>Why</span></div>
+    <div class="row"><code>class="nyx-error"</code><span>On the message, so you can style it.</span></div>
+    <div class="row"><code>aria-invalid="true"</code><span>On a field with a problem. Screen readers say "invalid", and you can style it.</span></div>
+    <div class="row"><code>aria-describedby</code><span>Links the field to its message, so screen readers read the message when the field is focused.</span></div>
+  </div>
+  <p>Messages are red and small by default. Your own CSS always wins, so you can restyle them:</p>
+  <div class="code" data-lang="css"><pre><code>.nyx-error {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+input[aria-invalid="true"] {
+  border-color: #b3261e;
+  background: #fff5f5;
+}</code></pre></div>
+  <p class="hint-line">Nyx also turns off the browser's own pop-up messages for this form, so the two don't compete. Keep <code>type="email"</code> and <code>type="number"</code> on your inputs anyway: phones show the right keyboard for them.</p>
+
+  <!-- ---------- Own rules ---------- -->
+  <h2 id="fr-own">Your own rules: nyx.rule</h2>
+  <p>When the built-in rules aren't enough, make your own with <code>nyx.rule()</code>. Give it a name and a function. The function gets the field's value and returns <code>true</code> if it's fine, or a message if not. <code>{field}</code> in the message becomes the field's label:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="fr-user-form" onsubmit="return false"><label for="fr-user">Username</label><input id="fr-user" name="username" value="my name"><button type="submit">Check</button></form></div>
+    <textarea>nyx.rule("no spaces", (value) => {
+  return !value.includes(" ") || "{field} can't have spaces.";
 });
 
-// Press Join, then fix the fields.</textarea>
+const taken = ["asha", "ravi", "admin"];
+nyx.rule("not taken", (value) => {
+  const name = value.toLowerCase();
+  return !taken.includes(name) || "{field} is already taken.";
+});
+
+nyx.check("#fr-user-form", {
+  username: "required, min 3, no spaces, not taken"
+}).submit((data) => print(data.username + " is free!"));</textarea>
   </div>
-  <p>Need the values without rules? <code>nyx("#form").formData()</code> gives you an object, and <code>nyx("#form").send()</code> posts the form. See <a href="#ajax">Servers and AJAX</a>.</p>
+  <ol class="explain">
+    <li><code>nyx.rule("no spaces", ...)</code><span>Make a rule called "no spaces". Once made, use it in any <code>nyx.check()</code> on the page, like the built-in ones.</span></li>
+    <li><code>!value.includes(" ") || "..."</code><span>If the value has no space, that's <code>true</code>: fine. Otherwise, <code>||</code> gives the message.</span></li>
+    <li><code>value.toLowerCase()</code><span>Turn it into small letters before comparing, so "Asha" counts as taken too.</span></li>
+  </ol>
+  <p class="hint-line">Try "my name", then "Asha", then "nyx_fan". Make your rules before <code>nyx.check()</code> uses them.</p>
+
+  <!-- ---------- Server ---------- -->
+  <h2 id="fr-server">When the server says no</h2>
+  <p>Some problems only the server can know, like an email that's already registered. Keep what <code>nyx.check()</code> gives back in a variable, and use <code>.showError()</code> to put a message under the right field. Give it the error from <code>catch</code>, and it shows the server's own words, like "This email is already registered." (or give it any text of your own). The message disappears as soon as the person types in that field again.</p>
+  <p>This uses the practice server from <a href="#ajax">Servers and AJAX</a>, where <code>asha@school.in</code> is already taken. Press <b>Sign up</b>, then try another email:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="fr-signup" onsubmit="return false"><label for="fr-su-email">Email</label><input id="fr-su-email" name="email" type="email" value="asha@school.in"><button type="submit">Sign up</button></form><p id="fr-signup-note"></p></div>
+    <textarea>const signup = nyx.check("#fr-signup", {
+  email: "required, email"
+});
+
+signup.submit(async (data, form) => {
+  try {
+    await nyx(form).find("button").busy(
+      nyx.post("demo-api/signup", data, { quiet: true })
+    );
+    nyx("#fr-signup-note").text("You're signed up!");
+  } catch (error) {
+    signup.showError("email", error);
+  }
+});</textarea>
+  </div>
+
+  <!-- ---------- Ok ---------- -->
+  <h2 id="fr-ok">Checking without sending: .ok()</h2>
+  <p><code>.ok()</code> checks every field right now, shows the messages, and gives <code>true</code> if everything passes. It's useful for a "Next" button in a form with several steps, where nothing is sent yet:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="fr-steps" onsubmit="return false"><label for="fr-city">City</label><input id="fr-city" name="city"><label for="fr-pin">PIN code</label><input id="fr-pin" name="pin" inputmode="numeric"><button type="button" id="fr-next">Next step</button></form><p id="fr-step-note"></p></div>
+    <textarea>const address = nyx.check("#fr-steps", {
+  city: "required, letters",
+  pin: "required, whole number, min 6, max 6"
+});
+
+nyx("#fr-next").on("click", () => {
+  if (address.ok()) {
+    nyx("#fr-step-note").text("Great! On to step 2.");
+  }
+});</textarea>
+  </div>
+  <p class="hint-line"><code>.ok(false)</code> checks without moving the cursor to the first problem.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="fr-together">Putting it together</h2>
+  <p>A full registration form for a coding club: rules for every field, a custom rule, the server's answer, and a busy button while it's sent:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><form id="fr-reg" onsubmit="return false"><label for="fr-r-name">Full name</label><input id="fr-r-name" name="name"><label for="fr-r-email">Email</label><input id="fr-r-email" name="email" type="email"><label for="fr-r-phone">Phone</label><input id="fr-r-phone" name="phone" type="tel"><label for="fr-r-age">Age</label><input id="fr-r-age" name="age" type="number"><label for="fr-r-pw">Password</label><input id="fr-r-pw" name="password" type="password"><label for="fr-r-pw2">Password again</label><input id="fr-r-pw2" name="again" type="password"><label><input type="checkbox" name="rules"> I've read the club rules</label><button type="submit">Register</button></form><p id="fr-reg-note"></p></div>
+    <textarea>nyx.rule("not password", (value) => {
+  const easy = value.toLowerCase() === "password1";
+  return !easy || "Choose a harder {field}.";
+});
+
+const club = nyx.check("#fr-reg", {
+  name: "required, letters, min 2",
+  email: "required, email",
+  phone: "phone",
+  age: "required, whole number, at least 10, at most 18",
+  password: "required, min 8, has number, not password",
+  again: "required, same as password",
+  rules: "required"
+});
+
+club.submit(async (data, form) => {
+  try {
+    const answer = await nyx(form).find("button").busy(
+      nyx.post("demo-api/signup", data, { quiet: true })
+    );
+    nyx(form).hide();
+    const name = answer.welcome;
+    nyx("#fr-reg-note").text("Welcome to the club, " + name + "!");
+  } catch (error) {
+    club.showError("email", error);
+  }
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>phone: "phone"</code><span>No "required", so the phone number is optional, but if it's typed it must look right.</span></li>
+    <li><code>"whole number, at least 10, at most 18"</code><span>Only ages from 10 to 18, without decimals.</span></li>
+    <li><code>.busy(nyx.post(...))</code><span>The button shows "Loading…" while the server answers, from <a href="#ajax">Servers and AJAX</a>.</span></li>
+    <li><code>club.showError("email", error)</code><span>If the server says the email is taken, show its message under the email field.</span></li>
+  </ol>
+  <p class="hint-line">Try <code>asha@school.in</code> to see the server's answer, and <code>password1</code> to see the custom rule.</p>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="fr-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><b>Using the id as the rule's name</b><span>Rules use the field's <code>name</code>: <code>&lt;input id="e" name="email"&gt;</code> needs <code>email:</code>.</span></div>
+    <div class="row"><b>An input without a name</b><span>Fields without a <code>name</code> can't be checked or sent. Add one.</span></div>
+    <div class="row"><b>A message says "email is required"</b><span>The field has no label, so Nyx used its name. Add a <code>&lt;label for="..."&gt;</code>.</span></div>
+    <div class="row"><b>Radio buttons with different names</b><span>A group must share one <code>name</code>, or each button is its own field.</span></div>
+    <div class="row"><b><code>min 18</code> for an age</b><span><code>min</code> counts characters. For a number's value, use <code>at least 18</code>.</span></div>
+    <div class="row"><b>Using a custom rule before making it</b><span>Call <code>nyx.rule()</code> before the <code>nyx.check()</code> that uses it.</span></div>
+    <div class="row"><b>Trusting the browser's check alone</b><span>Check again on the server. Browser checks can be skipped.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="fr-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Check the form <code>#contact</code>.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 1" data-answer="check">("#contact", { email: "required, email" });</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. The message can't be empty.</p>
+      <pre class="ex-code">message: "<input aria-label="Answer 2" data-answer="required">"</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. A username of at most 15 characters.</p>
+      <pre class="ex-code">username: "required, <input aria-label="Answer 3" data-answer="max 15">"</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. An age of 13 or more.</p>
+      <pre class="ex-code">age: "required, number, <input aria-label="Answer 4" data-answer="at least 13">"</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. The second password must match the field named <code>password</code>.</p>
+      <pre class="ex-code">again: "required, <input aria-label="Answer 5" data-answer="same as password">"</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Make your own rule.</p>
+      <pre class="ex-code">nyx.<input aria-label="Answer 6" data-answer="rule">("no spaces", (value) => !value.includes(" ") || "{field} can't have spaces.");</pre>
+    </div>
+    <div class="ex-q">
+      <p>7. Show the server's message under the email field.</p>
+      <pre class="ex-code">signup.<input aria-label="Answer 7" data-answer="showError">("email", error);</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.check(form, rules).submit(fn)</code>: <code>fn</code> runs only when every rule passes, with the form's data.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Rules are listed by the field's <code>name</code>, separated by commas, and checked in order.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Without "required", a field is optional. <code>min</code>/<code>max</code> count characters; <code>at least</code>/<code>at most</code> compare numbers.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>"required" works for checkboxes, radio groups and menus too. Labels and legends name the fields in messages.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>nyx.rule()</code> makes your own rules. <code>.showError()</code> shows the server's message. <code>.ok()</code> checks without sending.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Always check again on the server.</span></div>
+  </div>
 </article>
 
 <!-- =============================== SEARCH =============================== -->
@@ -5134,6 +5420,12 @@ ${code}
       const file = Object.values(data).find((v) => v && typeof v === "object" && "size" in v);
       if (!file || !file.size) return reply(400, { message: "No file was sent." });
       return reply(200, { saved: true, name: file.name, size: file.size, type: file.type || "unknown" }, 900);
+    }
+    if (route === "signup" && method === "POST") {
+      const email = String(data.email || "").trim().toLowerCase();
+      if (!email) return reply(422, { message: "Email is required.", field: "email" });
+      if (email === "asha@school.in") return reply(422, { message: "This email is already registered.", field: "email" });
+      return reply(201, { welcome: String(data.name || "friend").trim() }, 800);
     }
     if (route === "slow") return reply(200, { done: true }, 3000);
     if (route === "broken") return reply(500, { message: "Something broke on the server." });
