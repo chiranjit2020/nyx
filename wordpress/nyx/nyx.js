@@ -173,6 +173,12 @@
 
   const toKebab = (prop) => prop.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
+  // .hide(400, fn) is jQuery style. In Nyx, hide/show/toggle are instant and animations have their own names.
+  function instantOnly(name, fade, slide) {
+    tell("warn", `.${name}() is instant, so it doesn't take a speed or a function.`,
+      `For a smooth version, use .${fade}("400ms") or .${slide}("400ms"). To run code afterwards, add .done(() => { ... }).`);
+  }
+
   function isVisible(el) {
     return !el.hidden && getComputedStyle(el).display !== "none";
   }
@@ -335,13 +341,75 @@
     css(prop, value) {
       if (typeof prop === "object") { Object.entries(prop).forEach(([k, v]) => this.css(k, v)); return this; }
       if (value === undefined) return this.length ? getComputedStyle(this.elements[0]).getPropertyValue(toKebab(prop)) : "";
-      if (typeof value === "number" && !/opacity|z-?index|flex|order|weight|line-?height|scale/i.test(prop)) value += "px";
+      // Numbers mean pixels, except for properties that have no unit. Match whole names, so "borderRadius" isn't mistaken for "order".
+      if (typeof value === "number" && !/^(opacity|z-index|flex|flex-grow|flex-shrink|order|font-weight|line-height|scale|zoom|fill-opacity|stroke-opacity)$/.test(toKebab(prop))) value += "px";
       return this.each(function () { this.style.setProperty(toKebab(prop), value); });
     }
     addClass(name) { return this.each(function () { this.classList.add(...name.split(/\s+/).filter(Boolean)); }); }
     removeClass(name) { return this.each(function () { this.classList.remove(...name.split(/\s+/).filter(Boolean)); }); }
     toggleClass(name, force) { return this.each(function () { this.classList.toggle(name, force); }); }
     hasClass(name) { return this.elements.some((el) => el.classList.contains(name)); }
+
+    /* ---------- the "active" item in a menu, tabs or list ---------- */
+
+    // Put the class on this item and take it off its siblings: item.pick("active")
+    pick(name = "active") {
+      const el = this.elements[0];
+      if (!el) return this;
+      if (el.parentElement) {
+        Array.from(el.parentElement.children).forEach((other) => {
+          if (other === el) return;
+          other.classList.remove(name);
+          if (other.getAttribute("aria-current") === "true") other.removeAttribute("aria-current");
+        });
+      }
+      el.classList.add(name);
+      if (!el.hasAttribute("aria-current")) el.setAttribute("aria-current", "true");
+      return this;
+    }
+    // Clicking any matching child picks it, including children added later: nyx("#nav").picker("li")
+    picker(childSelector, name = "active") {
+      if (typeof childSelector !== "string") {
+        tell("error", ".picker() needs to know which children can be picked.", 'Example: nyx("#nav").picker("li", "active")');
+        return this;
+      }
+      this.find(childSelector).filter("." + name).each((item) => item.pick(name));
+      return this.on("click", childSelector, (event, item) => { item.pick(name); });
+    }
+    // Mark the link to the page you're on: nyx("#nav a").markCurrent("active")
+    markCurrent(name = "active") {
+      const clean = (path) => path.replace(/\/index\.(html?|php)$/i, "/").replace(/\/+$/, "") || "/";
+      const here = new URL(location.href);
+      const herePath = clean(here.pathname);
+      const items = this.elements.map((el) => {
+        const link = el.matches("a[href]") ? el : el.querySelector("a[href]");
+        if (!link) return { el, link: null, score: 0 };
+        const url = new URL(link.getAttribute("href"), location.href);
+        if (url.origin !== here.origin) return { el, link, score: 0 };
+        const path = clean(url.pathname);
+        const raw = link.getAttribute("href");
+        // A "#section" link only matches when that section is the one in the address bar
+        if (raw.includes("#") && url.hash) {
+          return { el, link, score: path === herePath && url.hash === here.hash ? 3 : 0 };
+        }
+        if (url.search && url.search !== here.search) return { el, link, score: 0 };
+        if (path === herePath) return { el, link, score: 2 };
+        // Inside a section: /blog/my-post keeps "Blog" (/blog) marked. Home (/) never matches this way.
+        if (path !== "/" && herePath.startsWith(path + "/")) return { el, link, score: 1 + path.length / 1e6 };
+        return { el, link, score: 0 };
+      });
+      const best = Math.max(0, ...items.map((i) => i.score));
+      const winners = best >= 2 ? items.filter((i) => i.score === best)
+        : best > 0 ? [items.find((i) => i.score === best)] : [];
+      items.forEach(({ el, link }) => {
+        const on = winners.some((w) => w.el === el);
+        el.classList.toggle(name, on);
+        if (!link) return;
+        if (on) link.setAttribute("aria-current", "page");
+        else if (link.getAttribute("aria-current") === "page") link.removeAttribute("aria-current");
+      });
+      return this;
+    }
 
     /* ---------- size and position ---------- */
 
@@ -368,9 +436,20 @@
 
     /* ---------- showing and hiding ---------- */
 
-    show() { return this.each(function () { showEl(this); }); }
-    hide() { return this.each(function () { hideEl(this); }); }
-    toggle(force) {
+    show(...extra) {
+      if (extra.length) instantOnly("show", "fadeIn", "slideDown");
+      return this.each(function () { showEl(this); });
+    }
+    hide(...extra) {
+      if (extra.length) instantOnly("hide", "fadeOut", "slideUp");
+      return this.each(function () { hideEl(this); });
+    }
+    toggle(force, ...extra) {
+      // Only true or false are allowed. A speed or callback (jQuery style) would otherwise count as "true".
+      if ((force !== undefined && typeof force !== "boolean") || extra.length) {
+        instantOnly("toggle", "fadeToggle", "slideToggle");
+        force = undefined;
+      }
       return this.each(function () {
         const makeVisible = force === undefined ? !isVisible(this) : force;
         makeVisible ? showEl(this) : hideEl(this);
@@ -1478,6 +1557,8 @@
       "Nyx cheat sheet",
       '  nyx("#id").text("Hi")            change text',
       '  nyx(".btn").on("click", fn)      react to clicks',
+      '  nyx("#nav").picker("li")         clicked item gets the "active" class',
+      '  nyx("#nav a").markCurrent()      mark the link to the page you are on',
       '  nyx("#box").fadeOut()            animate',
       '  await nyx.get("/api/posts")      load data from a server',
       '  await nyx.post("/api", data)     send data to a server',

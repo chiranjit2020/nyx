@@ -36,6 +36,7 @@ nyx.get("/api/postz")   // Nothing found at /api/postz (404). Check the spelling
 | Elements | `text` `html` `value` `attr` `data` `css` `addClass` `show` `hide` |
 | Moving around | `parent` `closest` `children` `siblings` `next` `prev` `find` `filter` |
 | Events | `on` `once` `off` `trigger` `key("Enter")` `hover` |
+| Menus | `pick("active")` `picker("li")` `markCurrent()` |
 | Animation | `fadeIn` `slideUp` `animate` `move` `shake` `pulse` `bounce` `wait` `done` |
 | Servers | `nyx.get` `nyx.post` `put` `patch` `delete` `.load()` `.send()` `.busy()` |
 | WordPress | `nyx.wp.ajax` `nyx.wp.get` `nyx.wp.posts` |

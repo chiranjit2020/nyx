@@ -206,7 +206,13 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .play-stage .nyx-error { color: var(--red); font-size: 12px; }
 .row-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .demo-card { padding: 12px; border-radius: 8px; background: var(--fill-2); transition: background .2s, color .2s; }
-.demo-card.dark { background: #1c1c3a; color: #f5f5f7; }
+/* Classes used by the Chapter 4 examples */
+.v-done { text-decoration: line-through; color: var(--label-3); }
+.v-highlight { background: #fff3b0; }
+.v-big { font-size: 22px; font-weight: 600; }
+.v-selected { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
+.v-q { cursor: pointer; font-weight: 600; }
+.v-q.v-open { color: var(--accent); }
 .ball { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); }
 .tree-figure { background: var(--group); border-radius: 10px; padding: 16px; overflow-x: auto; }
 .tree-figure svg { display: block; width: 100%; min-width: 460px; height: auto; }
@@ -1174,43 +1180,268 @@ nyx("#c-tasks").append("<li>Read chapter 4</li>");</textarea>
 </article>
 
 <!-- =============================== STYLE =============================== -->
-<article class="page" data-page="style" data-title="Styles and visibility" data-group="Basics" data-icon="style" data-keys="css class addClass removeClass toggleClass show hide toggle width height offset scrollTo visible dark mode">
-  <p class="eyebrow">Basics</p>
+<article class="page" data-page="style" data-title="Styles and visibility" data-group="Basics" data-icon="style" data-keys="css style class addClass removeClass toggleClass hasClass show hide toggle visible width height offset scrollTo colour color size">
+  <p class="eyebrow">Chapter 4 · Basics</p>
   <h1>Styles and visibility</h1>
-  <p class="lede">Change how things look, show and hide them, and measure them.</p>
+  <p class="lede">In this chapter you'll learn how to change the way elements look: their colours and sizes, their classes, whether they're shown or hidden, and how big they are.</p>
 
-  <h2>Classes</h2>
-  <p>The cleanest way to change a look: write the style in CSS, then switch the class with Nyx.</p>
+  <nav class="toc" aria-label="In this chapter">
+    <p class="toc-title">In this chapter</p>
+    <ol>
+      <li><button type="button" data-goto="v-two">Two ways to change the look</button></li>
+      <li><button type="button" data-goto="v-css">Changing one style</button></li>
+      <li><button type="button" data-goto="v-many">Changing several styles</button></li>
+      <li><button type="button" data-goto="v-read">Reading a style</button></li>
+      <li><button type="button" data-goto="v-class">Adding and removing classes</button></li>
+      <li><button type="button" data-goto="v-toggle">Switching a class on and off</button></li>
+      <li><button type="button" data-goto="v-show">Showing and hiding</button></li>
+      <li><button type="button" data-goto="v-size">Measuring size</button></li>
+      <li><button type="button" data-goto="v-scroll">Scrolling to an element</button></li>
+      <li><button type="button" data-goto="v-together">Putting it together</button></li>
+      <li><button type="button" data-goto="v-mistakes">Common mistakes</button></li>
+      <li><button type="button" data-goto="v-exercise">Exercise</button></li>
+    </ol>
+  </nav>
+
+  <!-- ---------- Two ways ---------- -->
+  <h2 id="v-two">Two ways to change the look</h2>
+  <p>There are two ways to change how an element looks with Nyx:</p>
   <div class="group">
-    <div class="row"><code>.addClass("active")</code><span>Add one or more classes (separate with spaces).</span></div>
-    <div class="row"><code>.removeClass("active")</code><span>Remove them.</span></div>
-    <div class="row"><code>.toggleClass("dark")</code><span>Add it if missing, remove it if present.</span></div>
-    <div class="row"><code>.hasClass("dark")</code><span><code>true</code> or <code>false</code>.</span></div>
+    <div class="row"><b>Set a style directly</b><span>Use <code>.css()</code> to change one thing, like the colour. Quick and handy for small changes.</span></div>
+    <div class="row"><b>Switch a class</b><span>Write the styles in your CSS file under a class name, then use <code>.addClass()</code> to apply them all at once.</span></div>
   </div>
+  <p>Both work. As a rule of thumb, use <code>.css()</code> for one quick change, and classes for anything you'll reuse or that changes several styles together. Classes keep your design in your CSS file, where it belongs.</p>
 
-  <h2>Inline styles</h2>
-  <div class="code"><pre><code>nyx("#box").css("color", "red");
-nyx("#box").css({ fontSize: 18, padding: 12 });  // numbers mean pixels
-nyx("#box").css("width");                        // read: "240px"</code></pre></div>
-
-  <h2>Show, hide and measure</h2>
-  <div class="group">
-    <div class="row"><code>.show()</code> <code>.hide()</code> <code>.toggle()</code><span>Instant. For smooth versions, see <a href="#animate">Animation</a>.</span></div>
-    <div class="row"><code>.visible()</code><span><code>true</code> if it can be seen.</span></div>
-    <div class="row"><code>.width()</code> <code>.height()</code><span>Size in pixels. Pass a number to set it.</span></div>
-    <div class="row"><code>.offset()</code><span><code>{ top, left }</code>: where it sits on the page.</span></div>
-    <div class="row"><code>.scrollTo()</code><span>Scroll the page smoothly to it.</span></div>
+  <!-- ---------- One style ---------- -->
+  <h2 id="v-css">Changing one style</h2>
+  <p>Give <code>.css()</code> two things: the name of the CSS property and its new value.</p>
+  <div class="syntax">
+    <span class="syn-part"><code>.css(</code><small>Change a style</small></span>
+    <span class="syn-part"><code>"color"</code><small>Which property</small></span>
+    <span class="syn-part"><code>, "red"</code><small>Its new value</small></span>
+    <span class="syn-part"><code>)</code><small>Done</small></span>
   </div>
-
-  <h2>Try it: a dark card</h2>
   <div class="play" data-play>
-    <div class="play-stage"><div id="card" class="demo-card">Study notes: Photosynthesis</div><button id="theme">Switch card colour</button></div>
-    <textarea>nyx("#card").css({ fontSize: 17, padding: 16 });
+    <div class="play-stage"><h3 id="v-title">Exam results</h3><p id="v-info">Results will be announced on Friday.</p></div>
+    <textarea>nyx("#v-title").css("color", "crimson");
+nyx("#v-info").css("font-size", "18px");</textarea>
+  </div>
+  <p class="hint-line">Try other colours, like <code>"teal"</code> or <code>"#007aff"</code>, or try <code>"background", "lightyellow"</code>.</p>
 
-nyx("#theme").on("click", () => {
-  nyx("#card").toggleClass("dark");
-  print("Dark? " + nyx("#card").hasClass("dark"));
+  <h3>Numbers mean pixels</h3>
+  <p>For sizes, you can give a plain number instead of text. Nyx adds <code>px</code> for you, so these two lines do the same thing:</p>
+  <div class="code"><pre><code>nyx("#v-info").css("font-size", "18px");
+nyx("#v-info").css("font-size", 18);</code></pre></div>
+  <p>A few properties have no unit, so Nyx leaves their numbers alone: <code>opacity</code>, <code>z-index</code>, <code>font-weight</code>, <code>line-height</code>, <code>flex</code> and <code>order</code>. For any other unit, like <code>%</code> or <code>em</code>, write it as text: <code>"50%"</code>.</p>
+
+  <h3>Two ways to write the property name</h3>
+  <p>You can write the name exactly as in CSS, with a dash, or join the words and use a capital letter instead. Both work:</p>
+  <div class="compare-2">
+    <div><p class="mini-label">Like CSS</p>
+      <div class="code"><pre><code>.css("font-size", 18)</code></pre></div></div>
+    <div><p class="mini-label">Joined up</p>
+      <div class="code"><pre><code>.css("fontSize", 18)</code></pre></div></div>
+  </div>
+
+  <!-- ---------- Many ---------- -->
+  <h2 id="v-many">Changing several styles</h2>
+  <p>To change several styles at once, put them inside curly brackets <code>{ }</code>, separated by commas. Inside the brackets, use the joined-up names, like <code>fontSize</code>.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="v-badge" class="demo-card">Top of the class</div></div>
+    <textarea>nyx("#v-badge").css({
+  background: "gold",
+  color: "black",
+  fontWeight: 700,
+  padding: 20,
+  borderRadius: 12
 });</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>{ ... }</code><span>A group of settings. Each setting is a <b>name</b>, a colon <code>:</code>, then a <b>value</b>.</span></li>
+    <li><code>background: "gold",</code><span>Text values go in quotes. A comma separates one setting from the next.</span></li>
+    <li><code>padding: 20,</code><span>Numbers don't need quotes. This becomes <code>20px</code>.</span></li>
+  </ol>
+
+  <!-- ---------- Read ---------- -->
+  <h2 id="v-read">Reading a style</h2>
+  <p>Give <code>.css()</code> only the property name to find out its current value:</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="v-read-me" style="color: #007aff; font-size: 20px">Read my styles</p></div>
+    <textarea>print(nyx("#v-read-me").css("font-size"));
+print(nyx("#v-read-me").css("color"));</textarea>
+  </div>
+  <p class="hint-line">Colours come back in the browser's own format, <code>"rgb(0, 122, 255)"</code>, even if you wrote <code>#007aff</code>. They mean the same colour.</p>
+
+  <!-- ---------- Classes ---------- -->
+  <h2 id="v-class">Adding and removing classes</h2>
+  <p>First, write the styles in your CSS under a class name. For example, a class that crosses out finished tasks:</p>
+  <div class="code" data-lang="css"><pre><code>.v-done {
+  text-decoration: line-through;
+  color: gray;
+}</code></pre></div>
+  <p>Then use Nyx to put the class on an element, or take it off:</p>
+  <div class="group">
+    <div class="row"><code>.addClass("v-done")</code><span>Add the class. The element gets all its styles at once.</span></div>
+    <div class="row"><code>.removeClass("v-done")</code><span>Take the class off again.</span></div>
+    <div class="row"><code>.hasClass("v-done")</code><span><code>true</code> if the element has the class, <code>false</code> if not.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><ul><li id="v-t1">Finish maths homework</li><li id="v-t2">Read chapter 4</li><li id="v-t3">Pack school bag</li></ul></div>
+    <textarea>nyx("#v-t1").addClass("v-done");
+nyx("#v-t3").addClass("v-done");
+
+print("Is task 2 done?", nyx("#v-t2").hasClass("v-done"));</textarea>
+  </div>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>No dot here</b><p>In a selector, a class needs a dot: <code>nyx(".v-done")</code>. But <code>.addClass()</code>, <code>.removeClass()</code> and <code>.hasClass()</code> already know it's a class, so you write the name <b>without</b> the dot: <code>.addClass("v-done")</code>.</p></div></div>
+  <p>To add or remove several classes at once, separate them with spaces: <code>.addClass("v-done v-highlight")</code>.</p>
+  <p class="hint-line">On this site, the classes <code>v-done</code>, <code>v-highlight</code>, <code>v-big</code> and <code>v-selected</code> are already in the page's CSS, so you can try them in any example on this page.</p>
+
+  <!-- ---------- Toggle ---------- -->
+  <h2 id="v-toggle">Switching a class on and off</h2>
+  <p><code>.toggleClass()</code> adds a class if it's missing and removes it if it's there. It's perfect for buttons that switch something on and off.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p id="v-word">Photosynthesis is how plants make food from sunlight.</p><button id="v-mark">Highlight</button></div>
+    <textarea>nyx("#v-mark").on("click", () => {
+  nyx("#v-word").toggleClass("v-highlight");
+});</textarea>
+  </div>
+  <p class="hint-line">Press <b>Run</b>, then click <b>Highlight</b> a few times.</p>
+  <p>You can also tell <code>.toggleClass()</code> exactly what you want with a second value: <code>true</code> always adds the class, <code>false</code> always removes it.</p>
+  <div class="code"><pre><code>// Highlight the box only when the score is 90 or more
+nyx("#v-score").toggleClass("v-highlight", score &gt;= 90);</code></pre></div>
+
+  <!-- ---------- Show ---------- -->
+  <h2 id="v-show">Showing and hiding</h2>
+  <div class="group">
+    <div class="row"><code>.hide()</code><span>Hide the element. The page closes the gap where it was.</span></div>
+    <div class="row"><code>.show()</code><span>Show it again, exactly as it looked before.</span></div>
+    <div class="row"><code>.toggle()</code><span>Hide it if it's showing, show it if it's hidden.</span></div>
+    <div class="row"><code>.visible()</code><span><code>true</code> if it can be seen, <code>false</code> if it's hidden.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><button id="v-hint-btn">Show hint</button><p id="v-hint" hidden>Hint: the answer is a planet.</p></div>
+    <textarea>nyx("#v-hint-btn").on("click", () => {
+  nyx("#v-hint").toggle();
+  print("Hint visible?", nyx("#v-hint").visible());
+});</textarea>
+  </div>
+  <p class="hint-line">The hint starts hidden with the <code>hidden</code> attribute in the HTML. Nyx's <code>.show()</code> and <code>.toggle()</code> know how to undo that too.</p>
+  <h3>Want it to fade or slide?</h3>
+  <p><code>.hide()</code>, <code>.show()</code> and <code>.toggle()</code> are always instant. In Nyx, every kind of movement has its own name, so you can tell what a line does just by reading it:</p>
+  <div class="group">
+    <div class="row head"><b>Instant</b><span>Smooth</span></div>
+    <div class="row"><code>.hide()</code><span><code>.fadeOut("400ms")</code> or <code>.slideUp("400ms")</code></span></div>
+    <div class="row"><code>.show()</code><span><code>.fadeIn("400ms")</code> or <code>.slideDown("400ms")</code></span></div>
+    <div class="row"><code>.toggle()</code><span><code>.fadeToggle("400ms")</code> or <code>.slideToggle("400ms")</code></span></div>
+  </div>
+  <p>To run code once a smooth one has finished, add <code>.done()</code>:</p>
+  <div class="code"><pre><code>nyx("#v-popup").fadeOut("400ms").done(() =&gt; {
+  nyx("#v-msg").text("Popup closed");
+});</code></pre></div>
+  <p>You'll learn all about these in <a href="#animate">Animation</a>.</p>
+  <div class="callout"><svg><use href="#i-info"/></svg><div><b>Coming from jQuery?</b><p>In jQuery you might write <code>.hide(400, fn)</code>. Nyx doesn't mix instant and smooth in one method. If you give <code>.hide()</code>, <code>.show()</code> or <code>.toggle()</code> a speed or a function, it still works instantly, and Nyx tells you in the console which smooth method to use instead.</p></div></div>
+
+  <!-- ---------- Size ---------- -->
+  <h2 id="v-size">Measuring size</h2>
+  <div class="group">
+    <div class="row"><code>.width()</code><span>How wide the element is, in pixels, as a number.</span></div>
+    <div class="row"><code>.height()</code><span>How tall it is, in pixels, as a number.</span></div>
+    <div class="row"><code>.width(300)</code><span>Set the width to 300 pixels. <code>.height(300)</code> works the same way.</span></div>
+    <div class="row"><code>.offset()</code><span>Where it is on the page: <code>{ top, left }</code>, in pixels from the top-left corner.</span></div>
+  </div>
+  <div class="play" data-play>
+    <div class="play-stage"><div id="v-bar" class="demo-card" style="width: 120px; background: #cfe3ff">Progress</div></div>
+    <textarea>print("Width before:", nyx("#v-bar").width());
+
+nyx("#v-bar").width(240);
+
+print("Width after:", nyx("#v-bar").width());</textarea>
+  </div>
+  <p class="hint-line"><code>.width()</code> gives you a real number, so you can do maths with it: <code>nyx("#v-bar").width(nyx("#v-bar").width() + 50)</code> makes it 50 pixels wider.</p>
+
+  <!-- ---------- Scroll ---------- -->
+  <h2 id="v-scroll">Scrolling to an element</h2>
+  <p><code>.scrollTo()</code> smoothly scrolls the page until the element is in view. It's great for "Back to top" buttons, or for taking visitors to the first mistake in a form.</p>
+  <div class="code"><pre><code>nyx("#v-top-btn").on("click", () =&gt; {
+  nyx("#v-header").scrollTo();
+});</code></pre></div>
+  <p>The links in the "In this chapter" box at the top of this page work exactly like this.</p>
+
+  <!-- ---------- Together ---------- -->
+  <h2 id="v-together">Putting it together</h2>
+  <p>Here's a small FAQ. Clicking a question shows or hides its answer, and a class colours the question while it's open. Press <b>Run</b>, then click the questions.</p>
+  <div class="play" data-play>
+    <div class="play-stage"><p class="v-q">When is the exam?</p><p hidden>Monday, 15 February, at 10 am.</p><p class="v-q">What should I bring?</p><p hidden>Two pens, a pencil and your admit card.</p></div>
+    <textarea>nyx(".v-q").on("click", (event, question) => {
+  question.toggleClass("v-open");
+  question.next().toggle();
+});</textarea>
+  </div>
+  <ol class="explain">
+    <li><code>nyx(".v-q").on("click", ...)</code><span>Run this code whenever any question is clicked.</span></li>
+    <li><code>(event, question) =&gt;</code><span>Nyx hands you the question that was clicked, already wrapped in Nyx, so it's ready to use. You'll learn more about this in <a href="#events">Events</a>.</span></li>
+    <li><code>question.toggleClass("v-open");</code><span>Switch the colour class on that question.</span></li>
+    <li><code>question.next().toggle();</code><span><code>.next()</code> finds the element right after the question, which is its answer. Then <code>.toggle()</code> shows or hides it. More about <code>.next()</code> in <a href="#traverse">Moving around</a>.</span></li>
+  </ol>
+
+  <!-- ---------- Mistakes ---------- -->
+  <h2 id="v-mistakes">Common mistakes</h2>
+  <div class="group">
+    <div class="row head"><b>Mistake</b><span>Fix</span></div>
+    <div class="row"><code>.addClass(".active")</code><span>No dot in class methods. Write <code>.addClass("active")</code>.</span></div>
+    <div class="row"><code>.css("color" "red")</code><span>Missing comma between the two values: <code>.css("color", "red")</code>.</span></div>
+    <div class="row"><code>.css({ font-size: 18 })</code><span>Inside <code>{ }</code>, a name with a dash breaks the code. Write <code>fontSize: 18</code>, or put the name in quotes: <code>"font-size": 18</code>.</span></div>
+    <div class="row"><code>.css("width", "50")</code><span>Text without a unit means nothing to CSS. Write <code>"50px"</code>, or the number <code>50</code>.</span></div>
+    <div class="row"><code>.addClass("done")</code> with no CSS<span>Adding a class does nothing on its own. Make sure your CSS has a <code>.done { ... }</code> rule.</span></div>
+  </div>
+
+  <h3>Good to know</h3>
+  <div class="group">
+    <div class="row"><code>.css("color", "")</code><span>Empty text removes a style you set, so the element goes back to what your CSS file says.</span></div>
+    <div class="row"><code>.removeClass("a b")</code><span>Removes several classes at once, separated by spaces.</span></div>
+    <div class="row"><code>.toggle(true)</code><span>Always show. <code>.toggle(false)</code> always hides.</span></div>
+  </div>
+
+  <!-- ---------- Exercise ---------- -->
+  <h2 id="v-exercise">Exercise</h2>
+  <p>Fill in the blanks, then press <b>Check answers</b>.</p>
+  <div class="exercise" data-exercise>
+    <div class="ex-q">
+      <p>1. Make the text of <code>#title</code> green.</p>
+      <pre class="ex-code">nyx("#title").css("<input aria-label="Answer 1" data-answer="color">", "green");</pre>
+    </div>
+    <div class="ex-q">
+      <p>2. Add the class <code>active</code> to <code>#tab</code>.</p>
+      <pre class="ex-code">nyx("#tab").<input aria-label="Answer 2" data-answer="addClass">("active");</pre>
+    </div>
+    <div class="ex-q">
+      <p>3. Switch the class <code>open</code> on and off on <code>#menu</code>.</p>
+      <pre class="ex-code">nyx("#menu").<input aria-label="Answer 3" data-answer="toggleClass">("open");</pre>
+    </div>
+    <div class="ex-q">
+      <p>4. Hide the element <code>#popup</code>.</p>
+      <pre class="ex-code">nyx("#popup").<input aria-label="Answer 4" data-answer="hide">();</pre>
+    </div>
+    <div class="ex-q">
+      <p>5. Check whether <code>#popup</code> can be seen.</p>
+      <pre class="ex-code">if (nyx("#popup").<input aria-label="Answer 5" data-answer="visible">()) { ... }</pre>
+    </div>
+    <div class="ex-q">
+      <p>6. Make <code>#box</code> 200 pixels wide.</p>
+      <pre class="ex-code">nyx("#box").<input aria-label="Answer 6" data-answer="width">(200);</pre>
+    </div>
+    <div class="ex-bar"><button class="btn primary" type="button" data-check>Check answers</button><button class="btn" type="button" data-show>Show answers</button><span class="ex-result" aria-live="polite"></span></div>
+  </div>
+
+  <!-- ---------- Summary ---------- -->
+  <h2>Remember</h2>
+  <div class="group keypoints">
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.css("property", "value")</code> changes one style. Use <code>{ }</code> for several.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Plain numbers mean pixels: <code>.css("padding", 12)</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Classes keep your design in CSS: <code>.addClass()</code>, <code>.removeClass()</code>, <code>.toggleClass()</code>, <code>.hasClass()</code>.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span>Class methods take the name <b>without</b> a dot.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.hide()</code>, <code>.show()</code> and <code>.toggle()</code> hide and show. <code>.visible()</code> checks.</span></div>
+    <div class="row"><svg><use href="#i-check"/></svg><span><code>.width()</code> and <code>.height()</code> measure in pixels. <code>.scrollTo()</code> brings an element into view.</span></div>
   </div>
 </article>
 
@@ -1927,19 +2158,25 @@ nyx(() => {
   const esc = nyx.escape;
   function highlight(src, lang) {
     if (lang === "text") return esc(src);
+    // Work on the raw code and escape each piece, so quotes inside attributes don't break the match
+    const paint = (text, re, fn) => {
+      let html = "";
+      let at = 0;
+      text.replace(re, (...m) => {
+        const idx = m[m.length - 2];
+        html += esc(text.slice(at, idx)) + fn(...m);
+        at = idx + m[0].length;
+        return m[0];
+      });
+      return html + esc(text.slice(at));
+    };
+    if (lang === "css") {
+      // comments, selectors (before "{") and property names (before ":")
+      return paint(src, /(\/\*[\s\S]*?\*\/)|([^{}\n;\s][^{}\n;]*?)(?=\s*\{)|([\w-]+)(?=\s*:)/g, (m, comment, selector, prop) =>
+        comment ? `<span class="t-c">${esc(comment)}</span>`
+          : selector ? `<span class="t-tag">${esc(selector)}</span>` : `<span class="t-attr">${esc(prop)}</span>`);
+    }
     if (lang === "html") {
-      // Work on the raw code and escape each piece, so quotes inside attributes don't break the match
-      const paint = (text, re, fn) => {
-        let html = "";
-        let at = 0;
-        text.replace(re, (...m) => {
-          const idx = m[m.length - 2];
-          html += esc(text.slice(at, idx)) + fn(...m);
-          at = idx + m[0].length;
-          return m[0];
-        });
-        return html + esc(text.slice(at));
-      };
       const attrs = (text) => paint(text, /([\w:-]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'>]+))?/g, (m, name, eq, value) =>
         `<span class="t-attr">${esc(name)}</span>` + (eq ? esc(eq) + `<span class="t-s">${esc(value)}</span>` : ""));
       return paint(src, /(<!--[\s\S]*?-->)|<(\/|!)?([\w-]+)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g, (m, comment, open, tag, rest, close) =>
@@ -1967,7 +2204,7 @@ nyx(() => {
     const code = block.find("code");
     const src = code.text();
     code.html(highlight(src, lang));
-    const label = { js: "JavaScript", html: "HTML", php: "PHP", text: "Console" }[lang];
+    const label = { js: "JavaScript", html: "HTML", css: "CSS", php: "PHP", text: "Console" }[lang];
     block.prepend(`<div class="code-bar"><small>${label}</small><button class="btn plain" type="button" data-copy>Copy</button></div>`);
     block.find("[data-copy]").on("click", async (event, btn) => {
       const ok = await nyx.copy(src);

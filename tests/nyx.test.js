@@ -73,9 +73,18 @@ server.listen(0, async () => {
     ok(nyx("#pick").value() === null && Array.isArray(nyx("#picks").value()) && nyx("#picks").value().length === 0, "file value");
     nyx("#pick").value(""); ok(nyx("#pick").value() === null, "file clear");
 
+    nyx("#box").css({ borderRadius: 12, padding: 4, opacity: 0.5, fontWeight: 700, zIndex: 3 });
+    const bs = nyx("#box").get().style;
+    ok(bs.borderRadius === "12px" && bs.padding === "4px" && bs.opacity === "0.5" && bs.fontWeight === "700" && bs.zIndex === "3", "css numbers and units");
+    nyx("#box").css({ borderRadius: "", padding: "", opacity: "", fontWeight: "", zIndex: "" });
     nyx("#box").hide(); ok(w.getComputedStyle(nyx("#box").get()).display === "none", "hide");
     nyx("#box").show(); ok(nyx("#box").get().style.display === "flex", "show restores flex");
     nyx("#hid").toggle(); ok(nyx("#hid").visible(), "toggle hidden attr");
+    const heard = []; let hearing = true; nyx.listen((m) => { if (hearing) heard.push(m.message); });
+    nyx("#hid").toggle("slow"); ok(!nyx("#hid").visible(), "toggle('slow') toggles instead of forcing show");
+    nyx("#hid").show(400, () => {}); ok(nyx("#hid").visible(), "show(speed) still shows");
+    ok(heard.length === 2 && heard.every((t) => t.includes("is instant")), "warns about speed arguments");
+    hearing = false;
 
     let n = 0; const fn = () => n++;
     nyx("#btn").on("click", fn).trigger("click"); nyx("#btn").off("click", fn).trigger("click");
@@ -138,6 +147,32 @@ server.listen(0, async () => {
     ok(/Did you mean "name"/.test(last().hint), "check field typo " + last().hint);
     ok(chk.ok(false) === false && /email address/.test(nyx("#f .nyx-error").text()), "check messages");
     nyx.check("#f", { name: "requird" }); ok(/required/.test(last().hint), "rule typo " + last().hint);
+
+    // pick / picker
+    nyx("body").append('<ul id="tabs"><li class="active">A</li><li>B</li><li>C</li></ul>');
+    nyx("#tabs li").eq(2).pick();
+    ok(nyx("#tabs .active").count() === 1 && nyx("#tabs li").eq(2).hasClass("active") && nyx("#tabs li").eq(2).attr("aria-current") === "true", "pick");
+    nyx("#tabs").picker("li", "on");
+    nyx("#tabs").append("<li>D</li>"); nyx("#tabs li").last().click();
+    ok(nyx("#tabs .on").count() === 1 && nyx("#tabs li").last().hasClass("on"), "picker works for items added later");
+    nyx("#tabs li").first().click();
+    ok(nyx("#tabs li").first().hasClass("on") && !nyx("#tabs li").last().hasClass("on") && nyx("#tabs li").last().attr("aria-current") === null, "picker moves the class");
+
+    // markCurrent
+    nyx("body").append('<nav id="site"><a href="/">Home</a><a href="/blog/">Blog</a><a href="/about.html">About</a><a href="https://other.example/blog">Out</a></nav><ul id="side"><li><a href="#one">One</a></li><li><a href="#two">Two</a></li></ul>');
+    w.history.pushState({}, "", "/blog/my-post");
+    nyx("#site a").markCurrent();
+    ok(nyx("#site .active").text() === "Blog" && nyx("#site .active").attr("aria-current") === "page", "markCurrent section " + nyx("#site .active").text());
+    w.history.pushState({}, "", "/index.html");
+    nyx("#site a").markCurrent();
+    ok(nyx("#site .active").text() === "Home" && nyx("#site [aria-current]").count() === 1, "markCurrent home via index.html");
+    w.history.pushState({}, "", "/about.html");
+    nyx("#site a").markCurrent("here");
+    ok(nyx("#site .here").text() === "About" && nyx("#site .active").count() === 1, "markCurrent custom class");
+    w.history.pushState({}, "", "/#two");
+    nyx("#side li").markCurrent();
+    ok(nyx("#side li.active").text() === "Two" && nyx("#side a[aria-current]").text() === "Two", "markCurrent hash on li");
+    w.history.pushState({}, "", "/");
 
     const N = nyx.noConflict(); ok(w.nyx === undefined && N.version === "0.2.0", "noConflict");
   } catch (e) { failN++; console.log("CRASH", e); }
