@@ -32,7 +32,7 @@ const sri = (text) => "sha384-" + crypto.createHash("sha384").update(text, "utf8
 
   // Keep the CDN snippets in step: <script src=".../nyx@X.Y.Z/FILE" integrity="sha384-...">
   // (matches both real HTML and the &quot;-free escaped form shown in docs.html code blocks)
-  const snippet = /(cdn\.jsdelivr\.net\/gh\/chiranjit2020\/nyx@)[\w.-]+(\/(nyx(?:\.min)?\.js)"\s+integrity=")sha384-[A-Za-z0-9+/=]+/g;
+  const snippet = /((?:cdn\.jsdelivr\.net\/gh\/chiranjit2020\/nyx|unpkg\.com\/nyx-dom)@)[\w.-]+(\/(nyx(?:\.min)?\.js)"\s+integrity=")sha384-[A-Za-z0-9+/=]+/g;
   for (const file of ["README.md", "docs.html"]) {
     const p = path.join(root, file);
     const before = fs.readFileSync(p, "utf8");

@@ -22,7 +22,17 @@ Nyx keeps jQuery's short, readable style, explains your mistakes in plain Englis
 
 ## Install
 
-Download [`nyx.js`](nyx.js) and load it with `<script src="nyx.js"></script>`, or use the minified build from the jsDelivr CDN:
+With npm:
+
+```bash
+npm install nyx-dom
+```
+
+```js
+import nyx from "nyx-dom";
+```
+
+Or from a CDN, with jsDelivr:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/chiranjit2020/nyx@0.3.0/nyx.min.js"
@@ -30,7 +40,17 @@ Download [`nyx.js`](nyx.js) and load it with `<script src="nyx.js"></script>`, o
         crossorigin="anonymous"></script>
 ```
 
-The `integrity` hash makes the browser refuse the file if it was changed. Each version has its own hash, so copy all three lines together. On WordPress, install the plugin in [`wordpress/nyx`](wordpress/nyx) instead.
+or unpkg:
+
+```html
+<script src="https://unpkg.com/nyx-dom@0.3.0/nyx.min.js"
+        integrity="sha384-IBYiJCeK9gKhsps2iIHXSKCMSoxAABysWko3Dst/7uP1+44LvSJeCK7O2+M3O5iJ"
+        crossorigin="anonymous"></script>
+```
+
+The `integrity` hash makes the browser refuse the file if it was changed. Each version has its own hash, so copy all three lines together. You only need one of these.
+
+Or download [`nyx.js`](nyx.js) and load it with `<script src="nyx.js"></script>`. On WordPress, install the plugin in [`wordpress/nyx`](wordpress/nyx) instead.
 
 ## Nyx explains mistakes
 
