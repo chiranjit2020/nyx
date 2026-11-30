@@ -1,14 +1,38 @@
 {
-  "name": "nyx-js",
+  "name": "nyx-dom",
   "version": "0.3.0",
-  "description": "Friendly JavaScript for everyone. Inspired by jQuery.",
+  "description": "Nyx: a friendly, beginner-friendly JavaScript library inspired by jQuery, with plain-English error messages.",
+  "keywords": [
+    "nyx",
+    "jquery",
+    "jquery-alternative",
+    "dom",
+    "beginner",
+    "ajax",
+    "animation",
+    "forms",
+    "wordpress"
+  ],
   "main": "nyx.js",
+  "unpkg": "nyx.min.js",
+  "jsdelivr": "nyx.min.js",
+  "files": [
+    "nyx.js",
+    "nyx.min.js",
+    "nyx.min.js.map"
+  ],
   "license": "MIT",
   "author": "Chiranjit Karmakar (https://chiranjitkarmakar.com)",
-  "homepage": "https://github.com/chiranjit2020/nyx",
+  "homepage": "https://www.chiranjitkarmakar.com/nyx/",
+  "bugs": {
+    "url": "https://github.com/chiranjit2020/nyx/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/chiranjit2020/nyx.git"
+    "url": "git+https://github.com/chiranjit2020/nyx.git"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "test": "node tests/nyx.test.js nyx.js && node tests/nyx.test.js nyx.min.js",
@@ -16,7 +40,8 @@
     "build:pages": "node scripts/build-pages.js",
     "build:min": "node scripts/build-min.js",
     "test:docs": "node tests/docs.smoke.js",
-    "test:site": "node tests/site.smoke.js"
+    "test:site": "node tests/site.smoke.js",
+    "prepublishOnly": "npm test && npm run test:docs && npm run test:site"
   },
   "devDependencies": {
     "jsdom": "^24.1.0",
