@@ -1,6 +1,6 @@
 {
   "name": "nyx-js",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Friendly JavaScript for everyone. Inspired by jQuery.",
   "main": "nyx.js",
   "license": "MIT",

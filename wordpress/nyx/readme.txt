@@ -3,7 +3,7 @@ Contributors: Chiranjit Karmakar
 Tags: javascript, ajax, rest api, beginner, jquery alternative
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: MIT
 
 Friendly JavaScript for WordPress. Nyx explains mistakes in plain English.

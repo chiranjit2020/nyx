@@ -1,5 +1,5 @@
 /*!
- * Nyx v0.2.0
+ * Nyx v0.3.0
  * Friendly JavaScript for everyone. Inspired by jQuery.
  * (c) 2026 Developed by Chiranjit Karmakar (https://chiranjitkarmakar.com)
  * MIT License
@@ -252,6 +252,72 @@
     return raw;
   }
 
+  /* Sizes. axis is "Width" or "Height"; layer is "content", "padding", "border" or "margin". */
+  const tidySize = (n) => Math.round(n * 1000) / 1000;
+  const isWindow = (el) => el === el.window;
+  // How thick an element's padding, border, margin and scroll bar are, both sides together
+  function edges(el, axis) {
+    const cs = getComputedStyle(el);
+    const sum = (make) => (axis === "Width" ? ["left", "right"] : ["top", "bottom"])
+      .reduce((total, side) => total + (parseFloat(cs.getPropertyValue(make(side))) || 0), 0);
+    const border = sum((side) => `border-${side}-width`);
+    const inline = cs.display === "inline";
+    const bar = inline || !el.clientWidth ? 0 : Math.max(0, Math.round(el["offset" + axis] - el["client" + axis] - border) || 0);
+    return { cs, inline, border, bar, padding: sum((side) => "padding-" + side), margin: sum((side) => "margin-" + side) };
+  }
+  function readSize(el, axis, layer) {
+    if (isWindow(el)) return layer === "content" || layer === "padding" ? el.document.documentElement["client" + axis] : el["inner" + axis];
+    if (el.nodeType === 9) {
+      const root = el.documentElement, body = el.body || root;
+      return Math.max(root["scroll" + axis], body["scroll" + axis], root["offset" + axis], body["offset" + axis], root["client" + axis]);
+    }
+    if (!el.getClientRects || !el.getClientRects().length) return 0; // hidden, or not on the page
+    const e = edges(el, axis);
+    // The CSS size, unlike getBoundingClientRect, isn't changed by transforms such as scale and rotate
+    const css = parseFloat(e.cs[axis.toLowerCase()]);
+    let outer;
+    if (e.inline || isNaN(css)) outer = el["offset" + axis] || el.getBoundingClientRect()[axis.toLowerCase()];
+    else outer = e.cs.boxSizing === "border-box" ? css : css + e.padding + e.border + e.bar;
+    if (layer === "border") return tidySize(outer);
+    if (layer === "margin") return tidySize(outer + e.margin);
+    return tidySize(Math.max(0, outer - e.border - e.bar - (layer === "content" ? e.padding : 0)));
+  }
+  function writeSize(el, axis, layer, px) {
+    const e = edges(el, axis);
+    let size = px; // becomes the number to put in CSS
+    if (layer === "margin") size -= e.margin;
+    if (layer === "margin" || layer === "border") size -= e.border + e.bar;
+    if (layer !== "content") size -= e.padding;
+    size = Math.max(0, size) + e.bar;
+    if (e.cs.boxSizing === "border-box") size += e.padding + e.border;
+    el.style[axis.toLowerCase()] = tidySize(size) + "px";
+  }
+  function sizeOf(list, name, axis, layer, v) {
+    if (v === undefined) return list.length ? readSize(list.elements[0], axis, layer) : 0;
+    return list.each(function (item, i) {
+      if (isWindow(this) || this.nodeType === 9) {
+        tell("warn", `.${name}() can measure the ${isWindow(this) ? "window" : "page"}, but can't resize it.`, `To change an element, use its selector: nyx("#box").${name}(300)`);
+        return;
+      }
+      let size = typeof v === "function" ? v.call(this, readSize(this, axis, layer), i) : v;
+      if (typeof size === "string" && /^\s*-?[\d.]+(px)?\s*$/.test(size)) size = parseFloat(size);
+      if (typeof size === "number" && isFinite(size)) {
+        if (size < 0) tell("warn", `.${name}() can't make a size smaller than 0, so it used 0.`, "Check the maths that gave " + size + ".");
+        writeSize(this, axis, layer, Math.max(0, size));
+      } else if (typeof size === "string") this.style[axis.toLowerCase()] = size; // "50%", "auto", "" and friends: as in CSS
+      else tell("error", `.${name}() needs a number of pixels, but got ${size}.`, `Example: nyx("#box").${name}(300)`);
+    });
+  }
+  // .outerWidth(true) is jQuery's way to include the margin. Nyx has its own name for that.
+  function outerSize(list, axis, v, margin) {
+    const ask = typeof v === "boolean";
+    const withMargin = ask ? v : margin === true;
+    if (withMargin && firstTime("outer" + axis + "(true)")) {
+      tell("tip", `.outer${axis}(true) is jQuery's way to include the margin. In Nyx, use .full${axis}().`, `Example: nyx("#box").full${axis}()`);
+    }
+    return sizeOf(list, (withMargin ? "full" : "outer") + axis, axis, withMargin ? "margin" : "border", ask ? undefined : v);
+  }
+
   class NyxList {
     constructor(elements, selector) {
       this.elements = elements;
@@ -462,14 +528,15 @@
 
     /* ---------- size and position ---------- */
 
-    width(v) {
-      if (v === undefined) return this.length ? this.elements[0].getBoundingClientRect().width : 0;
-      return this.css("width", v);
-    }
-    height(v) {
-      if (v === undefined) return this.length ? this.elements[0].getBoundingClientRect().height : 0;
-      return this.css("height", v);
-    }
+    // width/height: the content. inner: + padding. outer: + padding and border. full: + margin too.
+    width(v) { return sizeOf(this, "width", "Width", "content", v); }
+    height(v) { return sizeOf(this, "height", "Height", "content", v); }
+    innerWidth(v) { return sizeOf(this, "innerWidth", "Width", "padding", v); }
+    innerHeight(v) { return sizeOf(this, "innerHeight", "Height", "padding", v); }
+    outerWidth(v, margin) { return outerSize(this, "Width", v, margin); }
+    outerHeight(v, margin) { return outerSize(this, "Height", v, margin); }
+    fullWidth(v) { return sizeOf(this, "fullWidth", "Width", "margin", v); }
+    fullHeight(v) { return sizeOf(this, "fullHeight", "Height", "margin", v); }
     // Where is it on the page? { top, left } in pixels from the top-left of the document
     offset() {
       const el = this.elements[0];
@@ -2165,10 +2232,6 @@
     die: [".off()", 'nyx("#list").off("click")', function (...a) { return this.off(...a); }],
     undelegate: [".off()", 'nyx("#list").off("click")', function (sel, event, fn) { return this.off(event, fn); }],
     promise: [".done(fn)", 'nyx("#box").fadeOut().done(() => { ... })', function () { return this; }],
-    innerWidth: [".width()", 'nyx("#box").width()', function () { return this.width(); }],
-    outerWidth: [".width()", 'nyx("#box").width()', function () { return this.width(); }],
-    innerHeight: [".height()", 'nyx("#box").height()', function () { return this.height(); }],
-    outerHeight: [".height()", 'nyx("#box").height()', function () { return this.height(); }],
     position: [".offset()", 'nyx("#box").offset().top', function () { return this.offset(); }],
     end: ["a variable for the first list", 'const list = nyx("#list"); list.find("li").hide(); list.addClass("done");', function () { return this; }],
     addBack: ["a variable for the first list", 'const list = nyx("#list");', function () { return this; }],
@@ -2282,6 +2345,7 @@
       '  nyx.money(99, "INR")             format money',
       '  nyx.date(d)  nyx.ago(d)          show dates, "5 minutes ago"',
       '  nyx.plural(3, "student")         "3 students"',
+      '  nyx("#box").outerWidth()         measure an element',
       "  nyx.state({...})                 data that remembers and can undo",
       '  nyx.check("#form", rules)        check a form with short rules',
       '  nyx.rule("name", fn)             make your own form rule',
@@ -2299,7 +2363,7 @@
     return nyx;
   };
 
-  nyx.version = "0.2.0";
+  nyx.version = "0.3.0";
   nyx.List = NyxList;
 
   if (typeof module === "object" && module && module.exports) module.exports = nyx;

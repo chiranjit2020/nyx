@@ -25,8 +25,8 @@ Nyx keeps jQuery's short, readable style, explains your mistakes in plain Englis
 Download [`nyx.js`](nyx.js) and load it with `<script src="nyx.js"></script>`, or use the minified build from the jsDelivr CDN:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/chiranjit2020/nyx@0.2.0/nyx.min.js"
-        integrity="sha384-HJW2TX+vXspxo5iTFxXhwqzVjTscZcrc2NiVE7GHZWCMqFnfzK82aHgOS9sy8D3o"
+<script src="https://cdn.jsdelivr.net/gh/chiranjit2020/nyx@0.3.0/nyx.min.js"
+        integrity="sha384-IBYiJCeK9gKhsps2iIHXSKCMSoxAABysWko3Dst/7uP1+44LvSJeCK7O2+M3O5iJ"
         crossorigin="anonymous"></script>
 ```
 

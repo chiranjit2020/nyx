@@ -21,6 +21,7 @@ const SLUGS = {
   style: "styles-and-visibility",
   events: "events",
   traverse: "moving-around",
+  dimensions: "dimensions",
   animate: "animation",
   ajax: "servers-and-ajax",
   wordpress: "using-wordpress",

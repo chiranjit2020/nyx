@@ -44,7 +44,7 @@ server.listen(0, async () => {
   const base = `http://localhost:${server.address().port}/nyx/`;
   const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
   const urls = [...sitemap.matchAll(/<loc>https:\/\/www\.chiranjitkarmakar\.com\/nyx\/([^<]*)<\/loc>/g)].map((m) => m[1]);
-  check(urls.length === 17, `sitemap has ${urls.length} pages, expected 17`);
+  check(urls.length === 18, `sitemap has ${urls.length} pages, expected 18`);
 
   for (const slug of urls) {
     const { w, d, errors } = await open(base + slug);
@@ -52,7 +52,7 @@ server.listen(0, async () => {
     check(d.querySelectorAll("article.page").length === 1, `${label}: should contain exactly one chapter`);
     check(d.querySelectorAll("h1").length === 1, `${label}: should have exactly one <h1>`);
     check(d.querySelector('link[rel="canonical"]')?.href === "https://www.chiranjitkarmakar.com/nyx/" + slug, `${label}: canonical`);
-    check(d.querySelectorAll("#nav a").length === 17, `${label}: sidebar should list 17 chapters`);
+    check(d.querySelectorAll("#nav a").length === 18, `${label}: sidebar should list 18 chapters`);
     check(d.querySelector('#nav a[aria-current="page"]'), `${label}: current chapter marked in sidebar`);
     check(typeof w.nyx === "function", `${label}: nyx.js loaded`);
     // every link between chapters points at a page in the sitemap

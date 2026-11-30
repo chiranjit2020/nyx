@@ -243,9 +243,11 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .v-selected { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
 .v-q { cursor: pointer; font-weight: 600; }
 .v-q.v-open { color: var(--accent); }
-/* Chapter 7 examples */
+/* Chapter 8 examples */
+.play-stage .d-demo { box-sizing: content-box; background: #cfe3ff; border-color: #007aff !important; }
+.play-stage .d-card { width: 150px; padding: 10px; }
 .a-question { cursor: pointer; font-weight: 600; }
-/* Chapter 16 examples */
+/* Chapter 17 examples */
 .er-red { color: var(--red); }
 .er-yellow { color: #a05a00; }
 .er-blue { color: var(--accent); }
@@ -257,25 +259,25 @@ code { font-family: var(--mono); font-size: 0.88em; background: var(--fill-2); p
 .er-log li { padding: 4px 8px; border-radius: 6px; background: var(--group); }
 .er-log li.warn { background: #fffbe6; color: #7a4d00; }
 .er-log li.error { background: #fff0f0; color: var(--red); }
-/* Chapter 15 examples */
+/* Chapter 16 examples */
 .he-banner { padding: 8px 12px; border-radius: 8px; background: #fff4e5; color: #8a4b00; font-weight: 600; margin: 0 0 8px; }
 .he-scroller { height: 170px; overflow-y: auto; border: 1px solid var(--separator); border-radius: 10px; padding: 10px 12px 60px; display: grid; gap: 70px; align-content: start; }
 .he-card { padding: 12px 14px; border-radius: 10px; background: var(--accent-tint); opacity: 0.15; transform: translateY(12px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .he-card.he-shown { opacity: 1; transform: none; }
 .he-word { border: 1px solid var(--separator); border-radius: 12px; padding: 14px 16px; background: var(--window); }
 .he-word h3 { margin: 0 0 4px; font-size: 22px; }
-/* Chapter 12 examples */
+/* Chapter 13 examples */
 .st-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; border-radius: 10px; background: var(--accent-tint); }
 .st-bar { height: 10px; border-radius: 5px; background: var(--group); overflow: hidden; margin: 6px 0; }
 .st-bar div { height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
 .st-tasks li { cursor: pointer; padding: 2px 0; }
 .st-tasks li.done { text-decoration: line-through; color: var(--label-2); }
-/* Chapter 11 examples */
+/* Chapter 12 examples */
 .fm-receipt { border: 1px solid var(--separator); border-radius: 10px; padding: 12px 16px; background: var(--window); }
 .fm-receipt h3 { margin: 0 0 4px; }
 .fm-receipt ul { padding-left: 18px; }
 .fm-sum { font-size: 18px; }
-/* Chapter 10 examples */
+/* Chapter 11 examples */
 .t-note { color: var(--green); font-weight: 600; }
 .t-big { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 4px 0; }
 .t-question { font-weight: 600; }
@@ -371,6 +373,7 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
     <symbol id="i-style" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></symbol>
     <symbol id="i-events" viewBox="0 0 16 16"><path d="M4 2l8.5 6.2-3.9.6 2.2 4.3-1.7.9-2.2-4.3L4 12.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
     <symbol id="i-traverse" viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="13" r="1.9" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 4.6L4 11.3M9 4.6l3 6.7" stroke="currentColor" stroke-width="1.3"/></symbol>
+    <symbol id="i-dimensions" viewBox="0 0 16 16"><path d="M2 2v12h12M5 11h9M12 9l2 2-2 2M5 11V2M3 4l2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-animate" viewBox="0 0 16 16"><path d="M1.5 12.5C5 12.5 5 3.5 9 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1.5 2"/><circle cx="12" cy="3.5" r="2.5" fill="currentColor"/></symbol>
     <symbol id="i-ajax" viewBox="0 0 16 16"><path d="M5 13V3M2.5 5.5L5 3l2.5 2.5M11 3v10M8.5 10.5L11 13l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-wp" viewBox="0 0 16 16"><path d="M5.5 1.5v3M10.5 1.5v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M3.5 4.5h9v2.5a4.5 4.5 0 0 1-9 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 11.5V15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
@@ -398,7 +401,7 @@ kbd { font: 12px/1 var(--font); border: 0.5px solid var(--control-border); borde
     <div class="side-head">
       <div class="app-id">
         <div class="app-icon"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#007aff"/><g fill="#ffffff"><path transform="translate(24.14 77.07) scale(0.1301 -0.1301)" d="M43 373Q74 385 95 373Q116 361 115 321Q113 313 106 289Q99 265 90 235Q80 208 64 168Q48 128 24 86Q38 108 52 135Q66 162 82 191Q111 243 141.5 296Q172 349 200 382Q224 410 255 410Q270 410 282 400Q294 390 301.5 374.5Q309 359 311 340.5Q313 322 308 304Q300 278 288.5 251Q277 224 264 195Q250 166 238 136.5Q226 107 218 75Q216 66 224 71Q232 76 243 86.5Q254 97 264 107.5Q274 118 276 120Q312 160 348 209.5Q384 259 408 299L410 302Q414 310 425.5 313Q437 316 449 313Q457 306 459 302Q461 298 459 293Q448 274 432 250Q416 226 397.5 200.5Q379 175 358.5 149.5Q338 124 318 102Q308 91 293 76Q278 61 259.5 47Q241 33 219.5 23Q198 13 176 13Q148 13 133 27H134Q123 36 120.5 47.5Q118 59 120 73Q123 98 136 133.5Q149 169 166 207Q177 236 188 264Q199 292 206 316Q188 287 165.5 247Q143 207 122 166Q105 133 88.5 104Q72 75 59 54Q44 31 23.5 18.5Q3 6 -17 6Q-36 6 -45.5 15Q-55 24 -59 37Q-63 50 -62.5 65.5Q-62 81 -60 94Q-55 126 -45.5 158Q-36 190 -25 221Q-17 245 -9 269.5Q-1 294 3 318Q6 332 12.5 347.5Q19 363 43 373Z"/></g></svg></div>
-        <div><b>Nyx</b><small>Documentation · v0.2</small></div>
+        <div><b>Nyx</b><small>Documentation · v0.3</small></div>
       </div>
       <label class="search-field">
         <svg><use href="#i-search"/></svg>
@@ -743,7 +746,7 @@ nyx("#c-tasks").append("<li>Read chapter 4</li>");</textarea>
   </main>
 </div>
 
-<script>window.nyxSite = {"root":"../","current":"change","pages":[{"id":"start","slug":"","title":"Getting started","group":"Basics","icon":"start","keys":"install setup script include first hello begin download cdn jsdelivr minified min integrity sri syntax ready chaining console"},{"id":"select","slug":"finding-elements","title":"Finding elements","group":"Basics","icon":"select","keys":"selector query id class tag find get first last each count eq exists inside attribute"},{"id":"change","slug":"changing-content","title":"Changing content","group":"Basics","icon":"change","keys":"text html value val attr data prop append prepend before after remove empty clone create escape replace form input src href"},{"id":"style","slug":"styles-and-visibility","title":"Styles and visibility","group":"Basics","icon":"style","keys":"css style class addClass removeClass toggleClass hasClass show hide toggle visible width height offset scrollTo colour color size"},{"id":"events","slug":"events","title":"Events","group":"Basics","icon":"events","keys":"event on click off once trigger hover key enter submit input change delegation custom preventdefault active menu nav pick picker markcurrent current page tabs"},{"id":"traverse","slug":"moving-around","title":"Moving around","group":"Core","icon":"traverse","keys":"traversal parent parents closest children siblings next prev find filter not is has index family tree up down sideways active"},{"id":"animate","slug":"animation","title":"Animation","group":"Core","icon":"animate","keys":"animation fade fadein fadeout fadetoggle slide slideup slidedown slidetoggle animate move shake pulse bounce wait done stop queue motion easing time"},{"id":"ajax","slug":"servers-and-ajax","title":"Servers and AJAX","group":"Core","icon":"ajax","keys":"ajax server fetch get post put patch delete request load json api await async try catch error timeout retry cache latest busy send form upload file formdata"},{"id":"wordpress","slug":"using-wordpress","title":"WordPress","group":"Core","icon":"wp","keys":"wordpress wp plugin admin-ajax ajax rest api nonce enqueue theme child functions php jquery conflict nopriv custom html block sanitize upload posts pages search rendered"},{"id":"time","slug":"timers-and-delays","title":"Time","group":"Beyond the DOM","icon":"time","keys":"time after every wait countdown debounce throttle seconds minutes hours timer delay interval clock stop settimeout setinterval later repeat pause"},{"id":"format","slug":"formatting","title":"Formatting","group":"Beyond the DOM","icon":"format","keys":"format money currency inr usd rupee price number compact short percent plural ago relative date time datetime locale country lakh crore escape"},{"id":"state","slug":"saving-data-and-state","title":"Smart state","group":"Beyond the DOM","icon":"state","keys":"state remember forget localstorage storage save load refresh reload persist undo redo reset watch stop data tojson preference cart todo"},{"id":"forms","slug":"form-validation","title":"Form rules","group":"Beyond the DOM","icon":"forms","keys":"check validate validation form rules required email phone url number whole letters min max at least at most password has number uppercase lowercase symbol same as confirm checkbox radio select rule custom showerror server error ok submit novalidate"},{"id":"search","slug":"searching-lists","title":"Search","group":"Beyond the DOM","icon":"search","keys":"search fuzzy typo misspell filter find list objects fields keys closest did you mean suggestion results no results elements hide show"},{"id":"helpers","slug":"everyday-helpers","title":"Helpers","group":"Beyond the DOM","icon":"helpers","keys":"helpers toast notification message copy clipboard say speak read aloud voice speech shortcut keyboard hotkey online offline internet connection chart bar graph appear scroll view reveal"},{"id":"mistakes","slug":"fixing-mistakes","title":"Friendly errors","group":"Reference","icon":"mistakes","keys":"errors error messages mistakes console devtools debug debugging help listen quiet quietmode explain explainerrors explainmissing not defined undefined not a function syntax typo where line"},{"id":"jquery","slug":"coming-from-jquery","title":"Coming from jQuery","group":"Reference","icon":"jquery","keys":"jquery migrate migration convert compare $ ajax getjson get post ready val each this delay serialize callback done fail deferred noconflict wordpress"}]};</script>
+<script>window.nyxSite = {"root":"../","current":"change","pages":[{"id":"start","slug":"","title":"Getting started","group":"Basics","icon":"start","keys":"install setup script include first hello begin download cdn jsdelivr minified min integrity sri syntax ready chaining console"},{"id":"select","slug":"finding-elements","title":"Finding elements","group":"Basics","icon":"select","keys":"selector query id class tag find get first last each count eq exists inside attribute"},{"id":"change","slug":"changing-content","title":"Changing content","group":"Basics","icon":"change","keys":"text html value val attr data prop append prepend before after remove empty clone create escape replace form input src href"},{"id":"style","slug":"styles-and-visibility","title":"Styles and visibility","group":"Basics","icon":"style","keys":"css style class addClass removeClass toggleClass hasClass show hide toggle visible width height offset scrollTo colour color size"},{"id":"events","slug":"events","title":"Events","group":"Basics","icon":"events","keys":"event on click off once trigger hover key enter submit input change delegation custom preventdefault active menu nav pick picker markcurrent current page tabs"},{"id":"traverse","slug":"moving-around","title":"Moving around","group":"Core","icon":"traverse","keys":"traversal parent parents closest children siblings next prev find filter not is has index family tree up down sideways active"},{"id":"dimensions","slug":"dimensions","title":"Dimensions","group":"Core","icon":"dimensions","keys":"dimensions size width height innerwidth innerheight outerwidth outerheight fullwidth fullheight box model padding border margin content-box border-box window document viewport screen resize measure pixels"},{"id":"animate","slug":"animation","title":"Animation","group":"Core","icon":"animate","keys":"animation fade fadein fadeout fadetoggle slide slideup slidedown slidetoggle animate move shake pulse bounce wait done stop queue motion easing time"},{"id":"ajax","slug":"servers-and-ajax","title":"Servers and AJAX","group":"Core","icon":"ajax","keys":"ajax server fetch get post put patch delete request load json api await async try catch error timeout retry cache latest busy send form upload file formdata"},{"id":"wordpress","slug":"using-wordpress","title":"WordPress","group":"Core","icon":"wp","keys":"wordpress wp plugin admin-ajax ajax rest api nonce enqueue theme child functions php jquery conflict nopriv custom html block sanitize upload posts pages search rendered"},{"id":"time","slug":"timers-and-delays","title":"Time","group":"Beyond the DOM","icon":"time","keys":"time after every wait countdown debounce throttle seconds minutes hours timer delay interval clock stop settimeout setinterval later repeat pause"},{"id":"format","slug":"formatting","title":"Formatting","group":"Beyond the DOM","icon":"format","keys":"format money currency inr usd rupee price number compact short percent plural ago relative date time datetime locale country lakh crore escape"},{"id":"state","slug":"saving-data-and-state","title":"Smart state","group":"Beyond the DOM","icon":"state","keys":"state remember forget localstorage storage save load refresh reload persist undo redo reset watch stop data tojson preference cart todo"},{"id":"forms","slug":"form-validation","title":"Form rules","group":"Beyond the DOM","icon":"forms","keys":"check validate validation form rules required email phone url number whole letters min max at least at most password has number uppercase lowercase symbol same as confirm checkbox radio select rule custom showerror server error ok submit novalidate"},{"id":"search","slug":"searching-lists","title":"Search","group":"Beyond the DOM","icon":"search","keys":"search fuzzy typo misspell filter find list objects fields keys closest did you mean suggestion results no results elements hide show"},{"id":"helpers","slug":"everyday-helpers","title":"Helpers","group":"Beyond the DOM","icon":"helpers","keys":"helpers toast notification message copy clipboard say speak read aloud voice speech shortcut keyboard hotkey online offline internet connection chart bar graph appear scroll view reveal"},{"id":"mistakes","slug":"fixing-mistakes","title":"Friendly errors","group":"Reference","icon":"mistakes","keys":"errors error messages mistakes console devtools debug debugging help listen quiet quietmode explain explainerrors explainmissing not defined undefined not a function syntax typo where line"},{"id":"jquery","slug":"coming-from-jquery","title":"Coming from jQuery","group":"Reference","icon":"jquery","keys":"jquery migrate migration convert compare $ ajax getjson get post ready val each this delay serialize callback done fail deferred noconflict wordpress"}]};</script>
 <script src="../nyx.js"></script>
 <script>
 nyx(() => {
@@ -964,7 +967,7 @@ ${code}
     });
   }
 
-  /* ---------- A pretend server for the Chapter 8 examples ----------
+  /* ---------- A pretend server for the Chapter 9 examples ----------
      Addresses that start with "demo-api/" are answered right here in the page, so students can
      practise sending data without a real server. Everything else goes to the real network. */
   const realFetch = window.fetch.bind(window);
@@ -987,7 +990,7 @@ ${code}
     if (body instanceof URLSearchParams) return Object.fromEntries(body);
     return {};
   };
-  /* ---------- A pretend WordPress for the Chapter 9 examples ----------
+  /* ---------- A pretend WordPress for the Chapter 10 examples ----------
      The Nyx plugin prints window.nyxWP on real sites. Here it points at "demo-wp/", which is
      answered in the page: admin-ajax.php actions and a few REST API routes. */
   window.nyxWP = { ajaxUrl: "demo-wp/wp-admin/admin-ajax.php", restUrl: "demo-wp/wp-json/", nonce: "8f3a1c9e2b", restNonce: "d41e7b06c5" };

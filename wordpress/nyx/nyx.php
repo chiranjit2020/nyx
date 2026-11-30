@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Nyx
  * Description:       Friendly JavaScript for WordPress. Loads nyx.js and connects it to admin-ajax and the REST API, with security nonces set up for you.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 5.0
  * Requires PHP:      7.0
  * Author:            Chiranjit Karmakar
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NYX_VERSION', '0.2.0' );
+define( 'NYX_VERSION', '0.3.0' );
 
 /**
  * Register nyx.js and print window.nyxWP before it, so nyx.wp.ajax() and

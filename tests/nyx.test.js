@@ -394,7 +394,31 @@ server.listen(0, async () => {
     const pd = nyx(pf).formData();
     ok(Object.getPrototypeOf(pd) === w.Object.prototype && pd.__proto__ === "p" && pd.toString === "t" && pd.tag.join() === "a,b", "formData keeps odd field names as plain keys");
 
-    const N = nyx.noConflict(); ok(w.nyx === undefined && N.version === "0.2.0", "noConflict");
+    // Dimensions (jsdom has no layout, so pretend the boxes are on the page)
+    for (const sizing of ["content-box", "border-box"]) {
+      const el = w.document.createElement("div"), box = nyx(el), whole = sizing === "border-box";
+      el.style.cssText = `box-sizing:${sizing};width:${whole ? 150 : 100}px;height:${whole ? 100 : 50}px;padding:20px;border:5px solid red;margin:10px`;
+      w.document.body.append(el);
+      ok(box.outerWidth() === 0, "an element with no box measures 0");
+      el.getClientRects = () => [{}];
+      ok([box.width(), box.innerWidth(), box.outerWidth(), box.fullWidth()].join() === "100,140,150,170", sizing + " widths");
+      ok([box.height(), box.innerHeight(), box.outerHeight(), box.fullHeight()].join() === "50,90,100,120", sizing + " heights");
+      ok(box.outerWidth(true) === 170 && box.outerHeight(false) === 100, sizing + " jQuery margin flag");
+      for (const m of ["width", "innerWidth", "outerWidth", "fullWidth", "height", "innerHeight", "outerHeight", "fullHeight"]) {
+        ok(box[m](300) === box && box[m]() === 300, sizing + " set " + m);
+        box[m]((old) => old + 20); ok(box[m]() === 320, sizing + " function " + m);
+      }
+      box.width("80px"); ok(box.width() === 80, sizing + " px text");
+      box.width(-5); ok(box.width() === 0, "negative becomes 0");
+      box.width("50%"); ok(el.style.width === "50%", "percent");
+      box.width(NaN); ok(el.style.width === "50%", "NaN refused");
+      box.width(""); ok(el.style.width === "", "empty text removes the size");
+      box.remove();
+    }
+    ok(nyx(w).outerWidth() === w.innerWidth && typeof nyx(w).width() === "number" && typeof nyx(w.document).height() === "number", "window and document sizes");
+    ok(nyx(w).width(100).length === 1, "resizing the window only warns");
+
+    const N = nyx.noConflict(); ok(w.nyx === undefined && N.version === "0.3.0", "noConflict");
   } catch (e) { failN++; console.log("CRASH", e); }
   console.log(`${pass} passed, ${failN} failed`);
   server.close(); process.exit(failN ? 1 : 0);
